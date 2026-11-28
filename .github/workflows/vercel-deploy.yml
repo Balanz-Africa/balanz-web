@@ -4,8 +4,8 @@
 # Balanz-Africa organisation, so we call a Vercel Deploy Hook instead. The hook
 # always builds the branch it was created for (main) from GitHub.
 #
-# Setup (once): GitHub → Balanz-Africa/balanz-web → Settings → Secrets and
-# variables → Actions → New repository secret
+# Setup (once): GitHub → Balanz-Africa/balanz-web → Settings → Environments →
+# Production → Environment secrets → Add secret
 #   Name:  VERCEL_DEPLOY_HOOK_URL
 #   Value: the hook URL from Vercel → project → Settings → Git → Deploy Hooks
 # Never commit the URL itself: anyone who has it can trigger deploys.
@@ -28,13 +28,16 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # The hook URL is stored as a secret of the "Production" environment
+    # (Settings → Environments), so the job must run in that environment.
+    environment: Production
     steps:
       - name: Trigger Vercel deploy hook
         env:
           HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           if [ -z "$HOOK_URL" ]; then
-            echo "::error::Add the VERCEL_DEPLOY_HOOK_URL repository secret (see the comment at the top of this file)."
+            echo "::error::Add VERCEL_DEPLOY_HOOK_URL as a secret of the Production environment (see the comment at the top of this file)."
             exit 1
           fi
           curl --fail --silent --show-error --retry 3 --retry-delay 5 \
