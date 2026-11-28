@@ -1,0 +1,456 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { ApiError } from "../../lib/api";
+import { formatDate, formatKobo, nairaToKobo } from "../../lib/format";
+import type { Bank, Payout, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
+import { BtnArrow, Icon } from "../site/Icon";
+import { useDash } from "./DashboardContext";
+import { FundWallet } from "./FundWallet";
+import { WalletTxList } from "./HomePage";
+import { PinConfirm } from "./PinConfirm";
+import { useLoader } from "./useLoader";
+import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
+
+// ── Send to a Balanz user ───────────────────────────────────────────────────
+function SendMoney() {
+  const { api, refreshBalance, busy } = useDash();
+  const [email, setEmail] = useState("");
+  const [recipient, setRecipient] = useState<{ email: string; displayName: string | null } | null>(null);
+  const [lookupError, setLookupError] = useState("");
+  const [looking, setLooking] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [receipt, setReceipt] = useState<TransferReceipt | null>(null);
+  const amountKobo = nairaToKobo(amount);
+
+  const lookup = async (event: FormEvent) => {
+    event.preventDefault();
+    setLooking(true);
+    setLookupError("");
+    setRecipient(null);
+    setConfirming(false);
+    try {
+      const found = await api<{ email: string; displayName: string | null }>(
+        `/wallet/lookup?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+      );
+      setRecipient(found);
+    } catch (error) {
+      setLookupError(
+        error instanceof ApiError && error.status === 404
+          ? "No Balanz account uses that email. Check it and try again."
+          : error instanceof Error
+            ? error.message
+            : "Couldn't look that up",
+      );
+    } finally {
+      setLooking(false);
+    }
+  };
+
+  const reset = () => {
+    setReceipt(null);
+    setRecipient(null);
+    setEmail("");
+    setAmount("");
+    setNote("");
+    setConfirming(false);
+  };
+
+  if (receipt) {
+    return (
+      <section className="ap-tile ap-tile-wide" aria-label="Transfer sent">
+        <div className="s-alert ap-alert-success" role="status">
+          <Icon name="check" size={18} />
+          <div className="ap-transfer">
+            <strong>
+              {receipt.amountFormatted} sent{receipt.recipientName ? ` to ${receipt.recipientName}` : ""}
+            </strong>
+            <span>Your wallet balance is now {receipt.newBalanceFormatted}.</span>
+            <span className="s-caption">Reference {receipt.reference}</span>
+            <div className="ap-fund-actions">
+              <button type="button" className="s-btn s-btn-secondary" onClick={reset}>
+                Send again
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Send money">
+      <TileHead
+        icon="send"
+        title="Send to a Balanz user"
+        body="Instant and free between Balanz wallets. Find them by the email on their account."
+      />
+      <form className="ap-inline-form" onSubmit={lookup}>
+        <label className="s-field">
+          Their email
+          <input
+            required
+            type="email"
+            autoComplete="off"
+            placeholder="friend@example.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setRecipient(null);
+            }}
+          />
+        </label>
+        <button className="s-btn s-btn-secondary" disabled={looking || !email}>
+          {looking ? "Finding…" : "Find"}
+        </button>
+      </form>
+      {lookupError && <ErrorAlert message={lookupError} />}
+
+      {recipient && (
+        <>
+          <div className="ap-account">
+            <span className="ap-icon-well">
+              <Icon name="user" size={16} />
+            </span>
+            <span className="ap-account-main">
+              <strong>{recipient.displayName || recipient.email}</strong>
+              <span className="s-caption">{recipient.email}</span>
+            </span>
+          </div>
+          <div className="ap-form-grid">
+            <label className="s-field ap-amount">
+              Amount
+              <input
+                required
+                type="number"
+                inputMode="decimal"
+                min="1"
+                placeholder="2,000"
+                value={amount}
+                onChange={(event) => {
+                  setAmount(event.target.value);
+                  setConfirming(false);
+                }}
+              />
+              <span aria-hidden>₦</span>
+            </label>
+            <label className="s-field">
+              Note (optional)
+              <input
+                maxLength={100}
+                placeholder="What's it for?"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
+            </label>
+          </div>
+          {!confirming ? (
+            <button
+              type="button"
+              className="s-btn s-btn-primary"
+              disabled={!amountKobo || busy}
+              onClick={() => setConfirming(true)}
+            >
+              Continue
+              <BtnArrow />
+            </button>
+          ) : (
+            amountKobo && (
+              <PinConfirm
+                eyebrow="You're sending"
+                summary={`${formatKobo(amountKobo)} to ${recipient.displayName || recipient.email}`}
+                detail="From your Balanz wallet. This can't be undone."
+                payLabel={`Send ${formatKobo(amountKobo)}`}
+                onCancel={() => setConfirming(false)}
+                onConfirm={async (pin, idempotencyKey) => {
+                  const result = await api<TransferReceipt>("/wallet/transfer", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      receiverEmail: recipient.email,
+                      amountKobo,
+                      pin,
+                      description: note.trim() || undefined,
+                      idempotencyKey,
+                    }),
+                  });
+                  setReceipt({ ...result, recipientName: result.recipientName ?? recipient.displayName ?? undefined });
+                  await refreshBalance().catch(() => undefined);
+                }}
+              />
+            )
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+// ── Withdraw to a bank account ──────────────────────────────────────────────
+const PAYOUT_STATUS: Record<Payout["status"], { cls: string; label: string }> = {
+  processing: { cls: "s-status-pending", label: "Processing" },
+  success: { cls: "s-status-success", label: "Paid" },
+  failed: { cls: "s-status-failed", label: "Failed · refunded" },
+};
+
+function Withdraw() {
+  const { api, refreshBalance, notify, busy } = useDash();
+  const banks = useLoader(() => api<Bank[]>("/payouts/banks"), [api]);
+  const [tick, setTick] = useState(0);
+  const payouts = useLoader(() => api<Payout[]>("/payouts"), [api, tick]);
+  const [bankCode, setBankCode] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [resolved, setResolved] = useState<ResolvedAccount | null>(null);
+  const [resolveError, setResolveError] = useState("");
+  const [resolving, setResolving] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const amountKobo = nairaToKobo(amount);
+
+  // Resolve the account name as soon as a bank and 10 digits are in.
+  useEffect(() => {
+    setResolved(null);
+    setResolveError("");
+    setConfirming(false);
+    if (!bankCode || !/^\d{10}$/.test(accountNumber)) return;
+    let outdated = false;
+    setResolving(true);
+    api<ResolvedAccount>("/payouts/resolve", {
+      method: "POST",
+      body: JSON.stringify({ bankCode, accountNumber }),
+    })
+      .then((r) => !outdated && setResolved(r))
+      .catch((e) => !outdated && setResolveError(e instanceof Error ? e.message : "Couldn't verify that account"))
+      .finally(() => !outdated && setResolving(false));
+    return () => {
+      outdated = true;
+    };
+  }, [api, bankCode, accountNumber]);
+
+  return (
+    <div className="ap-grid">
+      <section className="ap-tile ap-tile-wide" aria-label="Withdraw to bank">
+        <TileHead
+          icon="bank"
+          title="Withdraw to your bank"
+          body="Send money from your Balanz wallet to any Nigerian bank account."
+        />
+        {banks.error && <ErrorAlert message={banks.error} onRetry={banks.reload} />}
+        <div className="ap-form-grid">
+          <label className="s-field">
+            Bank
+            <select
+              className="ap-select"
+              value={bankCode}
+              disabled={banks.loading || !!banks.error}
+              onChange={(event) => setBankCode(event.target.value)}
+            >
+              <option value="">{banks.loading ? "Loading banks…" : "Choose your bank"}</option>
+              {(banks.data ?? []).map((b) => (
+                <option key={b.code} value={b.code}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="s-field">
+            Account number
+            <input
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="10 digits"
+              value={accountNumber}
+              onChange={(event) => setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 10))}
+            />
+          </label>
+        </div>
+        {resolving && <p className="s-caption">Checking the account name…</p>}
+        {resolveError && <ErrorAlert message={resolveError} />}
+        {resolved && (
+          <>
+            <div className="ap-account">
+              <span className="ap-icon-well">
+                <Icon name="check" size={16} />
+              </span>
+              <span className="ap-account-main">
+                <strong>{resolved.accountName}</strong>
+                <span className="s-caption">
+                  {resolved.bankName ?? "Bank"} · {resolved.accountNumber}
+                </span>
+              </span>
+            </div>
+            <label className="s-field ap-amount">
+              Amount
+              <input
+                type="number"
+                inputMode="decimal"
+                min="1"
+                placeholder="10,000"
+                value={amount}
+                onChange={(event) => {
+                  setAmount(event.target.value);
+                  setConfirming(false);
+                }}
+              />
+              <span aria-hidden>₦</span>
+            </label>
+            {!confirming ? (
+              <button
+                type="button"
+                className="s-btn s-btn-primary"
+                disabled={!amountKobo || busy}
+                onClick={() => setConfirming(true)}
+              >
+                Continue
+                <BtnArrow />
+              </button>
+            ) : (
+              amountKobo && (
+                <PinConfirm
+                  eyebrow="You're withdrawing"
+                  summary={`${formatKobo(amountKobo)} to ${resolved.accountName}`}
+                  detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber}. Bank transfers can take a few minutes; if one fails, the money comes back to your wallet.`}
+                  payLabel={`Withdraw ${formatKobo(amountKobo)}`}
+                  onCancel={() => setConfirming(false)}
+                  onConfirm={async (pin, idempotencyKey) => {
+                    const payout = await api<Payout>("/payouts/transfer", {
+                      method: "POST",
+                      body: JSON.stringify({ bankCode, accountNumber, amountKobo, pin, idempotencyKey }),
+                    });
+                    setConfirming(false);
+                    setAmount("");
+                    notify({
+                      tone: "info",
+                      text: `${payout.amountFormatted} is on its way to ${resolved.accountName}. It usually lands within minutes; we'll show it as Paid here.`,
+                    });
+                    setTick((t) => t + 1);
+                    await refreshBalance().catch(() => undefined);
+                  }}
+                />
+              )
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="ap-tile ap-tile-wide" aria-label="Your withdrawals">
+        <TileHead icon="clock" title="Your withdrawals" />
+        {payouts.error ? (
+          <ErrorAlert message={payouts.error} onRetry={payouts.reload} />
+        ) : payouts.loading ? (
+          <Skeletons count={2} />
+        ) : payouts.data && payouts.data.length > 0 ? (
+          <ul className="ap-activity">
+            {payouts.data.slice(0, 10).map((p) => {
+              const st = PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.processing;
+              return (
+                <li key={p.id}>
+                  <span className="ap-icon-well">
+                    <Icon name="bank" size={16} />
+                  </span>
+                  <span className="ap-activity-main">
+                    <strong>{p.accountName ?? p.accountNumber}</strong>
+                    <span className="s-caption">
+                      {p.bankName ?? "Bank"} · {formatDate(p.createdAt)}
+                    </span>
+                  </span>
+                  <span className="ap-activity-side">
+                    −{p.amountFormatted}
+                    <span className={`s-status ${st.cls}`}>{st.label}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="s-caption">No withdrawals yet.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ── History (paged) ─────────────────────────────────────────────────────────
+const PAGE = 20;
+
+function WalletHistory() {
+  const { api } = useDash();
+  const [items, setItems] = useState<WalletTx[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [done, setDone] = useState(false);
+  const page = useLoader(
+    async () => ({
+      at: offset,
+      rows: await api<WalletTx[]>(`/wallet/transactions?limit=${PAGE}&offset=${offset}`),
+    }),
+    [api, offset],
+  );
+
+  // Append each page once; the page carries its own offset so a re-render can't
+  // add the previous page twice.
+  useEffect(() => {
+    if (!page.data) return;
+    const { at, rows } = page.data;
+    setItems((prev) => {
+      if (at === 0) return rows;
+      const seen = new Set(prev.map((tx) => tx.id));
+      return [...prev, ...rows.filter((tx) => !seen.has(tx.id))];
+    });
+    if (rows.length < PAGE) setDone(true);
+  }, [page.data]);
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Wallet history">
+      <TileHead icon="clock" title="Wallet history" body="Every movement in and out of your Balanz wallet." />
+      {items.length > 0 && <WalletTxList items={items} />}
+      {page.error ? (
+        <ErrorAlert message={page.error} onRetry={page.reload} />
+      ) : page.loading ? (
+        <Skeletons count={items.length ? 1 : 4} />
+      ) : items.length === 0 ? (
+        <p className="s-caption">No wallet activity yet. Add money to get started.</p>
+      ) : (
+        !done && (
+          <button type="button" className="s-btn s-btn-secondary" onClick={() => setOffset((o) => o + PAGE)}>
+            Load more
+          </button>
+        )
+      )}
+    </section>
+  );
+}
+
+export function WalletPage({ sub }: { sub?: string }) {
+  const active = sub === "send" || sub === "withdraw" || sub === "history" ? sub : "add";
+  return (
+    <>
+      <SubTabs
+        section="wallet"
+        active={active}
+        label="Wallet"
+        tabs={[
+          { id: "add", label: "Add money" },
+          { id: "send", label: "Send" },
+          { id: "withdraw", label: "Withdraw" },
+          { id: "history", label: "History" },
+        ]}
+      />
+      {active === "add" && (
+        <div className="ap-grid">
+          <FundWallet />
+        </div>
+      )}
+      {active === "send" && (
+        <div className="ap-grid">
+          <SendMoney />
+        </div>
+      )}
+      {active === "withdraw" && <Withdraw />}
+      {active === "history" && (
+        <div className="ap-grid">
+          <WalletHistory />
+        </div>
+      )}
+    </>
+  );
+}

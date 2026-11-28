@@ -1,0 +1,367 @@
+import { useState } from "react";
+import { cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../../lib/format";
+import type { DataPlan, VtuOrder } from "../../types/balanz";
+import { Icon } from "../site/Icon";
+import { useDash } from "./DashboardContext";
+import { PinConfirm } from "./PinConfirm";
+import { useLoader } from "./useLoader";
+import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
+
+type OrderResult = { status: string; amountFormatted: string };
+
+/** Network pills shared by Data and Airtime. */
+function NetworkTabs({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return (
+    <div className="s-tabs" role="group" aria-label="Network">
+      {NETWORKS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          aria-pressed={value === item.id}
+          className={value === item.id ? "on" : undefined}
+          onClick={() => onChange(item.id)}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PhoneField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="s-field">
+      Recipient phone number
+      <input
+        required
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        placeholder="0803 000 0000"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
+}
+
+/** Tell the user how the order went and refresh what changed. */
+function useAfterOrder(onDone: () => void) {
+  const { notify, refreshBalance } = useDash();
+  return async (result: OrderResult, what: string) => {
+    notify(
+      result.status === "success"
+        ? { tone: "success", text: `${what} successful for ${result.amountFormatted}.` }
+        : {
+            tone: "info",
+            text: `${what} is processing (${result.amountFormatted}). It updates here when the network responds; if it fails you're refunded automatically.`,
+          },
+    );
+    onDone();
+    await refreshBalance().catch(() => undefined);
+  };
+}
+
+// ── Data ────────────────────────────────────────────────────────────────────
+function BuyData({ onPurchased }: { onPurchased: () => void }) {
+  const { api, busy } = useDash();
+  const [network, setNetwork] = useState("mtn");
+  const [phone, setPhone] = useState("");
+  const [selected, setSelected] = useState<DataPlan | null>(null);
+  const recipient = cleanPhone(phone);
+  const plans = useLoader(
+    () => api<{ plans: DataPlan[]; stale: boolean }>(`/data/plans/${network}`),
+    [api, network],
+  );
+  const afterOrder = useAfterOrder(() => {
+    setSelected(null);
+    onPurchased();
+  });
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Buy data">
+      <TileHead
+        icon="signal"
+        title="Buy data"
+        body="Pick a network, enter the number, then choose a plan. Paid from your wallet."
+      />
+      <NetworkTabs
+        value={network}
+        onChange={(id) => {
+          setNetwork(id);
+          setSelected(null);
+        }}
+      />
+      <PhoneField value={phone} onChange={setPhone} />
+
+      {plans.error && <ErrorAlert message={plans.error} onRetry={plans.reload} />}
+      {plans.data?.stale && (
+        <p className="s-caption">Showing recently cached plans. Prices are confirmed at checkout.</p>
+      )}
+      {!recipient && (plans.data?.plans.length ?? 0) > 0 && (
+        <p className="s-caption">Enter a phone number to choose a plan.</p>
+      )}
+      {!plans.loading && !plans.error && plans.data?.plans.length === 0 && (
+        <p className="s-caption">No plans for this network right now. Try another network or check back soon.</p>
+      )}
+
+      {plans.loading ? (
+        <Skeletons count={4} />
+      ) : (
+        <ul className="ap-plan-list">
+          {(plans.data?.plans ?? []).map((plan) => {
+            const on = selected?.variationCode === plan.variationCode;
+            return (
+              <li key={plan.variationCode}>
+                <button
+                  type="button"
+                  className={on ? "ap-plan is-selected" : "ap-plan"}
+                  disabled={!recipient || busy}
+                  aria-pressed={on}
+                  onClick={() => setSelected(plan)}
+                >
+                  <span className="ap-plan-main">
+                    <strong>{plan.name}</strong>
+                    <span className="s-caption">{plan.validity ?? networkLabel(network)}</span>
+                  </span>
+                  <span className="ap-plan-price">₦{plan.amountNaira.toLocaleString()}</span>
+                  <span className="s-btn-arrow" aria-hidden>
+                    <Icon name="chevronRight" size={16} strokeWidth={2} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {selected && (
+        <PinConfirm
+          key={selected.variationCode + recipient}
+          eyebrow="You're buying"
+          summary={`${selected.name} · ₦${selected.amountNaira.toLocaleString()}`}
+          detail={`For ${recipient} on ${networkLabel(network)}, paid from your Balanz wallet.`}
+          payLabel={`Pay ₦${selected.amountNaira.toLocaleString()}`}
+          onCancel={() => setSelected(null)}
+          onConfirm={async (pin, idempotencyKey) => {
+            const result = await api<OrderResult>("/data/orders", {
+              method: "POST",
+              body: JSON.stringify({
+                network,
+                variationCode: selected.variationCode,
+                phone: recipient,
+                pin,
+                idempotencyKey,
+              }),
+            });
+            await afterOrder(result, "Data purchase");
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+// ── Airtime ─────────────────────────────────────────────────────────────────
+// Backend limits: min ₦50 (airtime.service MIN_AIRTIME_MINOR), max ₦100,000
+// (airtime.routes amountNairaSchema(100000)).
+const AIRTIME_MIN = 50;
+const AIRTIME_MAX = 100_000;
+const AIRTIME_CHIPS = [100, 200, 500, 1000];
+
+function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
+  const { api, busy } = useDash();
+  const [network, setNetwork] = useState("mtn");
+  const [phone, setPhone] = useState("");
+  const [amount, setAmount] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const recipient = cleanPhone(phone);
+  const amountNaira = Number(amount);
+  const amountError =
+    amount === ""
+      ? ""
+      : !Number.isInteger(amountNaira)
+        ? "Enter a whole naira amount."
+        : amountNaira < AIRTIME_MIN
+          ? `Minimum airtime is ₦${AIRTIME_MIN}.`
+          : amountNaira > AIRTIME_MAX
+            ? `Maximum airtime is ₦${AIRTIME_MAX.toLocaleString()}.`
+            : "";
+  const canContinue = recipient.length >= 7 && amount !== "" && !amountError;
+  const afterOrder = useAfterOrder(() => {
+    setConfirming(false);
+    setAmount("");
+    onPurchased();
+  });
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Buy airtime">
+      <TileHead
+        icon="phone"
+        title="Buy airtime"
+        body="Top up any number on MTN, Airtel, Glo or 9mobile. Paid from your wallet."
+      />
+      <NetworkTabs
+        value={network}
+        onChange={(id) => {
+          setNetwork(id);
+          setConfirming(false);
+        }}
+      />
+      <div className="ap-form-grid">
+        <PhoneField
+          value={phone}
+          onChange={(v) => {
+            setPhone(v);
+            setConfirming(false);
+          }}
+        />
+        <label className={amountError ? "s-field ap-amount is-error" : "s-field ap-amount"}>
+          Amount
+          <input
+            required
+            type="number"
+            inputMode="numeric"
+            min={AIRTIME_MIN}
+            max={AIRTIME_MAX}
+            step={1}
+            placeholder="500"
+            value={amount}
+            onChange={(event) => {
+              setAmount(event.target.value);
+              setConfirming(false);
+            }}
+          />
+          <span aria-hidden>₦</span>
+          {amountError && <small>{amountError}</small>}
+        </label>
+      </div>
+      <div className="ap-chips" role="group" aria-label="Quick amounts">
+        {AIRTIME_CHIPS.map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={amountNaira === n}
+            onClick={() => {
+              setAmount(String(n));
+              setConfirming(false);
+            }}
+          >
+            ₦{n.toLocaleString()}
+          </button>
+        ))}
+      </div>
+
+      {!confirming ? (
+        <button
+          type="button"
+          className="s-btn s-btn-primary"
+          disabled={!canContinue || busy}
+          onClick={() => setConfirming(true)}
+        >
+          Continue
+          <span className="s-btn-arrow" aria-hidden>
+            <Icon name="arrowRight" size={18} strokeWidth={2} />
+          </span>
+        </button>
+      ) : (
+        <PinConfirm
+          key={`${network}${recipient}${amountNaira}`}
+          eyebrow="You're buying"
+          summary={`₦${amountNaira.toLocaleString()} ${networkLabel(network)} airtime`}
+          detail={`For ${recipient}, paid from your Balanz wallet.`}
+          payLabel={`Pay ₦${amountNaira.toLocaleString()}`}
+          onCancel={() => setConfirming(false)}
+          onConfirm={async (pin, idempotencyKey) => {
+            const result = await api<OrderResult>("/airtime/orders", {
+              method: "POST",
+              body: JSON.stringify({ network, amountNaira, phone: recipient, pin, idempotencyKey }),
+            });
+            await afterOrder(result, "Airtime top-up");
+          }}
+        />
+      )}
+    </section>
+  );
+}
+
+// ── Recent purchases (data + airtime) ───────────────────────────────────────
+const asList = (data: unknown): VtuOrder[] =>
+  Array.isArray(data) ? data : ((data as { orders?: VtuOrder[] })?.orders ?? []);
+
+function RecentPurchases({ tick }: { tick: number }) {
+  const { api } = useDash();
+  const orders = useLoader(async () => {
+    const [data, airtime] = await Promise.all([
+      api<unknown>("/data/orders"),
+      api<unknown>("/airtime/orders"),
+    ]);
+    const all = [
+      ...asList(data).map((o) => ({ ...o, kind: "Data" as const })),
+      ...asList(airtime).map((o) => ({ ...o, kind: "Airtime" as const })),
+    ];
+    return all
+      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      .slice(0, 10);
+  }, [api, tick]);
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Recent purchases">
+      <TileHead icon="clock" title="Recent purchases" />
+      {orders.error ? (
+        <ErrorAlert message={orders.error} onRetry={orders.reload} />
+      ) : orders.loading ? (
+        <Skeletons count={3} />
+      ) : orders.data && orders.data.length > 0 ? (
+        <ul className="ap-activity">
+          {orders.data.map((o) => {
+            const st = orderStatus(o.status);
+            return (
+              <li key={o.id}>
+                <span className="ap-icon-well">
+                  <Icon name={o.kind === "Data" ? "signal" : "phone"} size={16} />
+                </span>
+                <span className="ap-activity-main">
+                  <strong>
+                    {networkLabel(o.network)} {o.kind.toLowerCase()} · {o.recipientPhone}
+                  </strong>
+                  <span className="s-caption">{formatDate(o.createdAt)}</span>
+                </span>
+                <span className="ap-activity-side">
+                  {o.amountFormatted}
+                  <span className={`s-status ${st.cls}`}>{st.label}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="s-caption">No data or airtime purchases yet.</p>
+      )}
+    </section>
+  );
+}
+
+export function PayPage({ sub }: { sub?: string }) {
+  const active = sub === "airtime" ? "airtime" : "data";
+  const [tick, setTick] = useState(0);
+  const bump = () => setTick((t) => t + 1);
+
+  return (
+    <>
+      <SubTabs
+        section="pay"
+        active={active}
+        label="Pay"
+        tabs={[
+          { id: "data", label: "Data" },
+          { id: "airtime", label: "Airtime" },
+        ]}
+      />
+      <div className="ap-grid">
+        {active === "airtime" ? <BuyAirtime onPurchased={bump} /> : <BuyData onPurchased={bump} />}
+        <RecentPurchases tick={tick} />
+      </div>
+    </>
+  );
+}
