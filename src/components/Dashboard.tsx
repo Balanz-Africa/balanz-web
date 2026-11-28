@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import "../site.css";
-import { request } from "../lib/api";
+import { ApiError, request } from "../lib/api";
 import type { AccountSummary, Balance, DataPlan, Notice, User } from "../types/balanz";
 import { BtnArrow, Icon, type IconName } from "./site/Icon";
 
@@ -326,9 +326,35 @@ export function Dashboard({
     }
   };
 
-  const buy = async (plan: DataPlan) => {
-    onBusyChange(true);
+  // ── Data purchase: pick a plan → confirm with PIN → POST /data/orders ──────
+  // The backend requires the 4-digit transaction PIN on every purchase.
+  const [confirmPlan, setConfirmPlan] = useState<DataPlan | null>(null);
+  const [pin, setPin] = useState("");
+  const [pinError, setPinError] = useState("");
+  // One key per purchase attempt; kept across a network failure so a retry
+  // can't buy twice, renewed after any answer from the server.
+  const purchaseKey = useRef("");
+  const recipient = phone.replace(/[\s-]/g, "");
+
+  const openConfirm = (plan: DataPlan) => {
+    setConfirmPlan(plan);
+    setPin("");
+    setPinError("");
+    purchaseKey.current = crypto.randomUUID();
     onNotice(null);
+  };
+
+  const closeConfirm = () => {
+    setConfirmPlan(null);
+    setPin("");
+    setPinError("");
+  };
+
+  const buy = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!confirmPlan || pin.length !== 4) return;
+    onBusyChange(true);
+    setPinError("");
     try {
       const data = await request<{ status: string; amountFormatted: string }>(
         "/data/orders",
@@ -336,13 +362,15 @@ export function Dashboard({
           method: "POST",
           body: JSON.stringify({
             network,
-            variationCode: plan.variationCode,
-            phone,
-            idempotencyKey: crypto.randomUUID(),
+            variationCode: confirmPlan.variationCode,
+            phone: recipient,
+            pin,
+            idempotencyKey: purchaseKey.current,
           }),
         },
         token,
       );
+      closeConfirm();
       onNotice(
         data.status === "success"
           ? { tone: "success", text: `Data purchase successful for ${data.amountFormatted}.` }
@@ -353,9 +381,22 @@ export function Dashboard({
       );
       await refreshBalance();
     } catch (error) {
+      const message = error instanceof Error ? error.message : "Data purchase failed";
+      if (error instanceof ApiError) {
+        purchaseKey.current = crypto.randomUUID(); // the server answered; a new attempt is a new purchase
+        if (error.code === "INVALID_PIN") {
+          setPin("");
+          setPinError(message);
+          return;
+        }
+      }
+      closeConfirm();
       onNotice({
         tone: "error",
-        text: error instanceof Error ? error.message : "Data purchase failed",
+        text:
+          error instanceof ApiError && error.code === "PIN_NOT_SET"
+            ? "Set your transaction PIN in the Balanz app first (Profile → Transaction PIN), then try again."
+            : message,
       });
     } finally {
       onBusyChange(false);
@@ -676,7 +717,10 @@ export function Dashboard({
                     type="button"
                     aria-pressed={network === item.id}
                     className={network === item.id ? "on" : undefined}
-                    onClick={() => setNetwork(item.id)}
+                    onClick={() => {
+                      setNetwork(item.id);
+                      closeConfirm();
+                    }}
                   >
                     {item.label}
                   </button>
@@ -715,7 +759,7 @@ export function Dashboard({
                   Showing recently cached plans. Prices will be confirmed at checkout.
                 </p>
               )}
-              {!phone && plans.length > 0 && (
+              {!recipient && plans.length > 0 && (
                 <p className="s-caption">Enter a phone number to choose a plan.</p>
               )}
 
@@ -732,9 +776,14 @@ export function Dashboard({
                       <li key={plan.variationCode}>
                         <button
                           type="button"
-                          className="ap-plan"
-                          disabled={!phone || busy}
-                          onClick={() => void buy(plan)}
+                          className={
+                            confirmPlan?.variationCode === plan.variationCode
+                              ? "ap-plan is-selected"
+                              : "ap-plan"
+                          }
+                          disabled={!recipient || busy}
+                          aria-pressed={confirmPlan?.variationCode === plan.variationCode}
+                          onClick={() => openConfirm(plan)}
                         >
                           <span className="ap-plan-main">
                             <strong>{plan.name}</strong>
@@ -752,6 +801,46 @@ export function Dashboard({
                       </li>
                     ))}
               </ul>
+
+              {confirmPlan && (
+                <form className="ap-confirm" onSubmit={buy} aria-label="Confirm data purchase">
+                  <div className="ap-confirm-summary">
+                    <span className="s-caption">You're buying</span>
+                    <strong>
+                      {confirmPlan.name} · ₦{confirmPlan.amountNaira.toLocaleString()}
+                    </strong>
+                    <span className="s-caption">
+                      For {recipient} on {NETWORKS.find((n) => n.id === network)?.label ?? network}, paid
+                      from your Balanz wallet.
+                    </span>
+                  </div>
+                  <label className={pinError ? "s-field is-error" : "s-field"}>
+                    Transaction PIN
+                    <input
+                      autoFocus
+                      required
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      pattern="[0-9]{4}"
+                      maxLength={4}
+                      placeholder="4-digit PIN"
+                      value={pin}
+                      onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))}
+                    />
+                    {pinError && <small>{pinError}</small>}
+                  </label>
+                  <div className="ap-confirm-actions">
+                    <button className="s-btn s-btn-primary" disabled={busy || pin.length !== 4}>
+                      {busy ? "Buying…" : `Pay ₦${confirmPlan.amountNaira.toLocaleString()}`}
+                      <BtnArrow />
+                    </button>
+                    <button type="button" className="s-btn s-btn-ghost" disabled={busy} onClick={closeConfirm}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
             </section>
 
             <section className="ap-tile ap-tile-wide">
