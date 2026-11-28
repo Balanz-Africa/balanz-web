@@ -1,25 +1,25 @@
-import { ArrowRight, Database, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, PiggyBank, Smartphone, Wallet } from "lucide-react";
 
 const FEATURES = [
   {
-    icon: Database,
-    title: "Smart cash flow",
-    kicker: "Automated categorization",
-    body: "See where your money goes in real time. Balanz sorts every transaction so you can spot patterns, cut waste, and keep more of what you earn.",
+    icon: Wallet,
+    title: "One wallet",
+    kicker: "Fund, send, withdraw",
+    body: "Fund your Balanz wallet, send money to other Balanz users, and withdraw to your Nigerian bank account when you need it.",
     primary: false,
   },
   {
-    icon: TrendingUp,
-    title: "The growth curve",
-    kicker: "Net worth & investments",
-    body: "Track your net worth, monitor investments, and watch your future unfold with clear charts and honest projections — no jargon.",
+    icon: Smartphone,
+    title: "Data and airtime",
+    kicker: "MTN, Airtel, Glo, 9mobile",
+    body: "Buy data bundles and airtime for yourself or anyone else straight from your wallet balance, confirmed with your PIN.",
     primary: true,
   },
   {
-    icon: Wallet,
-    title: "Intelligent budgets",
-    kicker: "Alerts before you overspend",
-    body: "Set goals, build budgets, and get a nudge as you near a limit. Stay in control without checking the app every hour.",
+    icon: PiggyBank,
+    title: "Savings goals",
+    kicker: "Put money aside",
+    body: "Create a goal, move money into it from your wallet, and track how close you are. Move it back whenever you need it.",
     primary: false,
   },
 ];
@@ -31,11 +31,10 @@ export function Features() {
         <div className="features-head">
           <span className="pill pill-brand">How Balanz helps</span>
           <h2 className="section-title" style={{ marginTop: 16 }}>
-            Three tools that keep you balanced.
+            Everyday money, in one app.
           </h2>
           <p className="section-lead">
-            Everything you need to manage money, grow wealth, and stay in control —
-            without the complexity.
+            Keep your spending money, data top-ups and savings in one place.
           </p>
         </div>
         <div className="feature-grid">

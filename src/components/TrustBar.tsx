@@ -1,9 +1,10 @@
-import { ShieldCheck, Lock, Fingerprint, BadgeCheck } from "lucide-react";
+import { ShieldCheck, Lock, Fingerprint, MailCheck } from "lucide-react";
 
+// Only list protections the app actually has (see balanzz + balanz-backend).
 const ITEMS = [
-  { icon: Lock, label: "Bank-grade 256-bit encryption" },
-  { icon: Fingerprint, label: "Biometric login" },
-  { icon: BadgeCheck, label: "Regulatory compliance" },
+  { icon: Lock, label: "Transaction PIN on every payment" },
+  { icon: Fingerprint, label: "Fingerprint or face unlock" },
+  { icon: MailCheck, label: "Email-verified accounts" },
 ];
 
 export function TrustBar() {
@@ -16,8 +17,8 @@ export function TrustBar() {
               <ShieldCheck size={22} />
             </span>
             <span>
-              <strong>Trusted. Secure. Always.</strong>
-              <span>Your money and data are protected at every step.</span>
+              <strong>Built to keep your wallet yours.</strong>
+              <span>Too many wrong PIN attempts lock it for 30 minutes.</span>
             </span>
           </div>
           {ITEMS.map(({ icon: Icon, label }) => (

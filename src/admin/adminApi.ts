@@ -4,8 +4,13 @@ import type {
   AdminDocumentView,
   AdminKycDocument,
   AdminSession,
+  AdminStuckPayout,
   AdminUser,
+  AdminVtuOrderPage,
   ReviewStatus,
+  VtpassBalance,
+  VtuOrderStatus,
+  VtuOrderType,
 } from "./types";
 
 const TOKEN_KEY = "balanz_admin_token";
@@ -95,6 +100,51 @@ export function rejectDocument(
   return request<AdminKycDocument>(
     `/admin/kyc/documents/${documentId}/reject`,
     { method: "POST", body: JSON.stringify({ reason }) },
+    token,
+  );
+}
+
+/** Data/airtime orders, newest first. Omit type/status for all. */
+export function listVtuOrders(
+  token: string,
+  params: {
+    type?: VtuOrderType;
+    status?: VtuOrderStatus;
+    limit: number;
+    offset: number;
+  },
+): Promise<AdminVtuOrderPage> {
+  const query = new URLSearchParams({
+    limit: String(params.limit),
+    offset: String(params.offset),
+  });
+  if (params.type) query.set("type", params.type);
+  if (params.status) query.set("status", params.status);
+  return request<AdminVtuOrderPage>(
+    `/admin/vtu/orders?${query.toString()}`,
+    {},
+    token,
+  );
+}
+
+/** Our VTpass wallet float. Throws ApiError (503) when VTpass can't be read. */
+export function getVtpassBalance(token: string): Promise<VtpassBalance> {
+  return request<VtpassBalance>("/admin/vtpass/balance", {}, token);
+}
+
+/** Payouts still "processing" after `minutes`. */
+export function listStuckPayouts(
+  token: string,
+  minutes: number,
+  limit = 100,
+): Promise<AdminStuckPayout[]> {
+  const query = new URLSearchParams({
+    minutes: String(minutes),
+    limit: String(limit),
+  });
+  return request<AdminStuckPayout[]>(
+    `/admin/payouts/stuck?${query.toString()}`,
+    {},
     token,
   );
 }

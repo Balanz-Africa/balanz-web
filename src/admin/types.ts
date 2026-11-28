@@ -16,6 +16,8 @@ export interface AdminSession {
 export interface AdminKycDocument {
   id: string;
   user_id: string;
+  /** Owner's email — present on list responses (null if the profile is gone). */
+  owner_email?: string | null;
   document_type: string;
   status: string;
   file_size: number;
@@ -36,3 +38,71 @@ export interface AdminDocumentView {
 
 /** Review queues, matching the backend status values. */
 export type ReviewStatus = "uploaded" | "approved" | "rejected";
+
+/** VTU order lifecycle (data_orders / airtime_orders). */
+export type VtuOrderStatus =
+  | "created"
+  | "pending"
+  | "success"
+  | "refunding"
+  | "refunded"
+  | "failed";
+
+export type VtuOrderType = "data" | "airtime";
+
+export interface AdminCustomer {
+  userId: string;
+  email: string | null;
+  name: string | null;
+}
+
+/** One data/airtime order from GET /admin/vtu/orders. */
+export interface AdminVtuOrder {
+  id: string;
+  reference: string;
+  type: VtuOrderType;
+  network: string;
+  recipient: string;
+  /** VTpass variation code for data; null for airtime. */
+  plan: string | null;
+  amountMinor: number;
+  amountFormatted: string;
+  status: VtuOrderStatus | string;
+  failureReason: string | null;
+  providerReference: string | null;
+  createdAt: string;
+  updatedAt: string;
+  customer: AdminCustomer;
+}
+
+export interface AdminVtuOrderPage {
+  orders: AdminVtuOrder[];
+  limit: number;
+  offset: number;
+  hasMore: boolean;
+}
+
+/** One still-processing payout from GET /admin/payouts/stuck. */
+export interface AdminStuckPayout {
+  id: string;
+  reference: string;
+  amountMinor: number;
+  amountFormatted: string;
+  status: string;
+  bankCode: string;
+  bankName: string | null;
+  accountNumber: string;
+  accountName: string | null;
+  narration: string | null;
+  failureReason: string | null;
+  createdAt: string;
+  flwTransferId: string | null;
+  ageMinutes: number;
+  customer: AdminCustomer | null;
+}
+
+export interface VtpassBalance {
+  balanceNaira: number;
+  balanceFormatted: string;
+  fetchedAt: string;
+}

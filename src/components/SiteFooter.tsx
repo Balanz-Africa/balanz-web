@@ -1,33 +1,57 @@
-import { Brand } from "./Brand";
+import "../site.css";
 
-const FOOTER_LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "Security", href: "#security" },
-  { label: "About", href: "#about" },
-  { label: "FAQ", href: "#faq" },
+// Root-relative so they also work from the legal and download pages.
+const PRODUCT_LINKS = [
+  { label: "Features", href: "/#features" },
+  { label: "Security", href: "/#security" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Download", href: "/download" },
+];
+
+const LEGAL_LINKS = [
+  { label: "Privacy policy", href: "/privacy" },
+  { label: "Terms of service", href: "/terms" },
+  { label: "Delete your account", href: "/delete-account" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer">
-      <div className="container">
-        <div className="footer-grid">
-          <div>
-            <Brand tone="ink" />
-            <p className="footer-tag" style={{ marginTop: 10 }}>
-              Balance today. Build tomorrow.
-            </p>
-          </div>
-          <nav className="footer-nav" aria-label="Footer navigation">
-            {FOOTER_LINKS.map((link) => (
-              <a key={link.href} href={link.href}>
-                {link.label}
-              </a>
-            ))}
-          </nav>
+    <footer className="sf">
+      <div className="container sf-grid">
+        <div>
+          <a className="sf-brand" href="/">
+            <img src="/icon.png" alt="" />
+            Balanz
+          </a>
+          <p className="sf-tag">Balance today. Build tomorrow.</p>
         </div>
+        <nav className="sf-col" aria-labelledby="sf-product">
+          <h2 id="sf-product">Product</h2>
+          <ul>
+            {PRODUCT_LINKS.map((link) => (
+              <li key={link.href}>
+                <a className="s-link" href={link.href}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav className="sf-col" aria-labelledby="sf-legal">
+          <h2 id="sf-legal">Legal</h2>
+          <ul>
+            {LEGAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <a className="s-link" href={link.href}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-      <div className="footer-bottom">
+      <div className="container sf-bottom">
         © {new Date().getFullYear()} Balanz. All rights reserved.
       </div>
     </footer>
