@@ -92,30 +92,55 @@ function GoalArt() {
   );
 }
 
-const HISTORY: { icon: IconName; title: string; meta: string; amount: string; status: string; label: string }[] = [
-  { icon: "bank", title: "Withdrawal to bank", meta: "Today, 8:40 · Ref BLZ-48D2", amount: "−₦5,000", status: "pending", label: "Processing" },
-  { icon: "phone", title: "Glo airtime · 0705 *** 9981", meta: "Today, 7:55", amount: "−₦500", status: "success", label: "Successful" },
-  { icon: "send", title: "Sent to Kemi on Balanz", meta: "Yesterday", amount: "−₦3,000", status: "success", label: "Successful" },
+// Linked accounts + wallet, one total. Generic names, sample amounts.
+const ACCOUNTS: { icon: IconName; title: string; meta: string; amount: string }[] = [
+  { icon: "bank", title: "Salary ••4512", meta: "Synced 2 min ago", amount: "₦312,450" },
+  { icon: "bank", title: "Savings ••0921", meta: "Synced 2 min ago", amount: "₦155,300" },
+  { icon: "wallet", title: "Balanz wallet", meta: "Ready to spend", amount: "₦18,450" },
 ];
 
-function HistoryArt() {
+function AccountsArt() {
   return (
     <div className="lp-tile-art" aria-hidden>
       <div className="lp-history">
-        {HISTORY.map((h) => (
-          <div className="lp-row" key={h.title}>
+        <div className="lp-accounts-total">
+          <span className="s-caption">All your money</span>
+          <strong>₦486,200.00</strong>
+        </div>
+        {ACCOUNTS.map((a) => (
+          <div className="lp-row" key={a.title}>
             <span className="lp-row-icon">
-              <Icon name={h.icon} size={16} />
+              <Icon name={a.icon} size={16} />
             </span>
             <span className="lp-row-main">
-              <strong>{h.title}</strong>
-              <small>{h.meta}</small>
+              <strong>{a.title}</strong>
+              <small>{a.meta}</small>
             </span>
-            <span className="lp-row-side">
-              {h.amount}
-              <span className={`s-status s-status-${h.status}`}>{h.label}</span>
-            </span>
+            <span className="lp-row-side">{a.amount}</span>
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Illustrative monthly spend by category; Insights is not live yet.
+const BARS = [
+  { label: "Food", pct: 0.82 },
+  { label: "Transport", pct: 0.55 },
+  { label: "Data", pct: 0.38 },
+  { label: "Bills", pct: 0.64 },
+];
+
+function InsightsArt() {
+  return (
+    <div className="lp-tile-art" aria-hidden>
+      <div className="lp-insight-bars">
+        {BARS.map((b) => (
+          <span key={b.label}>
+            <i style={{ height: `${Math.round(b.pct * 100)}%` }} />
+            <small>{b.label}</small>
+          </span>
         ))}
       </div>
     </div>
@@ -130,12 +155,12 @@ export function Features() {
           <div>
             <span className="s-kicker">What you can do</span>
             <h2 id="features-title" className="s-h2">
-              Everyday money, in one app.
+              Everything you own, one screen.
             </h2>
           </div>
           <p className="s-lead">
-            Keep your spending money, data top-ups and savings in one place you can check
-            in seconds.
+            Link your banks to see the full picture, then use your Balanz wallet for the
+            everyday stuff.
           </p>
         </div>
 
@@ -143,24 +168,36 @@ export function Features() {
           <article className="lp-tile lp-tile-wide lp-tile-row">
             <div className="lp-tile-text">
               <span className="lp-tile-icon">
-                <Icon name="signal" size={20} />
+                <Icon name="bank" size={20} />
               </span>
-              <h3 style={{ marginTop: 24 }}>Data and airtime</h3>
+              <h3 style={{ marginTop: 24 }}>All your accounts</h3>
               <p>
-                For MTN, Airtel, Glo and 9mobile. Buy for your own number or anyone else's,
-                straight from your wallet, confirmed with your PIN.
+                Link your Nigerian bank accounts and see every balance and transaction in
+                one list, with one total at the top. Balances and transactions sync from
+                your bank.
               </p>
             </div>
-            <TopUpArt />
+            <AccountsArt />
           </article>
 
           <article className="lp-tile">
             <WalletArt />
             <div className="lp-tile-text">
-              <h3>One wallet</h3>
+              <h3>Balanz wallet</h3>
               <p>
                 Fund it from your bank, send to other Balanz users, and withdraw to your
                 Nigerian bank account.
+              </p>
+            </div>
+          </article>
+
+          <article className="lp-tile">
+            <TopUpArt />
+            <div className="lp-tile-text">
+              <h3>Data and airtime</h3>
+              <p>
+                For MTN, Airtel, Glo and 9mobile, paid from your wallet and confirmed with
+                your PIN.
               </p>
             </div>
           </article>
@@ -176,18 +213,15 @@ export function Features() {
             </div>
           </article>
 
-          <article className="lp-tile lp-tile-wide lp-tile-row">
+          <article className="lp-tile">
+            <InsightsArt />
             <div className="lp-tile-text">
-              <span className="lp-tile-icon">
-                <Icon name="clock" size={20} />
-              </span>
-              <h3 style={{ marginTop: 24 }}>A history you can read</h3>
-              <p>
-                Every top-up, transfer and withdrawal in one list, including bank payouts
-                that are still processing.
-              </p>
+              <h3 className="lp-tile-title-row">
+                Insights
+                <span className="s-status s-status-pending">Coming soon</span>
+              </h3>
+              <p>See where your money goes, by category and over time.</p>
             </div>
-            <HistoryArt />
           </article>
         </div>
       </div>

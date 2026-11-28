@@ -101,7 +101,7 @@ export function AuthScreen({
           <h2>{isSignIn ? "Welcome back." : "Create your Balanz account."}</h2>
           <p>
             {isSignIn
-              ? "Sign in to check your balance and buy data."
+              ? "Sign in to see all your money."
               : "It takes a minute. You'll verify your email next."}
           </p>
         </div>

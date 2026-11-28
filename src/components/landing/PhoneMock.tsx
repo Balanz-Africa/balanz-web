@@ -1,26 +1,19 @@
 import { Icon, type IconName } from "../site/Icon";
 
-// Illustrative Balanz home screen (mirrors balanzz HomeQuickActions + wallet
-// hero). Names and amounts are sample data, not claims.
+// Illustrative Balanz home screen: one total across linked bank accounts and the
+// Balanz wallet (mirrors balanzz accounts + wallet). Account names, numbers and
+// amounts are sample data, not claims. Generic names, no bank logos.
 const TILES: { icon: IconName; label: string }[] = [
+  { icon: "plus", label: "Link bank" },
+  { icon: "send", label: "Send" },
   { icon: "signal", label: "Data" },
-  { icon: "phone", label: "Airtime" },
   { icon: "goal", label: "Save" },
-  { icon: "chart", label: "Insights" },
 ];
 
-const ACTIVITY: {
-  icon: IconName;
-  title: string;
-  meta: string;
-  amount: string;
-  status: "success" | "pending";
-  label: string;
-}[] = [
-  { icon: "signal", title: "MTN data · 0803 *** 4512", meta: "Today, 9:12", amount: "−₦1,000", status: "success", label: "Successful" },
-  { icon: "bank", title: "Withdrawal to bank", meta: "Today, 8:40", amount: "−₦5,000", status: "pending", label: "Processing" },
-  { icon: "goal", title: "Savings · Rent", meta: "Yesterday", amount: "−₦2,500", status: "success", label: "Successful" },
-  { icon: "arrowDownLeft", title: "Wallet funded", meta: "Mon, 18:02", amount: "+₦10,000", status: "success", label: "Successful" },
+const ACCOUNTS: { icon: IconName; title: string; meta: string; amount: string }[] = [
+  { icon: "bank", title: "Salary ••4512", meta: "Synced 2 min ago", amount: "₦312,450" },
+  { icon: "bank", title: "Savings ••0921", meta: "Synced 2 min ago", amount: "₦155,300" },
+  { icon: "wallet", title: "Balanz wallet", meta: "Ready to spend", amount: "₦18,450" },
 ];
 
 export function PhoneMock() {
@@ -28,7 +21,7 @@ export function PhoneMock() {
     <div
       className="lp-phone"
       role="img"
-      aria-label="The Balanz app home screen: wallet balance with Send, Add money and History, shortcuts for Data, Airtime, Save and Insights, and a list of recent activity."
+      aria-label="The Balanz app home screen: one total for all your money across three accounts, shortcuts for Link bank, Send, Data and Save, and a list of linked bank accounts plus the Balanz wallet."
     >
       <div className="lp-phone-screen" aria-hidden>
         <div className="lp-phone-status">
@@ -47,7 +40,7 @@ export function PhoneMock() {
             <span className="lp-avatar">T</span>
             <span>
               <strong>Hi, Tolu</strong>
-              <small>Here's your money today</small>
+              <small>Here's all your money today</small>
             </span>
           </span>
           <span className="lp-icon-btn">
@@ -56,14 +49,15 @@ export function PhoneMock() {
         </div>
 
         <div className="lp-balance">
-          <small>Wallet balance</small>
-          <strong>₦18,450.00</strong>
+          <small>All your money</small>
+          <strong>₦486,200.00</strong>
+          <small>Across 3 accounts</small>
           <div className="lp-balance-actions">
             <span>
-              <Icon name="send" size={13} strokeWidth={2} /> Send
+              <Icon name="plus" size={13} strokeWidth={2} /> Add money
             </span>
             <span>
-              <Icon name="plus" size={13} strokeWidth={2} /> Add money
+              <Icon name="arrowUpRight" size={13} strokeWidth={2} /> Withdraw
             </span>
             <span>
               <Icon name="clock" size={13} strokeWidth={2} /> History
@@ -84,9 +78,9 @@ export function PhoneMock() {
 
         <div className="lp-activity">
           <div className="lp-activity-head">
-            Recent activity <span>See all</span>
+            Your accounts <span>Manage</span>
           </div>
-          {ACTIVITY.map((a) => (
+          {ACCOUNTS.map((a) => (
             <div className="lp-row" key={a.title}>
               <span className="lp-row-icon">
                 <Icon name={a.icon} size={15} />
@@ -95,10 +89,7 @@ export function PhoneMock() {
                 <strong>{a.title}</strong>
                 <small>{a.meta}</small>
               </span>
-              <span className="lp-row-side">
-                {a.amount}
-                <span className={`s-status s-status-${a.status}`}>{a.label}</span>
-              </span>
+              <span className="lp-row-side">{a.amount}</span>
             </div>
           ))}
         </div>

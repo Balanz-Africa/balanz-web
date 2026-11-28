@@ -13,6 +13,7 @@ import { ResetPasswordScreen } from "./components/ResetPasswordScreen";
 import { SiteHeader } from "./components/SiteHeader";
 import { request } from "./lib/api";
 import { pathForScreen, screenFromPath } from "./lib/routing";
+import { clearSession, loadSession, restoreSession, saveSession } from "./lib/session";
 import type { AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
 
 export default function App() {
@@ -26,6 +27,9 @@ export default function App() {
   const [balance, setBalance] = useState<Balance | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
+  // True while tokens saved before a page refresh are being checked, so the
+  // dashboard waits instead of bouncing to sign-in.
+  const [restoring, setRestoring] = useState(() => loadSession() !== null);
 
   const navigate = (
     next: Screen,
@@ -55,11 +59,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (screen === "dashboard" && !user) {
+    const stored = loadSession();
+    if (!stored) return;
+    restoreSession(stored)
+      .then((restored) => {
+        if (!restored) return;
+        setToken(restored.tokens.accessToken);
+        setUser(restored.user);
+      })
+      .catch(() => {
+        // Server unreachable: stay signed out for now; the stored tokens are kept
+        // so the next refresh can try again.
+      })
+      .finally(() => setRestoring(false));
+  }, []);
+
+  useEffect(() => {
+    if (screen === "dashboard" && !user && !restoring) {
       setScreen("signin");
       window.history.replaceState({}, "", pathForScreen("signin"));
     }
-  }, [screen, user]);
+  }, [screen, user, restoring]);
 
   useEffect(() => {
     if (screen !== "dashboard" || !token) return;
@@ -83,9 +103,22 @@ export default function App() {
       return;
     }
 
+    saveSession(payload.tokens);
     setToken(payload.tokens.accessToken);
     setUser(payload.user);
     navigate("dashboard");
+  };
+
+  const signOut = () => {
+    // Revoke the token server-side too; a failure here must not block signing out.
+    if (token) {
+      request("/auth/signout", { method: "POST", body: "{}" }, token).catch(() => undefined);
+    }
+    clearSession();
+    setToken("");
+    setUser(null);
+    setBalance(null);
+    navigate("landing");
   };
 
   if (screen === "signin" || screen === "signup") {
@@ -133,6 +166,7 @@ export default function App() {
             return;
           }
 
+          saveSession(pendingAuth.tokens);
           setToken(pendingAuth.tokens.accessToken);
           const verifiedUser = await request<User>(
             "/auth/me",
@@ -215,6 +249,14 @@ export default function App() {
     );
   }
 
+  if (screen === "dashboard" && restoring) {
+    return (
+      <div className="ap ap-restoring" role="status">
+        <span className="s-caption">Restoring your session…</span>
+      </div>
+    );
+  }
+
   if (screen === "dashboard" && user) {
     return (
       <Dashboard
@@ -223,12 +265,7 @@ export default function App() {
         balance={balance}
         notice={notice}
         busy={busy}
-        onSignOut={() => {
-          setToken("");
-          setUser(null);
-          setBalance(null);
-          navigate("landing");
-        }}
+        onSignOut={signOut}
         onBalanceChange={setBalance}
         onNotice={setNotice}
         onBusyChange={setBusy}

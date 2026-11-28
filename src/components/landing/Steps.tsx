@@ -1,10 +1,13 @@
 // Copy: design/copy/how-it-works.md
 const STEPS = [
   { title: "Create your account", body: "Sign up and confirm your email." },
-  { title: "Fund your wallet", body: "Add money from your bank." },
   {
-    title: "Spend, send or save",
-    body: "Buy data and airtime, send to friends, save for a goal, or withdraw.",
+    title: "Link your banks",
+    body: "Connect your Nigerian bank accounts securely through Mono.",
+  },
+  {
+    title: "See it all, then act",
+    body: "One total for all your money. Pay for data and airtime, send, save or withdraw from your Balanz wallet.",
   },
 ];
 

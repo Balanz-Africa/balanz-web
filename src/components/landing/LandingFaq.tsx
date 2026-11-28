@@ -2,11 +2,19 @@ import type { ReactNode } from "react";
 import { Icon } from "../site/Icon";
 
 // Copy: design/copy/faq.md. Keep answers to what the product does today; no
-// unbacked security, regulatory or pricing claims.
+// unbacked security, regulatory, pricing or bank-count claims.
 const FAQS: { q: string; a: ReactNode }[] = [
   {
-    q: "What can I do with Balanz today?",
-    a: "Fund your wallet, buy data and airtime for MTN, Airtel, Glo and 9mobile numbers, send money to other Balanz users, put money aside in savings goals, and withdraw your balance to a Nigerian bank account.",
+    q: "What does Balanz do?",
+    a: "Balanz shows all your money in one app. Link your Nigerian bank accounts to see every balance and transaction together, with one total. You also get a Balanz wallet to fund, send to other Balanz users, pay for data and airtime, save toward goals and withdraw to your bank.",
+  },
+  {
+    q: "Which banks can I link?",
+    a: "Most Nigerian banks, through our bank-linking partner Mono. You pick your bank and sign in through Mono's secure screen inside the app.",
+  },
+  {
+    q: "Can Balanz move money from my linked banks?",
+    a: "No. Linked banks are read-only: Balanz sees balances and transactions but can't move money out of them. Only your Balanz wallet can send or pay, and every payment needs your PIN.",
   },
   {
     q: "How is my wallet protected?",

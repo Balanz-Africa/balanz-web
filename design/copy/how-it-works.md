@@ -7,5 +7,6 @@ Heading:
 
 Steps:
 1. **Create your account** — Sign up and confirm your email.
-2. **Fund your wallet** — Add money from your bank.
-3. **Spend, send or save** — Buy data and airtime, send to friends, save, or withdraw.
+2. **Link your banks** — Connect your Nigerian bank accounts securely through Mono.
+3. **See it all, then act** — One total for all your money. Pay for data and airtime,
+   send, save or withdraw from your Balanz wallet.

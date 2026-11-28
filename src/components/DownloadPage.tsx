@@ -52,7 +52,7 @@ export function DownloadPage({ onStart }: DownloadPageProps) {
         <div className="container lp-subhero-inner">
           <span className="s-eyebrow">Get the Balanz app</span>
           <h1>
-            Your wallet, data and savings,{" "}
+            All your money,{" "}
             <br />
             on your phone.
           </h1>

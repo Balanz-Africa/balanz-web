@@ -2420,3 +2420,163 @@
 .ap-notice {
   scroll-margin-top: 100px;
 }
+
+/* ---------- Bento: accounts total + insights (all-your-money repositioning) ---------- */
+.lp-accounts-total {
+  display: grid;
+  gap: 2px;
+  padding-bottom: var(--sp-3);
+}
+.lp-accounts-total strong {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+.lp-history .lp-accounts-total + .lp-row {
+  border-top: 1px solid var(--border);
+}
+.lp-tile-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.lp-insight-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: var(--sp-3);
+  height: 150px;
+}
+.lp-insight-bars span {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: var(--sp-2);
+  height: 100%;
+}
+.lp-insight-bars span > i {
+  align-self: end;
+  width: 100%;
+  max-width: 40px;
+  border-radius: 12px 12px 6px 6px;
+  background: var(--brand-soft);
+  border: 1px dashed var(--brand-glow);
+}
+.lp-insight-bars small {
+  font-size: var(--fs-micro);
+  color: var(--muted-foreground);
+}
+.ap-restoring {
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Dashboard: "Your money" (linked accounts + wallet) ---------- */
+.ap-balance small.ap-balance-caption {
+  display: block;
+  margin-top: var(--sp-2);
+  opacity: 0.9;
+}
+.ap-group-kicker {
+  margin-top: var(--sp-7);
+  margin-bottom: 0;
+}
+.ap-group-kicker + .ap-grid {
+  margin-top: var(--sp-4);
+}
+.ap-account-list {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-account {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+}
+.ap-account-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ap-account-main strong {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-account-amount {
+  font-weight: 500;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+/* Data tile is narrow after the repositioning: keep its mock inside the panel. */
+.lp-tile:not(.lp-tile-wide) .lp-field-mock .s-caption {
+  display: none;
+}
+.lp-tile:not(.lp-tile-wide) .lp-pin-confirm {
+  padding-left: var(--sp-4);
+  font-size: 13px;
+}
+.lp-tile:not(.lp-tile-wide) .lp-pin-dots {
+  padding: 8px 10px;
+}
+
+/* ---------- Dashboard: live funding status ---------- */
+.ap-fund-live {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  font-weight: 500;
+  color: var(--foreground);
+}
+.ap-live-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--brand-strong);
+}
+.ap-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--brand-strong);
+  animation: ap-live-pulse 2s var(--ease-out) infinite;
+}
+@keyframes ap-live-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ap-fund-actions {
+  margin-top: var(--sp-2);
+}
+.ap-fund-actions .s-btn {
+  height: 40px;
+  font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-live-dot::after {
+    animation: none;
+  }
+}
