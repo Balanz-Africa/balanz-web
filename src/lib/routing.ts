@@ -9,6 +9,10 @@ const screenPaths: Record<Screen, string> = {
   "forgot-password": "/forgot-password",
   "reset-password": "/reset-password",
   dashboard: "/dashboard",
+  privacy: "/privacy",
+  terms: "/terms",
+  "delete-account": "/delete-account",
+  "design-system": "/design-system",
 };
 
 export function pathForScreen(screen: Screen) {
@@ -31,6 +35,14 @@ export function screenFromPath(pathname: string): Screen {
       return "reset-password";
     case "/dashboard":
       return "dashboard";
+    case "/privacy":
+      return "privacy";
+    case "/terms":
+      return "terms";
+    case "/delete-account":
+      return "delete-account";
+    case "/design-system":
+      return "design-system";
     default:
       return "landing";
   }

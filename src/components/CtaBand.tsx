@@ -13,8 +13,7 @@ export function CtaBand({ onStart }: CtaBandProps) {
           <div style={{ position: "relative", zIndex: 1 }}>
             <h2>Your financial future is in your hands.</h2>
             <p>
-              Join thousands building better money habits with Balanz. Download the
-              app or get started on the web in minutes.
+              Download the app or get started on the web in minutes.
             </p>
             <div className="hero-actions" style={{ marginTop: 26 }}>
               <button className="btn btn-onblue" onClick={onStart}>

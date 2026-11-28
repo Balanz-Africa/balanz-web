@@ -9,8 +9,8 @@ interface AuthLayoutProps {
 }
 
 const HIGHLIGHTS = [
-  "Bank-grade security on every transaction",
-  "Track your net worth as it grows",
+  "Transaction PIN on every payment",
+  "Save toward goals and withdraw to your bank",
   "Fund your wallet and buy data in seconds",
 ];
 

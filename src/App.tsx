@@ -3,6 +3,10 @@ import { AuthScreen } from "./components/AuthScreen";
 import { Dashboard } from "./components/Dashboard";
 import { EmailVerificationScreen } from "./components/EmailVerificationScreen";
 import { DownloadPage } from "./components/DownloadPage";
+import { DeleteAccountPage } from "./components/DeleteAccountPage";
+import { DesignSystemPage } from "./components/DesignSystemPage";
+import { PrivacyPage } from "./components/PrivacyPage";
+import { TermsPage } from "./components/TermsPage";
 import { LandingPage } from "./components/LandingPage";
 import { PasswordResetRequestScreen } from "./components/PasswordResetRequestScreen";
 import { ResetPasswordScreen } from "./components/ResetPasswordScreen";
@@ -166,10 +170,36 @@ export default function App() {
           onMenuToggle={() => setMenuOpen((open) => !open)}
           onNavigateHome={() => navigate("landing")}
           onStart={() => navigate("signin")}
+          onDownload={() => navigate("download")}
         />
         <DownloadPage onStart={() => navigate("signin")} />
       </div>
     );
+  }
+
+  if (screen === "privacy" || screen === "terms" || screen === "delete-account") {
+    return (
+      <div className="site-shell">
+        <SiteHeader
+          menuOpen={menuOpen}
+          onMenuToggle={() => setMenuOpen((open) => !open)}
+          onNavigateHome={() => navigate("landing")}
+          onStart={() => navigate("signin")}
+          onDownload={() => navigate("download")}
+        />
+        {screen === "privacy" ? (
+          <PrivacyPage />
+        ) : screen === "terms" ? (
+          <TermsPage />
+        ) : (
+          <DeleteAccountPage />
+        )}
+      </div>
+    );
+  }
+
+  if (screen === "design-system") {
+    return <DesignSystemPage onNavigateHome={() => navigate("landing")} />;
   }
 
   if (screen === "reset-password") {
@@ -221,8 +251,12 @@ export default function App() {
         onMenuToggle={() => setMenuOpen((open) => !open)}
         onNavigateHome={() => navigate("landing")}
         onStart={() => navigate("signin")}
+        onDownload={() => navigate("download")}
       />
-      <LandingPage onStart={() => navigate("signin")} />
+      <LandingPage
+        onStart={() => navigate("signin")}
+        onDownload={() => navigate("download")}
+      />
     </div>
   );
 }

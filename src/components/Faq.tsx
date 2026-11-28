@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
+// Keep answers to what the product does today; no unbacked security,
+// regulatory or pricing claims.
 const FAQS = [
   {
-    q: "Is my money and data safe with Balanz?",
-    a: "Yes. Balanz uses bank-grade 256-bit encryption, biometric login, and follows regulatory compliance standards. Your funds are held with licensed partners and your data is never sold.",
-  },
-  {
-    q: "Can I connect my existing bank accounts?",
-    a: "Balanz gives you a dedicated wallet you can fund from any Nigerian bank in seconds. Full account sync for tracking net worth across banks is rolling out to members first.",
-  },
-  {
-    q: "How much does Balanz cost?",
-    a: "Getting started is free — create an account, fund your wallet, and track your spending at no cost. Premium growth and budgeting tools are available on an affordable monthly plan.",
-  },
-  {
     q: "What can I do with Balanz today?",
-    a: "Fund your wallet, buy data and airtime, track where your money goes with automatic categorization, and watch your net worth grow — all from one balanced dashboard.",
+    a: "Fund your wallet, buy data and airtime for MTN, Airtel, Glo and 9mobile numbers, send money to other Balanz users, put money aside in savings goals, and withdraw your balance to a Nigerian bank account.",
+  },
+  {
+    q: "How is my wallet protected?",
+    a: "Every transfer, purchase and withdrawal needs your 4-digit transaction PIN, and too many wrong attempts lock the PIN for 30 minutes. You can also require fingerprint or face unlock to open the app.",
+  },
+  {
+    q: "How do I get my money out?",
+    a: "Withdraw your wallet balance to your Nigerian bank account from the app. Money in a savings goal can be moved back to your wallet first.",
+  },
+  {
+    q: "How do I delete my account?",
+    a: "In the app, go to Profile → Delete account and confirm with your PIN. Your balance must be ₦0 first. Full details are on the Delete your account page linked at the bottom of this site.",
   },
 ];
 

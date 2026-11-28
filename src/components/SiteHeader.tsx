@@ -1,18 +1,21 @@
-import { Menu, X } from "lucide-react";
-import { Brand } from "./Brand";
+import type { MouseEvent } from "react";
+import "../site.css";
+import { BtnArrow, Icon } from "./site/Icon";
 
 interface SiteHeaderProps {
   menuOpen: boolean;
   onMenuToggle: () => void;
   onNavigateHome: () => void;
   onStart: () => void;
+  onDownload?: () => void;
 }
 
+// Root-relative so they also work from /privacy, /terms, /delete-account.
 const LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "Security", href: "#security" },
-  { label: "About", href: "#about" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Features", href: "/#features" },
+  { label: "Security", href: "/#security" },
+  { label: "How it works", href: "/#how-it-works" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export function SiteHeader({
@@ -20,36 +23,78 @@ export function SiteHeader({
   onMenuToggle,
   onNavigateHome,
   onStart,
+  onDownload,
 }: SiteHeaderProps) {
   const closeMenu = () => {
     if (menuOpen) onMenuToggle();
   };
 
-  return (
-    <header className="site-header">
-      <button className="brand-button" onClick={onNavigateHome} aria-label="Go to Balanz home">
-        <Brand tone="onblue" />
-      </button>
+  const download = (event: MouseEvent) => {
+    if (!onDownload) return; // fall back to the plain /download link
+    event.preventDefault();
+    closeMenu();
+    onDownload();
+  };
 
-      <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
+  return (
+    <header className="sh">
+      <div className="sh-bar">
+        <button className="sh-brand" onClick={onNavigateHome} aria-label="Balanz home">
+          <img src="/icon.png" alt="" />
+          Balanz
+        </button>
+
+        <nav className="sh-nav" aria-label="Main navigation">
+          {LINKS.map((link) => (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="sh-actions">
+          <button className="s-btn s-btn-ghost" onClick={onStart}>
+            Sign in
+          </button>
+          <a className="s-btn s-btn-primary s-btn-sm" href="/download" onClick={download}>
+            Get the app
+            <BtnArrow />
+          </a>
+          <button
+            className="sh-menu"
+            onClick={onMenuToggle}
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+          >
+            <Icon name={menuOpen ? "close" : "menu"} size={22} />
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="site-menu"
+        className={menuOpen ? "sh-panel open" : "sh-panel"}
+        aria-label="Mobile navigation"
+      >
         {LINKS.map((link) => (
           <a key={link.href} href={link.href} onClick={closeMenu}>
             {link.label}
           </a>
         ))}
-        <button className="btn btn-onblue" onClick={onStart}>
-          Get started
+        <a href="/download" onClick={download}>
+          Get the app
+        </a>
+        <button
+          className="sh-panel-link"
+          onClick={() => {
+            closeMenu();
+            onStart();
+          }}
+        >
+          Sign in on the web
         </button>
       </nav>
-
-      <button
-        className="menu-button"
-        onClick={onMenuToggle}
-        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-        aria-expanded={menuOpen}
-      >
-        {menuOpen ? <X /> : <Menu />}
-      </button>
     </header>
   );
 }

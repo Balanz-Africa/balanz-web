@@ -6,7 +6,11 @@ export type Screen =
   | "verify-email"
   | "forgot-password"
   | "reset-password"
-  | "dashboard";
+  | "dashboard"
+  | "privacy"
+  | "terms"
+  | "delete-account"
+  | "design-system";
 
 export interface User {
   email: string;

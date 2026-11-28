@@ -1,0 +1,112 @@
+import type { ReactNode } from "react";
+
+// Local icon set for the marketing site: 24px grid, 1.75 stroke, round caps and
+// joins to match the fully rounded buttons. Replaces Lucide on site pages.
+const PATHS = {
+  arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
+  menu: <path d="M4 8.5h16M4 15.5h16" />,
+  close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
+  chevronDown: <path d="M6.5 9.5 12 15l5.5-5.5" />,
+  lock: (
+    <>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="3.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15v1.5" />
+    </>
+  ),
+  faceScan: (
+    <path d="M4 8.5V7a3 3 0 0 1 3-3h1.5M15.5 4H17a3 3 0 0 1 3 3v1.5M20 15.5V17a3 3 0 0 1-3 3h-1.5M8.5 20H7a3 3 0 0 1-3-3v-1.5M9 9.5v1.5M15 9.5v1.5M9.5 15a3.6 3.6 0 0 0 5 0" />
+  ),
+  mail: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="3.5" />
+      <path d="m4.5 8 7.5 5.5L19.5 8" />
+    </>
+  ),
+  signal: <path d="M5 19v-2.5M10 19v-6M15 19V9.5M20 19V6" />,
+  phone: (
+    <path d="M6.5 4h2.2l1.8 4.4-2.2 1.4a10.5 10.5 0 0 0 5.9 5.9l1.4-2.2 4.4 1.8v2.2A2.5 2.5 0 0 1 17.5 20 13.5 13.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4Z" />
+  ),
+  wallet: (
+    <>
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h10.5v3.5" />
+      <path d="M4 7.5v9A2.5 2.5 0 0 0 6.5 19H19a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5Z" />
+      <path d="M16 13.75h.01" />
+    </>
+  ),
+  goal: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 12h.01" />
+    </>
+  ),
+  send: <path d="M20 4 10.5 13.5M20 4l-6 16-3.5-6.5L4 10l16-6Z" />,
+  bank: <path d="M3.5 9.5 12 4l8.5 5.5M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3.5 20h17" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  bell: <path d="M6.5 16v-4.5a5.5 5.5 0 0 1 11 0V16l1.5 2h-14l1.5-2ZM10 20.5a2.2 2.2 0 0 0 4 0" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
+  chart: <path d="M4 19.5h16M7.5 15.5v-3M12 15.5v-7M16.5 15.5V10" />,
+  device: (
+    <>
+      <rect x="6.5" y="3" width="11" height="18" rx="3.5" />
+      <path d="M11 17.5h2" />
+    </>
+  ),
+  download: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />,
+  arrowDownLeft: <path d="M17 7 7 17M15.5 17H7V8.5" />,
+  arrowUpRight: <path d="M7 17 17 7M8.5 7H17v8.5" />,
+} satisfies Record<string, ReactNode>;
+
+export type IconName = keyof typeof PATHS;
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
+
+interface IconProps {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  className?: string;
+  label?: string;
+}
+
+export function Icon({ name, size = 20, strokeWidth = 1.75, className, label }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      focusable="false"
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}
+
+/** Button arrow that slides 4px right on hover (see .s-btn-arrow). */
+export function BtnArrow({ name = "arrowRight" }: { name?: IconName }) {
+  return (
+    <span className="s-btn-arrow" aria-hidden>
+      <Icon name={name} size={18} strokeWidth={2} />
+    </span>
+  );
+}
