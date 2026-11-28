@@ -8,11 +8,11 @@ interface AuthLayoutProps {
   children: ReactNode;
 }
 
-// Only what the product does today (see design/copy/hero.md).
+// Same message order as the landing page (design/prd.md).
 const HIGHLIGHTS: { icon: IconName; text: string }[] = [
-  { icon: "signal", text: "Data and airtime for MTN, Airtel, Glo and 9mobile" },
-  { icon: "lock", text: "Your transaction PIN on every payment" },
-  { icon: "bank", text: "Withdraw to your bank whenever you need it" },
+  { icon: "bank", text: "Link your banks and see one total" },
+  { icon: "wallet", text: "A Balanz wallet for data, airtime, transfers and savings" },
+  { icon: "lock", text: "Read-only bank links and a PIN on every payment" },
 ];
 
 function BrandMark() {
@@ -42,9 +42,9 @@ export function AuthLayout({
         </a>
         <div className="ap-story-body">
           <span className="s-eyebrow">
-            Wallet <i /> Data <i /> Airtime <i /> Savings
+            Banks <i /> Wallet <i /> Savings <i /> Bills
           </span>
-          <h1>Your wallet, data and savings in one place.</h1>
+          <h1>All your money, in one place.</h1>
           <ul className="ap-story-list">
             {HIGHLIGHTS.map((item) => (
               <li key={item.text}>
@@ -58,13 +58,13 @@ export function AuthLayout({
         </div>
         <div className="ap-receipt" aria-hidden>
           <span className="ap-icon-well">
-            <Icon name="signal" size={18} />
+            <Icon name="bank" size={18} />
           </span>
           <span>
-            <strong>1GB data sent</strong>
-            <span className="s-caption">Airtel · 0901 *** 2210</span>
+            <strong>3 accounts linked</strong>
+            <span className="s-caption">Total updated just now</span>
           </span>
-          <span className="s-status s-status-success">Successful</span>
+          <span className="s-status s-status-success">Synced</span>
         </div>
       </aside>
 

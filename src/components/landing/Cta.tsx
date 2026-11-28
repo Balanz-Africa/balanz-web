@@ -5,7 +5,7 @@ export function Cta({ onDownload }: { onDownload: () => void }) {
   return (
     <section className="lp-cta s-backdrop" aria-labelledby="cta-title">
       <div className="container">
-        <h2 id="cta-title">Your wallet, data and savings, in your pocket.</h2>
+        <h2 id="cta-title">All your money, in your pocket.</h2>
         <p className="s-lead" style={{ marginInline: "auto" }}>
           Free to download for Android and iPhone.
         </p>

@@ -4,29 +4,41 @@ Mode: site (marketing landing page at `/`). Built with the `frontend-unslop` ski
 
 ## Idea
 
-Balanz is a Nigerian wallet app. One wallet you fund from your bank, spend on data and
-airtime for any network, send to other Balanz users, set aside in savings goals, and
-withdraw back to your bank. The first pilot is students.
+Balanz shows all your money in one app. Link your Nigerian bank accounts (read-only,
+through Mono) and see every balance and transaction together, with one total. On top
+of that, a Balanz wallet you fund from your bank, send to other Balanz users, spend on
+data and airtime for any network, set aside in savings goals, and withdraw back to
+your bank. Insights (where your money goes) is coming soon. The first pilot is
+students.
+
+Message order everywhere: 1) see all your money in one place, 2) move and use it with
+the Balanz wallet, 3) everyday extras (data/airtime, savings), 4) Insights, marked
+"coming soon".
 
 ## Audience
 
 - Nigerian university students and young workers, mostly on Android phones, often on
   mobile data.
-- They top up data several times a month, juggle a bank app and USSD codes, and keep
-  "savings" in the same account they spend from.
+- Their money is spread across more than one bank app, a wallet app and USSD codes,
+  so they rarely know their real total. They top up data several times a month and
+  keep "savings" in the same account they spend from.
 - They are wary of new money apps. Trust comes from plain facts (PIN, lockout, bank
   withdrawal), not from big claims.
 
 ## Must-haves
 
-- Say what the app does today in one screen: wallet, data and airtime (MTN, Airtel,
-  Glo, 9mobile), send to Balanz users, savings goals, withdraw to a Nigerian bank.
+- Lead with "all your money in one app": linked bank accounts, one total, synced
+  transactions. Then the wallet (fund, send to Balanz users, withdraw to a Nigerian
+  bank), data and airtime (MTN, Airtel, Glo, 9mobile) and savings goals.
+- Insights appears only with a "Coming soon" label until it ships.
+- Linked banks are read-only; say so (Balanz can't move money out of them).
 - Two ways in: download the app (`/download`) and use it on the web (`/signin`).
 - Security facts the app actually has: transaction PIN on every payment, PIN locks
   for 30 minutes after too many wrong attempts, fingerprint/face unlock, email-verified
   accounts.
-- FAQ answering what it does, how the wallet is protected, how to get money out, how
-  to delete an account.
+- FAQ answering what it does, which banks can be linked, whether Balanz can move money
+  from linked banks, how the wallet is protected, how to get money out, how to delete
+  an account.
 - Footer links to Privacy, Terms and Delete your account (Play Store requirement).
 - Header anchors that still work from `/privacy`, `/terms`, `/delete-account`,
   `/download` (root-relative `/#section` links).

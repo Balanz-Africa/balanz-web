@@ -33,6 +33,24 @@ export interface Balance {
   isFrozen: boolean;
 }
 
+/** A bank account linked through Mono (GET /accounts/summary). Amounts in kobo. */
+export interface LinkedAccount {
+  id: string;
+  accountName: string;
+  accountNumber: string; // masked
+  bankName: string;
+  balance: number;
+  currency: string;
+  lastSyncedAt?: string;
+}
+
+export interface AccountSummary {
+  totalBalance: number; // kobo, linked accounts only
+  currency: string;
+  accounts: LinkedAccount[];
+  lastUpdated: string;
+}
+
 /** A dashboard message. `tone` decides the colour and icon. */
 export interface Notice {
   text: string;

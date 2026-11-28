@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import "../site.css";
 import { request } from "../lib/api";
-import type { Balance, DataPlan, Notice, User } from "../types/balanz";
+import type { AccountSummary, Balance, DataPlan, Notice, User } from "../types/balanz";
 import { BtnArrow, Icon, type IconName } from "./site/Icon";
 
 interface DashboardProps {
@@ -32,10 +32,48 @@ const NOTICE_STYLE: Record<Notice["tone"], { className: string; icon: IconName }
   info: { className: "s-alert", icon: "info" },
 };
 
+const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
+const formatKobo = (kobo: number) => naira.format(kobo / 100);
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago" — for "Synced …" labels. */
+function timeAgo(iso?: string): string | null {
+  if (!iso) return null;
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return null;
+  const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
 interface TransferDetails {
+  reference: string;
   amount: number;
   accountNumber: string;
   bankName?: string;
+  expiresAt?: string;
+}
+
+/** Where a pending wallet funding stands, as far as the dashboard knows. */
+type FundState = "waiting" | "success" | "failed" | "expired";
+
+// Live funding check: same backend call the mobile app polls
+// (POST /funding/verify/:reference — idempotent, credits if the webhook is late).
+const FAST_POLL_MS = 6_000; // first two minutes: most transfers land here
+const FAST_POLL_WINDOW_MS = 120_000;
+const SLOW_POLL_MS = 30_000; // then until the temporary account expires
+
+function formatCountdown(expiresAt: string | undefined, nowMs: number): string | null {
+  if (!expiresAt) return null;
+  const left = Date.parse(expiresAt) - nowMs;
+  if (Number.isNaN(left) || left <= 0) return null;
+  const totalSec = Math.floor(left / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 function TileHead({ icon, title, body }: { icon: IconName; title: string; body: string }) {
@@ -68,12 +106,43 @@ export function Dashboard({
   const [amount, setAmount] = useState("");
   const [transfer, setTransfer] = useState<TransferDetails | null>(null);
   const [copied, setCopied] = useState(false);
+  const [fundState, setFundState] = useState<FundState>("waiting");
+  const [funded, setFunded] = useState<{ amount: string; newBalance?: string } | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkMsg, setCheckMsg] = useState("");
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [network, setNetwork] = useState("mtn");
   const [phone, setPhone] = useState("");
   const [plans, setPlans] = useState<DataPlan[]>([]);
   const [plansAreStale, setPlansAreStale] = useState(false);
+  const [plansLoading, setPlansLoading] = useState(true);
   const [planError, setPlanError] = useState("");
   const [plansRetryKey, setPlansRetryKey] = useState(0);
+  const [summary, setSummary] = useState<AccountSummary | null>(null);
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryRetryKey, setSummaryRetryKey] = useState(0);
+
+  // Linked bank accounts (read-only, via Mono). Linking itself happens in the app.
+  // `stale` drops a response that arrives after a newer request started.
+  useEffect(() => {
+    let stale = false;
+    setSummaryError("");
+    request<AccountSummary>("/accounts/summary", {}, token)
+      .then((data) => {
+        if (stale) return;
+        setSummary(data);
+        setSummaryError("");
+      })
+      .catch((error) => {
+        if (stale) return;
+        setSummaryError(
+          error instanceof Error ? error.message : "Could not load your linked accounts",
+        );
+      });
+    return () => {
+      stale = true;
+    };
+  }, [token, summaryRetryKey]);
 
   // Purchases happen far below the notice; bring it into view when it changes.
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -85,23 +154,33 @@ export function Dashboard({
     onBalanceChange(await request<Balance>("/wallet/balance", {}, token));
 
   useEffect(() => {
+    // Switching networks quickly must not show the previous network's plans.
+    let outdated = false;
     setPlanError("");
     setPlans([]);
     setPlansAreStale(false);
+    setPlansLoading(true);
     request<{ plans: DataPlan[]; stale: boolean }>(
       `/data/plans/${network}`,
       {},
       token,
     )
       .then((catalog) => {
+        if (outdated) return;
         setPlans(catalog.plans);
         setPlansAreStale(catalog.stale);
+        setPlansLoading(false);
       })
-      .catch((error) =>
+      .catch((error) => {
+        if (outdated) return;
         setPlanError(
           error instanceof Error ? error.message : "Could not load plans",
-        ),
-      );
+        );
+        setPlansLoading(false);
+      });
+    return () => {
+      outdated = true;
+    };
   }, [network, token, plansRetryKey]);
 
   const fund = async (event: FormEvent) => {
@@ -110,9 +189,13 @@ export function Dashboard({
     onNotice(null);
     setTransfer(null);
     setCopied(false);
+    setFundState("waiting");
+    setFunded(null);
+    setCheckMsg("");
     try {
       const data = await request<{
-        virtualAccount: { accountNumber: string; bankName?: string };
+        reference: string;
+        virtualAccount: { accountNumber: string; bankName?: string; expiresAt?: string };
       }>(
         "/funding/initialize",
         {
@@ -124,9 +207,11 @@ export function Dashboard({
         token,
       );
       setTransfer({
+        reference: data.reference,
         amount: Number(amount),
         accountNumber: data.virtualAccount.accountNumber,
         bankName: data.virtualAccount.bankName,
+        expiresAt: data.virtualAccount.expiresAt,
       });
     } catch (error) {
       onNotice({
@@ -139,6 +224,96 @@ export function Dashboard({
     } finally {
       onBusyChange(false);
     }
+  };
+
+  // ── Live funding feedback ────────────────────────────────────────────────
+  const verifyInFlight = useRef(false);
+
+  /** Ask the backend whether the transfer landed. Safe to repeat (idempotent). */
+  const verifyFunding = async (silent: boolean) => {
+    if (!transfer || fundState !== "waiting" || verifyInFlight.current) return;
+    verifyInFlight.current = true;
+    if (!silent) {
+      setChecking(true);
+      setCheckMsg("");
+    }
+    try {
+      const result = await request<{
+        status: "success" | "pending" | "failed";
+        amountFormatted?: string;
+        newBalanceFormatted?: string;
+      }>(`/funding/verify/${transfer.reference}`, { method: "POST", body: "{}" }, token);
+      if (result.status === "success") {
+        setFunded({
+          amount: result.amountFormatted ?? formatKobo(transfer.amount * 100),
+          newBalance: result.newBalanceFormatted,
+        });
+        setFundState("success");
+        refreshBalance().catch(() => undefined);
+      } else if (result.status === "failed") {
+        setFundState("failed");
+      } else if (!silent) {
+        setCheckMsg("No payment yet. Bank transfers can take a few minutes; we'll keep checking.");
+      }
+    } catch (error) {
+      if (!silent) {
+        setCheckMsg(error instanceof Error ? error.message : "Couldn't check right now. We'll keep trying.");
+      }
+    } finally {
+      verifyInFlight.current = false;
+      if (!silent) setChecking(false);
+    }
+  };
+  // The poller below always calls the latest version of verifyFunding.
+  const verifyRef = useRef(verifyFunding);
+  verifyRef.current = verifyFunding;
+
+  // Poll while waiting: fast at first, then slower until the account expires.
+  // Paused while the tab is hidden; checks straight away when it comes back
+  // (e.g. after paying in a bank app).
+  useEffect(() => {
+    if (!transfer || fundState !== "waiting") return;
+    const startedAt = Date.now();
+    const expiresAtMs = transfer.expiresAt ? Date.parse(transfer.expiresAt) : NaN;
+    let timer: number | undefined;
+
+    const tick = () => {
+      if (!Number.isNaN(expiresAtMs) && Date.now() > expiresAtMs) {
+        // One last check in case it landed right at the end.
+        void verifyRef.current(true).finally(() =>
+          setFundState((state) => (state === "waiting" ? "expired" : state)),
+        );
+        return;
+      }
+      if (document.visibilityState === "visible") void verifyRef.current(true);
+      const elapsed = Date.now() - startedAt;
+      timer = window.setTimeout(tick, elapsed < FAST_POLL_WINDOW_MS ? FAST_POLL_MS : SLOW_POLL_MS);
+    };
+    timer = window.setTimeout(tick, FAST_POLL_MS);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void verifyRef.current(true);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [transfer, fundState]);
+
+  // Expiry countdown, ticking once a second while waiting.
+  useEffect(() => {
+    if (!transfer?.expiresAt || fundState !== "waiting") return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [transfer, fundState]);
+
+  const resetFunding = () => {
+    setTransfer(null);
+    setFundState("waiting");
+    setFunded(null);
+    setCheckMsg("");
+    setAmount("");
   };
 
   const copyAccount = async () => {
@@ -188,6 +363,17 @@ export function Dashboard({
   };
 
   const noticeStyle = notice ? NOTICE_STYLE[notice.tone] : null;
+  const linkedCount = summary?.accounts.length ?? 0;
+  const walletKobo = balance?.balanceMinor ?? 0;
+  // One total for everything: linked banks + Balanz wallet. Until the summary
+  // arrives (or if it fails) show the wallet alone rather than a wrong total.
+  const allMoney =
+    summary && balance ? formatKobo(summary.totalBalance + walletKobo) : balance?.balanceFormatted ?? "—";
+  const allMoneyCaption = summary
+    ? linkedCount > 0
+      ? `Across ${linkedCount} linked account${linkedCount === 1 ? "" : "s"} and your Balanz wallet`
+      : "Your Balanz wallet. Link your banks in the app to see them here too."
+    : "Your Balanz wallet";
   const firstName = user.displayName?.trim().split(/\s+/)[0];
 
   return (
@@ -211,14 +397,15 @@ export function Dashboard({
       <main className="ap-dash">
         <div className="container">
           <div className="ap-dash-head">
-            <span className="s-kicker">Your wallet</span>
+            <span className="s-kicker">Your money</span>
             <h1>{firstName ? `Hi, ${firstName}.` : "Welcome back."}</h1>
           </div>
 
-          <section className="ap-balance" aria-label="Wallet balance">
+          <section className="ap-balance" aria-label="All your money">
             <div>
-              <small>Wallet balance</small>
-              <strong>{balance?.balanceFormatted ?? "—"}</strong>
+              <small>All your money</small>
+              <strong>{allMoney}</strong>
+              <small className="ap-balance-caption">{allMoneyCaption}</small>
             </div>
             <div className="ap-balance-side">
               {balance?.isFrozen ? (
@@ -252,6 +439,88 @@ export function Dashboard({
           )}
 
           <div className="ap-grid">
+            <section className="ap-tile ap-tile-wide" aria-labelledby="accounts-title">
+              <div className="ap-tile-head">
+                <span className="ap-icon-well">
+                  <Icon name="bank" size={18} />
+                </span>
+                <div>
+                  <h3 id="accounts-title">Your accounts</h3>
+                  <p className="s-caption">
+                    Linked banks are read-only: Balanz can see them but can't move money out.
+                  </p>
+                </div>
+              </div>
+
+              {summaryError ? (
+                <>
+                  <div className="s-alert ap-alert-error" role="alert">
+                    <Icon name="alert" size={18} />
+                    <span>{summaryError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="s-btn s-btn-secondary"
+                    onClick={() => setSummaryRetryKey((key) => key + 1)}
+                  >
+                    Try again
+                  </button>
+                </>
+              ) : (
+                <ul className="ap-account-list" aria-busy={!summary}>
+                  {!summary
+                    ? [0, 1].map((i) => <li key={i} className="ap-plan-skeleton" aria-hidden />)
+                    : summary.accounts.map((acc) => {
+                        const synced = timeAgo(acc.lastSyncedAt);
+                        return (
+                          <li key={acc.id} className="ap-account">
+                            <span className="ap-icon-well">
+                              <Icon name="bank" size={16} />
+                            </span>
+                            <span className="ap-account-main">
+                              <strong>
+                                {acc.bankName || acc.accountName || "Bank account"}
+                                {acc.accountNumber ? ` ${acc.accountNumber}` : ""}
+                              </strong>
+                              <span className="s-caption">
+                                {synced ? `Synced ${synced}` : "Not synced yet"}
+                              </span>
+                            </span>
+                            <span className="ap-account-amount">{formatKobo(acc.balance)}</span>
+                          </li>
+                        );
+                      })}
+                  {summary && (
+                    <li className="ap-account">
+                      <span className="ap-icon-well">
+                        <Icon name="wallet" size={16} />
+                      </span>
+                      <span className="ap-account-main">
+                        <strong>Balanz wallet</strong>
+                        <span className="s-caption">Ready to spend</span>
+                      </span>
+                      <span className="ap-account-amount">
+                        {balance?.balanceFormatted ?? "—"}
+                      </span>
+                    </li>
+                  )}
+                </ul>
+              )}
+
+              {summary && linkedCount === 0 && (
+                <div className="s-alert" role="note">
+                  <Icon name="info" size={18} />
+                  <span>
+                    Link your banks in the Balanz app to see every balance and transaction
+                    here, with one total.
+                  </span>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <span className="s-kicker ap-group-kicker">Your Balanz wallet</span>
+          <div className="ap-grid">
             <section className="ap-tile">
               <TileHead
                 icon="wallet"
@@ -277,8 +546,8 @@ export function Dashboard({
                   <BtnArrow />
                 </button>
               </form>
-              {transfer && (
-                <div className="s-alert" role="status">
+              {transfer && fundState === "waiting" && (
+                <div className="s-alert">
                   <Icon name="bank" size={18} />
                   <div className="ap-transfer">
                     <span>
@@ -296,7 +565,84 @@ export function Dashboard({
                         {copied ? "Copied" : "Copy"}
                       </button>
                     </span>
-                    <span className="s-caption">This temporary account expires soon.</span>
+                    <span className="ap-fund-live" role="status" aria-live="polite">
+                      <span className="ap-live-dot" aria-hidden />
+                      Waiting for your transfer. This updates by itself when it arrives.
+                    </span>
+                    <span className="s-caption">
+                      {(() => {
+                        const left = formatCountdown(transfer.expiresAt, nowMs);
+                        return left
+                          ? `These details expire in ${left}.`
+                          : "This temporary account expires soon.";
+                      })()}
+                    </span>
+                    <div className="ap-fund-actions">
+                      <button
+                        type="button"
+                        className="s-btn s-btn-secondary"
+                        disabled={checking}
+                        onClick={() => void verifyFunding(false)}
+                      >
+                        {checking ? "Checking…" : "I've sent it, check now"}
+                      </button>
+                    </div>
+                    {checkMsg && <span className="s-caption">{checkMsg}</span>}
+                  </div>
+                </div>
+              )}
+
+              {transfer && fundState === "success" && funded && (
+                <div className="s-alert ap-alert-success" role="status" aria-live="polite">
+                  <Icon name="check" size={18} />
+                  <div className="ap-transfer">
+                    <strong>{funded.amount} received</strong>
+                    <span>
+                      {funded.newBalance
+                        ? `Your wallet balance is now ${funded.newBalance}.`
+                        : "It's in your Balanz wallet."}
+                    </span>
+                    <div className="ap-fund-actions">
+                      <button type="button" className="s-btn s-btn-secondary" onClick={resetFunding}>
+                        Fund again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {transfer && fundState === "failed" && (
+                <div className="s-alert ap-alert-error" role="alert">
+                  <Icon name="alert" size={18} />
+                  <div className="ap-transfer">
+                    <strong>That payment failed or was reversed.</strong>
+                    <span>
+                      If you were debited, contact support at support@balanzafrica.com.ng with
+                      reference {transfer.reference}.
+                    </span>
+                    <div className="ap-fund-actions">
+                      <button type="button" className="s-btn s-btn-secondary" onClick={resetFunding}>
+                        Try again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {transfer && fundState === "expired" && (
+                <div className="s-alert" role="status">
+                  <Icon name="clock" size={18} />
+                  <div className="ap-transfer">
+                    <strong>These transfer details have expired.</strong>
+                    <span>
+                      Don't send money to that account any more. If you already sent it,
+                      contact support with reference {transfer.reference}.
+                    </span>
+                    <div className="ap-fund-actions">
+                      <button type="button" className="s-btn s-btn-secondary" onClick={resetFunding}>
+                        Get new details
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -373,8 +719,12 @@ export function Dashboard({
                 <p className="s-caption">Enter a phone number to choose a plan.</p>
               )}
 
-              <ul className="ap-plan-list" aria-busy={!planError && plans.length === 0}>
-                {!planError && plans.length === 0
+              {!plansLoading && !planError && plans.length === 0 && (
+                <p className="s-caption">No plans for this network right now. Try another network or check back soon.</p>
+              )}
+
+              <ul className="ap-plan-list" aria-busy={plansLoading}>
+                {plansLoading
                   ? Array.from({ length: 4 }).map((_, i) => (
                       <li key={i} className="ap-plan-skeleton" aria-hidden />
                     ))
@@ -408,7 +758,7 @@ export function Dashboard({
               <TileHead
                 icon="device"
                 title="More in the app"
-                body="Airtime, transfers, savings goals and withdrawals to your bank are in the Balanz app."
+                body="Link banks, buy airtime, send money, save toward goals and withdraw to your bank in the Balanz app. Insights is coming soon."
               />
               <a className="s-btn s-btn-primary" href="/download">
                 Get the app

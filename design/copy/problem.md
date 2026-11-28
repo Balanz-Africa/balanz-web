@@ -3,14 +3,15 @@
 Kicker: The problem
 
 Heading (2 lines max):
-> Small money gets messy fast.
+> Your money lives in five different apps.
 
 Body (≤ 3 lines):
-> Data runs out mid-lecture. Topping up means a bank app, a USSD code and a debit
-> alert you can't place a week later. Whatever you meant to save sits in the same
-> account you spend from.
+> A salary account here, a savings account there, a wallet app for transfers and a USSD
+> code for data. To know what you actually have, you open them one by one and add it up
+> in your head.
 
-Illustration labels (scattered, converging on the wallet):
-- `*312#`
-- Bank app
-- "Savings" you keep spending
+Illustration labels (scattered, converging on Balanz):
+- Bank app · "Check balance, again"
+- Another bank app · "Different login, different PIN"
+- Wallet app · "Money you forgot was there"
+- Centre: "All your money in Balanz"

@@ -88,8 +88,8 @@ export function EmailVerificationScreen({
           </span>
           <h2>Verify your email.</h2>
           <p>
-            Enter the six-digit code we sent to your email before funding your
-            wallet or buying data.
+            Enter the six-digit code we sent to your email before you link banks
+            or move money.
           </p>
         </div>
         <label className="s-field">

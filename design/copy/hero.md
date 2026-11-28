@@ -1,18 +1,24 @@
 # Hero
 
-Eyebrow (small chip): Wallet · Data · Airtime · Savings
+Eyebrow (small chip): Banks · Wallet · Savings · Bills
 
 Headline (2 lines, regular weight):
-> Data, airtime and savings,
-> sorted from one wallet.
+> All your money,
+> in one app.
 
 Subtitle (≤ 3 lines):
-> Fund your Balanz wallet, top up any MTN, Airtel, Glo or 9mobile number, put money
-> aside for your goals, and withdraw to your bank when you need it.
+> Link your Nigerian bank accounts to see every balance and transaction in one place.
+> Then use your Balanz wallet to pay for data and airtime, save toward goals, and
+> withdraw to your bank.
 
 Buttons:
 - Primary: **Get the app** → `/download`
 - Secondary: **Use it on the web** → `/signin`
 
-Image: the Balanz home screen in a phone, peeking up from the bottom edge.
-Mock content is illustrative (name "Tolu", sample balance), not a claim.
+Floating cards (illustrative):
+- "3 banks linked" · "Total updated just now"
+- Savings goal: "New laptop · ₦96,000 of ₦240,000 saved"
+
+Image: the Balanz home screen in a phone: "All your money" total across linked accounts,
+linked-account rows (generic names, no bank logos), shortcuts, recent activity.
+Mock content is illustrative (name "Tolu", sample amounts), not a claim.

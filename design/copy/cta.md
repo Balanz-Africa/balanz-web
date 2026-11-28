@@ -3,7 +3,7 @@
 Centred, hero background (grid + bottom glow), one button.
 
 Heading (2 lines max):
-> Your wallet, data and savings,
+> All your money,
 > in your pocket.
 
 Line: Free to download for Android and iPhone.

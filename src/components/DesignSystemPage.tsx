@@ -27,10 +27,10 @@ const STATUS = [
 ];
 
 const TYPE = [
-  { name: "Display", spec: "clamp(40–68px) / 400", cls: "ds-type-display", sample: "Sorted from one wallet." },
-  { name: "Heading 2", spec: "clamp(30–44px) / 400", cls: "ds-type-h2", sample: "Everyday money, in one app." },
-  { name: "Heading 3", spec: "20px / 500", cls: "ds-type-h3", sample: "Data and airtime" },
-  { name: "Lead", spec: "18px / 400", cls: "ds-type-lead", sample: "Fund your wallet and top up any network." },
+  { name: "Display", spec: "clamp(40–68px) / 400", cls: "ds-type-display", sample: "All your money, in one app." },
+  { name: "Heading 2", spec: "clamp(30–44px) / 400", cls: "ds-type-h2", sample: "Everything you own, one screen." },
+  { name: "Heading 3", spec: "20px / 500", cls: "ds-type-h3", sample: "All your accounts" },
+  { name: "Lead", spec: "18px / 400", cls: "ds-type-lead", sample: "Link your banks and see one total." },
   { name: "Body", spec: "16px / 400", cls: "ds-type-body", sample: "Withdraw your balance to a Nigerian bank account." },
   { name: "Caption", spec: "13px / 400", cls: "ds-type-caption", sample: "Too many wrong attempts lock your PIN for 30 minutes." },
 ];

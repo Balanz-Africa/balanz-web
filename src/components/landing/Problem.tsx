@@ -2,9 +2,9 @@ import { Icon, type IconName } from "../site/Icon";
 
 // Copy: design/copy/problem.md
 const PILLS: { x: number; y: number; icon: IconName; title: string; caption: string }[] = [
-  { x: 8, y: 36, icon: "phone", title: "*312#", caption: "USSD top-up, again" },
-  { x: 48, y: 160, icon: "bank", title: "Bank app", caption: "Another debit alert" },
-  { x: 8, y: 284, icon: "goal", title: "“Savings”", caption: "Same account you spend from" },
+  { x: 8, y: 36, icon: "bank", title: "Bank app", caption: "Check balance, again" },
+  { x: 48, y: 160, icon: "bank", title: "Another bank app", caption: "Different login and PIN" },
+  { x: 8, y: 284, icon: "wallet", title: "Wallet app", caption: "Money you forgot was there" },
 ];
 
 const FLOWS = [
@@ -19,7 +19,7 @@ function ProblemArt() {
       className="lp-problem-art"
       viewBox="0 0 520 380"
       role="img"
-      aria-label="A USSD code, a bank app and a savings pot that gets spent, all feeding into one Balanz wallet."
+      aria-label="Two bank apps and a wallet app, all feeding into one view of your money in Balanz."
     >
       {FLOWS.map((d) => (
         <path key={d} d={d} className="pa-flow lp-flow" />
@@ -43,7 +43,7 @@ function ProblemArt() {
       <circle cx="432" cy="190" r="56" className="pa-core" />
       <image href="/icon.png" x="404" y="162" width="56" height="56" />
       <text x="432" y="300" textAnchor="middle" className="pa-title">
-        One Balanz wallet
+        All your money in Balanz
       </text>
     </svg>
   );
@@ -56,12 +56,12 @@ export function Problem() {
         <div>
           <span className="s-kicker">The problem</span>
           <h2 id="problem-title" className="s-h2">
-            Small money gets messy fast.
+            Your money lives in five different apps.
           </h2>
           <p className="s-lead">
-            Data runs out mid-lecture. Topping up means a bank app, a USSD code and a debit
-            alert you can't place a week later. Whatever you meant to save sits in the same
-            account you spend from.
+            A salary account here, a savings account there, a wallet app for transfers and
+            a USSD code for data. To know what you actually have, you open them one by one
+            and add it up in your head.
           </p>
         </div>
         <ProblemArt />

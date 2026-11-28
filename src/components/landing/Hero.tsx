@@ -12,16 +12,17 @@ export function Hero({ onStart, onDownload }: HeroProps) {
     <section className="lp-hero s-backdrop" aria-labelledby="hero-title">
       <div className="container lp-hero-copy">
         <span className="s-eyebrow">
-          Wallet <i /> Data <i /> Airtime <i /> Savings
+          Banks <i /> Wallet <i /> Savings <i /> Bills
         </span>
         <h1 id="hero-title">
-          Data, airtime and savings,{" "}
+          All your money,{" "}
           <br />
-          <span>sorted from one wallet.</span>
+          <span>in one app.</span>
         </h1>
         <p className="s-lead">
-          Fund your Balanz wallet, top up any MTN, Airtel, Glo or 9mobile number, put
-          money aside for your goals, and withdraw to your bank when you need it.
+          Link your Nigerian bank accounts to see every balance and transaction in one
+          place. Then use your Balanz wallet to pay for data and airtime, save toward
+          goals, and withdraw to your bank.
         </p>
         <div className="lp-hero-actions">
           <a
@@ -44,13 +45,13 @@ export function Hero({ onStart, onDownload }: HeroProps) {
       <div className="lp-hero-stage">
         <div className="lp-float lp-float-a" aria-hidden>
           <span className="lp-float-icon">
-            <Icon name="signal" size={18} />
+            <Icon name="bank" size={18} />
           </span>
           <span>
-            <strong>1GB data sent</strong>
-            <span className="s-caption">Airtel · 0901 *** 2210</span>
+            <strong>3 banks linked</strong>
+            <span className="s-caption">Total updated just now</span>
           </span>
-          <span className="s-status s-status-success">Successful</span>
+          <span className="s-status s-status-success">Synced</span>
         </div>
         <PhoneMock />
         <div className="lp-float lp-float-b" aria-hidden>

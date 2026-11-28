@@ -5,7 +5,7 @@ Same sub-page hero as the legal pages (backdrop, centred for this page).
 Eyebrow: Get the Balanz app
 
 Headline (2 lines):
-> Your wallet, data and savings,
+> All your money,
 > on your phone.
 
 Subtitle:

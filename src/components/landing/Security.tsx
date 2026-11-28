@@ -3,11 +3,18 @@ import { Icon, type IconName } from "../site/Icon";
 // Copy: design/copy/security.md. Only protections the app actually has
 // (see balanzz + balanz-backend): PIN on payments, 30-minute lockout,
 // biometric unlock, email verification before moving money.
+// Read-only bank links: the Mono integration only reads balances and
+// transactions (no Mono payment calls in balanz-backend).
 const ROWS: { icon: IconName; title: string; body: string }[] = [
+  {
+    icon: "bank",
+    title: "Read-only bank links",
+    body: "Balanz can see your linked balances and transactions, but can't move money out of those accounts.",
+  },
   {
     icon: "lock",
     title: "PIN on every payment",
-    body: "Transfers, top-ups and withdrawals all need your 4-digit transaction PIN.",
+    body: "Transfers, top-ups and withdrawals from your Balanz wallet all need your 4-digit transaction PIN.",
   },
   {
     icon: "clock",
@@ -65,7 +72,7 @@ export function Security() {
         <div>
           <span className="s-kicker">Security</span>
           <h2 id="security-title" className="s-h2">
-            Your PIN stands between your wallet and everyone else.
+            Your money stays yours.
           </h2>
           <ul className="lp-security-list">
             {ROWS.map((row) => (
