@@ -67,6 +67,28 @@ const PATHS = {
   download: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />,
   arrowDownLeft: <path d="M17 7 7 17M15.5 17H7V8.5" />,
   arrowUpRight: <path d="M7 17 17 7M8.5 7H17v8.5" />,
+  // Added for the web app screens (sign-in, dashboard).
+  arrowLeft: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  chevronRight: <path d="M9.5 6.5 15 12l-5.5 5.5" />,
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m10.8 12.2 8.2-8.2M15.5 7.5l2.5 2.5M17.5 5.5 20 8" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3" />
+      <path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5" />
+    </>
+  ),
+  logOut: <path d="M14 4.5H7A2.5 2.5 0 0 0 4.5 7v10A2.5 2.5 0 0 0 7 19.5h7M10 12h10M16.5 8.5 20 12l-3.5 3.5" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v5M12 16h.01" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;
