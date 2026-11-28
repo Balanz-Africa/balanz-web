@@ -2580,3 +2580,45 @@
     animation: none;
   }
 }
+
+/* ---------- Dashboard: data purchase confirm (PIN) ---------- */
+.ap-plan.is-selected {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+}
+.ap-confirm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  align-items: end;
+  gap: var(--sp-4) var(--sp-5);
+  padding: var(--sp-5);
+  border: 1px solid var(--brand-glow);
+  border-radius: var(--r-xl);
+  background: var(--muted);
+}
+.ap-confirm-summary {
+  display: grid;
+  gap: 2px;
+}
+.ap-confirm-summary strong {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  color: var(--foreground);
+}
+.ap-confirm .s-field input {
+  letter-spacing: 0.4em;
+}
+.ap-confirm-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+@media (max-width: 720px) {
+  .ap-confirm {
+    grid-template-columns: 1fr;
+  }
+}
+.ap-confirm .s-field input::placeholder {
+  letter-spacing: normal;
+}
