@@ -3,11 +3,11 @@ import { cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../
 import type { DataPlan, VtuOrder } from "../../types/balanz";
 import { Icon } from "../site/Icon";
 import { useDash } from "./DashboardContext";
-import { PinConfirm } from "./PinConfirm";
+import { PinConfirm, type ConfirmResult } from "./PinConfirm";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
 
-type OrderResult = { status: string; amountFormatted: string };
+type OrderResult = { status: string; amountFormatted: string; reference?: string };
 
 /** Network pills shared by Data and Airtime. */
 function NetworkTabs({ value, onChange }: { value: string; onChange: (id: string) => void }) {
@@ -45,20 +45,35 @@ function PhoneField({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
-/** Tell the user how the order went and refresh what changed. */
-function useAfterOrder(onDone: () => void) {
-  const { notify, refreshBalance } = useDash();
-  return async (result: OrderResult, what: string) => {
-    notify(
-      result.status === "success"
-        ? { tone: "success", text: `${what} successful for ${result.amountFormatted}.` }
-        : {
-            tone: "info",
-            text: `${what} is processing (${result.amountFormatted}). It updates here when the network responds; if it fails you're refunded automatically.`,
-          },
-    );
-    onDone();
-    await refreshBalance().catch(() => undefined);
+/**
+ * Turn a data/airtime order into the modal's result screen. Statuses mirror
+ * balanz-backend: success, created/pending (processing), refunded/failed.
+ */
+function orderOutcome(
+  order: OrderResult,
+  what: { done: string; pending: string; failed: string },
+  details: { label: string; value: string }[],
+): ConfirmResult {
+  const rows = [
+    ...details,
+    { label: "Amount", value: order.amountFormatted },
+    ...(order.reference ? [{ label: "Reference", value: order.reference }] : []),
+  ];
+  if (order.status === "success") return { tone: "success", title: what.done, details: rows };
+  if (order.status === "failed" || order.status === "refunded") {
+    return {
+      tone: "failed",
+      title: what.failed,
+      message: `The network didn't complete it. ${order.amountFormatted} is back in your Balanz wallet.`,
+      details: rows,
+    };
+  }
+  return {
+    tone: "processing",
+    title: what.pending,
+    message:
+      "The network hasn't confirmed it yet; this usually takes a few minutes. You'll see it under Recent purchases. If it fails, the money comes back to your wallet automatically.",
+    details: rows,
   };
 }
 
@@ -73,10 +88,7 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
     () => api<{ plans: DataPlan[]; stale: boolean }>(`/data/plans/${network}`),
     [api, network],
   );
-  const afterOrder = useAfterOrder(() => {
-    setSelected(null);
-    onPurchased();
-  });
+  const { refreshBalance } = useDash();
 
   return (
     <section className="ap-tile ap-tile-wide" aria-label="Buy data">
@@ -142,9 +154,9 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
           summary={`${selected.name} · ₦${selected.amountNaira.toLocaleString()}`}
           detail={`For ${recipient} on ${networkLabel(network)}, paid from your Balanz wallet.`}
           payLabel={`Pay ₦${selected.amountNaira.toLocaleString()}`}
-          onCancel={() => setSelected(null)}
+          onClose={() => setSelected(null)}
           onConfirm={async (pin, idempotencyKey) => {
-            const result = await api<OrderResult>("/data/orders", {
+            const order = await api<OrderResult>("/data/orders", {
               method: "POST",
               body: JSON.stringify({
                 network,
@@ -154,7 +166,16 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
                 idempotencyKey,
               }),
             });
-            await afterOrder(result, "Data purchase");
+            onPurchased();
+            refreshBalance().catch(() => undefined);
+            return orderOutcome(
+              order,
+              { done: "Data sent", pending: "Your data is on its way", failed: "Data purchase failed" },
+              [
+                { label: "Plan", value: selected.name },
+                { label: "To", value: `${recipient} (${networkLabel(network)})` },
+              ],
+            );
           }}
         />
       )}
@@ -188,11 +209,7 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
             ? `Maximum airtime is ₦${AIRTIME_MAX.toLocaleString()}.`
             : "";
   const canContinue = recipient.length >= 7 && amount !== "" && !amountError;
-  const afterOrder = useAfterOrder(() => {
-    setConfirming(false);
-    setAmount("");
-    onPurchased();
-  });
+  const { refreshBalance } = useDash();
 
   return (
     <section className="ap-tile ap-tile-wide" aria-label="Buy airtime">
@@ -252,32 +269,40 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
         ))}
       </div>
 
-      {!confirming ? (
-        <button
-          type="button"
-          className="s-btn s-btn-primary"
-          disabled={!canContinue || busy}
-          onClick={() => setConfirming(true)}
-        >
-          Continue
-          <span className="s-btn-arrow" aria-hidden>
-            <Icon name="arrowRight" size={18} strokeWidth={2} />
-          </span>
-        </button>
-      ) : (
+      <button
+        type="button"
+        className="s-btn s-btn-primary"
+        disabled={!canContinue || busy}
+        onClick={() => setConfirming(true)}
+      >
+        Continue
+        <span className="s-btn-arrow" aria-hidden>
+          <Icon name="arrowRight" size={18} strokeWidth={2} />
+        </span>
+      </button>
+      {confirming && (
         <PinConfirm
           key={`${network}${recipient}${amountNaira}`}
           eyebrow="You're buying"
           summary={`₦${amountNaira.toLocaleString()} ${networkLabel(network)} airtime`}
           detail={`For ${recipient}, paid from your Balanz wallet.`}
           payLabel={`Pay ₦${amountNaira.toLocaleString()}`}
-          onCancel={() => setConfirming(false)}
+          onClose={(result) => {
+            setConfirming(false);
+            if (result) setAmount(""); // paid: start fresh next time
+          }}
           onConfirm={async (pin, idempotencyKey) => {
-            const result = await api<OrderResult>("/airtime/orders", {
+            const order = await api<OrderResult>("/airtime/orders", {
               method: "POST",
               body: JSON.stringify({ network, amountNaira, phone: recipient, pin, idempotencyKey }),
             });
-            await afterOrder(result, "Airtime top-up");
+            onPurchased();
+            refreshBalance().catch(() => undefined);
+            return orderOutcome(
+              order,
+              { done: "Airtime sent", pending: "Your airtime is on its way", failed: "Airtime top-up failed" },
+              [{ label: "To", value: `${recipient} (${networkLabel(network)})` }],
+            );
           }}
         />
       )}

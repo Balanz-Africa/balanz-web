@@ -7,7 +7,7 @@ import { BtnArrow, Icon } from "../site/Icon";
 import { useDash } from "./DashboardContext";
 import { FundWallet } from "./FundWallet";
 import { WalletTxList } from "./HomePage";
-import { PinConfirm } from "./PinConfirm";
+import { PinConfirm, type ConfirmResult } from "./PinConfirm";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
 
@@ -21,7 +21,6 @@ function SendMoney() {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
-  const [receipt, setReceipt] = useState<TransferReceipt | null>(null);
   const amountKobo = nairaToKobo(amount);
 
   const lookup = async (event: FormEvent) => {
@@ -49,35 +48,12 @@ function SendMoney() {
   };
 
   const reset = () => {
-    setReceipt(null);
     setRecipient(null);
     setEmail("");
     setAmount("");
     setNote("");
     setConfirming(false);
   };
-
-  if (receipt) {
-    return (
-      <section className="ap-tile ap-tile-wide" aria-label="Transfer sent">
-        <div className="s-alert ap-alert-success" role="status">
-          <Icon name="check" size={18} />
-          <div className="ap-transfer">
-            <strong>
-              {receipt.amountFormatted} sent{receipt.recipientName ? ` to ${receipt.recipientName}` : ""}
-            </strong>
-            <span>Your wallet balance is now {receipt.newBalanceFormatted}.</span>
-            <span className="s-caption">Reference {receipt.reference}</span>
-            <div className="ap-fund-actions">
-              <button type="button" className="s-btn s-btn-secondary" onClick={reset}>
-                Send again
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="ap-tile ap-tile-wide" aria-label="Send money">
@@ -145,40 +121,47 @@ function SendMoney() {
               />
             </label>
           </div>
-          {!confirming ? (
-            <button
-              type="button"
-              className="s-btn s-btn-primary"
-              disabled={!amountKobo || busy}
-              onClick={() => setConfirming(true)}
-            >
-              Continue
-              <BtnArrow />
-            </button>
-          ) : (
-            amountKobo && (
-              <PinConfirm
-                eyebrow="You're sending"
-                summary={`${formatKobo(amountKobo)} to ${recipient.displayName || recipient.email}`}
-                detail="From your Balanz wallet. This can't be undone."
-                payLabel={`Send ${formatKobo(amountKobo)}`}
-                onCancel={() => setConfirming(false)}
-                onConfirm={async (pin, idempotencyKey) => {
-                  const result = await api<TransferReceipt>("/wallet/transfer", {
-                    method: "POST",
-                    body: JSON.stringify({
-                      receiverEmail: recipient.email,
-                      amountKobo,
-                      pin,
-                      description: note.trim() || undefined,
-                      idempotencyKey,
-                    }),
-                  });
-                  setReceipt({ ...result, recipientName: result.recipientName ?? recipient.displayName ?? undefined });
-                  await refreshBalance().catch(() => undefined);
-                }}
-              />
-            )
+          <button
+            type="button"
+            className="s-btn s-btn-primary"
+            disabled={!amountKobo || busy}
+            onClick={() => setConfirming(true)}
+          >
+            Continue
+            <BtnArrow />
+          </button>
+          {confirming && amountKobo && (
+            <PinConfirm
+              eyebrow="You're sending"
+              summary={`${formatKobo(amountKobo)} to ${recipient.displayName || recipient.email}`}
+              detail="From your Balanz wallet. This can't be undone."
+              payLabel={`Send ${formatKobo(amountKobo)}`}
+              onClose={(result) => (result ? reset() : setConfirming(false))}
+              onConfirm={async (pin, idempotencyKey): Promise<ConfirmResult> => {
+                const receipt = await api<TransferReceipt>("/wallet/transfer", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    receiverEmail: recipient.email,
+                    amountKobo,
+                    pin,
+                    description: note.trim() || undefined,
+                    idempotencyKey,
+                  }),
+                });
+                refreshBalance().catch(() => undefined);
+                return {
+                  tone: "success",
+                  title: "Money sent",
+                  message: `${receipt.amountFormatted} is in ${receipt.recipientName ?? recipient.displayName ?? recipient.email}'s Balanz wallet.`,
+                  details: [
+                    { label: "To", value: recipient.displayName ? `${recipient.displayName} (${recipient.email})` : recipient.email },
+                    { label: "Amount", value: receipt.amountFormatted },
+                    { label: "New balance", value: receipt.newBalanceFormatted },
+                    { label: "Reference", value: receipt.reference },
+                  ],
+                };
+              }}
+            />
           )}
         </>
       )}
@@ -194,7 +177,7 @@ const PAYOUT_STATUS: Record<Payout["status"], { cls: string; label: string }> = 
 };
 
 function Withdraw() {
-  const { api, refreshBalance, notify, busy } = useDash();
+  const { api, refreshBalance, busy } = useDash();
   const banks = useLoader(() => api<Bank[]>("/payouts/banks"), [api]);
   const [tick, setTick] = useState(0);
   const payouts = useLoader(() => api<Payout[]>("/payouts"), [api, tick]);
@@ -294,40 +277,57 @@ function Withdraw() {
               />
               <span aria-hidden>₦</span>
             </label>
-            {!confirming ? (
-              <button
-                type="button"
-                className="s-btn s-btn-primary"
-                disabled={!amountKobo || busy}
-                onClick={() => setConfirming(true)}
-              >
-                Continue
-                <BtnArrow />
-              </button>
-            ) : (
-              amountKobo && (
-                <PinConfirm
-                  eyebrow="You're withdrawing"
-                  summary={`${formatKobo(amountKobo)} to ${resolved.accountName}`}
-                  detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber}. Bank transfers can take a few minutes; if one fails, the money comes back to your wallet.`}
-                  payLabel={`Withdraw ${formatKobo(amountKobo)}`}
-                  onCancel={() => setConfirming(false)}
-                  onConfirm={async (pin, idempotencyKey) => {
-                    const payout = await api<Payout>("/payouts/transfer", {
-                      method: "POST",
-                      body: JSON.stringify({ bankCode, accountNumber, amountKobo, pin, idempotencyKey }),
-                    });
-                    setConfirming(false);
-                    setAmount("");
-                    notify({
-                      tone: "info",
-                      text: `${payout.amountFormatted} is on its way to ${resolved.accountName}. It usually lands within minutes; we'll show it as Paid here.`,
-                    });
-                    setTick((t) => t + 1);
-                    await refreshBalance().catch(() => undefined);
-                  }}
-                />
-              )
+            <button
+              type="button"
+              className="s-btn s-btn-primary"
+              disabled={!amountKobo || busy}
+              onClick={() => setConfirming(true)}
+            >
+              Continue
+              <BtnArrow />
+            </button>
+            {confirming && amountKobo && (
+              <PinConfirm
+                eyebrow="You're withdrawing"
+                summary={`${formatKobo(amountKobo)} to ${resolved.accountName}`}
+                detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber}`}
+                payLabel={`Withdraw ${formatKobo(amountKobo)}`}
+                onClose={(result) => {
+                  setConfirming(false);
+                  if (result) setAmount("");
+                }}
+                onConfirm={async (pin, idempotencyKey): Promise<ConfirmResult> => {
+                  const payout = await api<Payout>("/payouts/transfer", {
+                    method: "POST",
+                    body: JSON.stringify({ bankCode, accountNumber, amountKobo, pin, idempotencyKey }),
+                  });
+                  setTick((t) => t + 1);
+                  refreshBalance().catch(() => undefined);
+                  const rows = [
+                    { label: "To", value: `${resolved.accountName}, ${resolved.bankName ?? "Bank"} ${resolved.accountNumber}` },
+                    { label: "Amount", value: payout.amountFormatted },
+                    { label: "Reference", value: payout.reference },
+                  ];
+                  if (payout.status === "success") {
+                    return { tone: "success", title: "Withdrawal paid", details: rows };
+                  }
+                  if (payout.status === "failed") {
+                    return {
+                      tone: "failed",
+                      title: "Withdrawal failed",
+                      message: `The bank didn't accept it. ${payout.amountFormatted} is back in your Balanz wallet.`,
+                      details: rows,
+                    };
+                  }
+                  return {
+                    tone: "processing",
+                    title: "Withdrawal on its way",
+                    message:
+                      "Bank transfers usually land within minutes. It shows as Paid under Your withdrawals once the bank confirms; if it fails, the money comes back to your wallet.",
+                    details: rows,
+                  };
+                }}
+              />
             )}
           </>
         )}

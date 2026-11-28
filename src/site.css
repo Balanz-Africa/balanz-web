@@ -3048,3 +3048,162 @@
     padding: 0 var(--sp-2);
   }
 }
+
+/* ============================================================
+   Payment modal (PIN confirm → result). Centered dialog on
+   desktop, bottom sheet on phones. One soft backdrop, no new
+   shadows beyond the modal's own lift.
+   ============================================================ */
+.ap-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: var(--sp-4);
+  background: rgb(15 23 42 / 0.45);
+  animation: ap-fade-in var(--dur-base) var(--ease-out);
+}
+.ap-modal {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 2 * var(--sp-4));
+  overflow-y: auto;
+  padding: var(--sp-6);
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-phone);
+  animation: ap-modal-in var(--dur-base) var(--ease-out);
+}
+.ap-modal-close {
+  position: absolute;
+  top: var(--sp-4);
+  right: var(--sp-4);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--foreground);
+}
+.ap-modal-body {
+  display: grid;
+  gap: var(--sp-3);
+}
+.ap-modal-body h2,
+.ap-result h2 {
+  font-size: 26px;
+  padding-right: var(--sp-7); /* room for the close button */
+}
+.ap-modal-body > .s-alert {
+  margin-top: var(--sp-2);
+}
+.ap-pin-field {
+  margin-top: var(--sp-3);
+}
+.ap-pin-field input {
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-size: 22px;
+}
+.ap-pin-field input::placeholder {
+  letter-spacing: normal;
+  font-size: var(--fs-body);
+}
+.ap-modal-cta {
+  width: 100%;
+}
+.ap-modal-body .s-btn-primary.ap-modal-cta {
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+}
+.ap-modal-body .s-btn-ghost.ap-modal-cta {
+  justify-content: center;
+}
+
+/* Result screen */
+.ap-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+}
+.ap-result h2 {
+  padding: 0;
+}
+.ap-result p {
+  max-width: 36ch;
+  color: var(--muted-foreground);
+}
+.ap-result-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-top: var(--sp-2);
+  border-radius: var(--r-pill);
+}
+.ap-result.is-success .ap-result-icon {
+  background: var(--status-success-bg);
+  color: var(--status-success);
+}
+.ap-result.is-processing .ap-result-icon {
+  background: var(--status-pending-bg);
+  color: var(--status-pending);
+}
+.ap-result.is-failed .ap-result-icon {
+  background: var(--status-failed-bg);
+  color: var(--status-failed);
+}
+.ap-result .ap-kv {
+  width: 100%;
+  margin-top: var(--sp-2);
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--muted);
+  text-align: left;
+}
+.ap-result .ap-modal-cta {
+  margin-top: var(--sp-2);
+  justify-content: center;
+}
+
+@keyframes ap-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ap-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (max-width: 600px) {
+  .ap-modal-backdrop {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .ap-modal {
+    width: 100%;
+    max-height: 92vh;
+    padding: var(--sp-5) var(--sp-5) calc(var(--sp-5) + env(safe-area-inset-bottom));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    animation-name: ap-sheet-in;
+  }
+}
+@keyframes ap-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-modal-backdrop,
+  .ap-modal {
+    animation: none;
+  }
+}
