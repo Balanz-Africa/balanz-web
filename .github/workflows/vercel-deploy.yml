@@ -1,0 +1,42 @@
+# Deploy the site to Vercel on every push to main.
+#
+# Vercel's GitHub app stopped auto-deploying after the repo moved to the
+# Balanz-Africa organisation, so we call a Vercel Deploy Hook instead. The hook
+# always builds the branch it was created for (main) from GitHub.
+#
+# Setup (once): GitHub → Balanz-Africa/balanz-web → Settings → Secrets and
+# variables → Actions → New repository secret
+#   Name:  VERCEL_DEPLOY_HOOK_URL
+#   Value: the hook URL from Vercel → project → Settings → Git → Deploy Hooks
+# Never commit the URL itself: anyone who has it can trigger deploys.
+#
+# If Vercel's own Git integration is reconnected later, remove this workflow
+# (otherwise every push deploys twice).
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+
+# A newer push supersedes an older one still waiting to trigger.
+concurrency:
+  group: vercel-deploy-main
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::error::Add the VERCEL_DEPLOY_HOOK_URL repository secret (see the comment at the top of this file)."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 \
+            -X POST "$HOOK_URL" -o /dev/null \
+            -w "Vercel accepted the deploy request (HTTP %{http_code}). Watch it in Vercel → Deployments.\n"
