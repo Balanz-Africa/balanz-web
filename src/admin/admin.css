@@ -1,0 +1,226 @@
+/* ============================================================
+   Admin ops views (VTU orders, stuck payouts, VTpass balance).
+   Extends the admin-* rules in index.css with the same tokens.
+   ============================================================ */
+
+/* Section nav + balance card row */
+.admin-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.admin-nav {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.admin-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-500);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.admin-nav-item:hover {
+  color: var(--ink-900);
+}
+.admin-nav-item.is-active {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+
+.admin-balance {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 300px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.admin-balance-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.admin-balance-body {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+}
+.admin-balance-label {
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.admin-balance-value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--ink-900);
+}
+.admin-balance-meta {
+  color: var(--ink-500);
+  font-size: 12px;
+}
+.admin-balance.is-low {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+.admin-balance.is-low .admin-balance-icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+.admin-balance.is-error {
+  border-color: #fecaca;
+}
+.admin-balance.is-error .admin-balance-icon {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.admin-balance.is-error .admin-balance-meta {
+  color: #b91c1c;
+}
+
+/* Section header controls */
+.admin-head-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.admin-field {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-select {
+  min-height: 42px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--ink-900);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.admin-select:focus {
+  outline: none;
+  border-color: var(--brand-400);
+  box-shadow: 0 0 0 3px var(--brand-100);
+}
+.admin-section-gap {
+  height: 20px;
+}
+.admin-note {
+  margin: 0 0 12px;
+  color: #92400e;
+  font-size: 13px;
+}
+
+/* Dense ops tables */
+.admin-table--dense th,
+.admin-table--dense td {
+  padding: 12px 14px;
+  vertical-align: top;
+}
+.admin-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.admin-table th.admin-num {
+  text-align: right;
+}
+.admin-strong {
+  color: var(--ink-900);
+  font-weight: 600;
+}
+.admin-nowrap {
+  white-space: nowrap;
+}
+.admin-sub {
+  margin-top: 3px;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+.admin-fail {
+  max-width: 220px;
+  overflow: hidden;
+  color: #b91c1c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pending = customer debited, outcome unknown: needs eyes. */
+.admin-table tbody tr.admin-row--pending td {
+  background: #fffbeb;
+}
+.admin-table tbody tr.admin-row--pending td:first-child {
+  box-shadow: inset 3px 0 0 #f59e0b;
+}
+.admin-table tbody tr.admin-row--pending:hover td {
+  background: #fef3c7;
+}
+
+/* VTU order status pills (extends .admin-status) */
+.admin-status--pending,
+.admin-status--refunding {
+  background: #fef3c7;
+  color: #92400e;
+}
+.admin-status--success {
+  background: var(--positive-soft);
+  color: #14683f;
+}
+.admin-status--failed {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.admin-status--refunded {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+.admin-status--created {
+  background: var(--border);
+  color: var(--ink-500);
+}
+
+@media (max-width: 720px) {
+  .admin-overview,
+  .admin-main-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-nav {
+    overflow-x: auto;
+  }
+  .admin-balance {
+    min-width: 0;
+  }
+  .admin-head-controls {
+    flex-wrap: wrap;
+  }
+}
