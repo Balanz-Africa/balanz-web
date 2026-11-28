@@ -13,7 +13,7 @@ import { ResetPasswordScreen } from "./components/ResetPasswordScreen";
 import { SiteHeader } from "./components/SiteHeader";
 import { request } from "./lib/api";
 import { pathForScreen, screenFromPath } from "./lib/routing";
-import type { AuthPayload, Balance, Screen, User } from "./types/balanz";
+import type { AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
@@ -24,14 +24,14 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [pendingAuth, setPendingAuth] = useState<AuthPayload | null>(null);
   const [balance, setBalance] = useState<Balance | null>(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
 
   const navigate = (
     next: Screen,
     query?: Record<string, string | undefined>,
   ) => {
-    setNotice("");
+    setNotice(null);
     setScreen(next);
     setMenuOpen(false);
     const search = new URLSearchParams();
@@ -66,9 +66,10 @@ export default function App() {
     request<Balance>("/wallet/balance", {}, token)
       .then(setBalance)
       .catch((error) =>
-        setNotice(
-          error instanceof Error ? error.message : "Could not load wallet",
-        ),
+        setNotice({
+          tone: "error",
+          text: error instanceof Error ? error.message : "Could not load wallet",
+        }),
       );
   }, [screen, token]);
 

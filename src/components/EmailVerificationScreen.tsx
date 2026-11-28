@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, MailCheck } from "lucide-react";
 import { ApiError, request } from "../lib/api";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, FormAlert } from "./AuthLayout";
+import { BtnArrow, Icon } from "./site/Icon";
 
 interface EmailVerificationScreenProps {
   email: string;
@@ -81,39 +81,52 @@ export function EmailVerificationScreen({
 
   return (
     <AuthLayout onBack={onBack} backLabel="Back">
-      <form className="auth-card" onSubmit={verify}>
-        <MailCheck size={42} color="var(--brand-500)" />
-        <span className="eyebrow">Verify your email</span>
-        <h2>One last step.</h2>
-        <p>
-          Enter the six-digit code we sent to your email before funding your
-          wallet or buying data.
-        </p>
-        <input
-          required
-          type="email"
-          placeholder="Email address"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <input
-          required
-          inputMode="numeric"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          placeholder="6-digit code"
-          value={otp}
-          onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
-        />
-        <button className="button primary" disabled={busy}>
-          {busy ? "Please wait…" : "Verify email"} <ArrowRight size={18} />
+      <form className="ap-form" onSubmit={verify}>
+        <div className="ap-form-head">
+          <span className="ap-icon-well">
+            <Icon name="mail" size={24} />
+          </span>
+          <h2>Verify your email.</h2>
+          <p>
+            Enter the six-digit code we sent to your email before funding your
+            wallet or buying data.
+          </p>
+        </div>
+        <label className="s-field">
+          Email address
+          <input
+            required
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <label className="s-field">
+          Verification code
+          <input
+            required
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            placeholder="6-digit code"
+            value={otp}
+            onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
+          />
+        </label>
+        <button className="s-btn s-btn-primary" disabled={busy}>
+          {busy ? "Please wait…" : "Verify email"}
+          <BtnArrow />
         </button>
-        {message && <output>{message}</output>}
-        {error && <output>{error}</output>}
-        <p>
+        {message && <FormAlert tone="success">{message}</FormAlert>}
+        {error && <FormAlert tone="error">{error}</FormAlert>}
+        <p className="ap-form-foot">
           Didn’t receive it?{" "}
           <button
             type="button"
+            className="ap-link"
             onClick={() => void resend()}
             disabled={busy || resendCooldown > 0}
           >

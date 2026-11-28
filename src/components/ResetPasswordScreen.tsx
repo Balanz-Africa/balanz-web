@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, LockKeyhole } from "lucide-react";
 import { request } from "../lib/api";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, FormAlert } from "./AuthLayout";
+import { BtnArrow, Icon } from "./site/Icon";
+
+const MISMATCH = "Passwords do not match.";
 
 interface ResetPasswordScreenProps {
   token: string;
@@ -21,7 +23,7 @@ export function ResetPasswordScreen({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(MISMATCH);
       return;
     }
 
@@ -46,31 +48,49 @@ export function ResetPasswordScreen({
 
   return (
     <AuthLayout>
-      <form className="auth-card" onSubmit={submit}>
-        <LockKeyhole size={42} color="var(--brand-500)" />
-        <span className="eyebrow">New password</span>
-        <h2>Choose a new password.</h2>
-        <p>Use at least eight characters, including uppercase, lowercase, and a number.</p>
-        <input
-          required
-          minLength={8}
-          type="password"
-          placeholder="New password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <input
-          required
-          minLength={8}
-          type="password"
-          placeholder="Confirm new password"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-        />
-        <button className="button primary" disabled={busy || !token}>
-          {busy ? "Updating…" : "Update password"} <ArrowRight size={18} />
+      <form className="ap-form" onSubmit={submit}>
+        <div className="ap-form-head">
+          <span className="ap-icon-well">
+            <Icon name="lock" size={24} />
+          </span>
+          <h2>Choose a new password.</h2>
+          <p>Use at least eight characters, including uppercase, lowercase, and a number.</p>
+        </div>
+        <label className="s-field">
+          New password
+          <input
+            required
+            minLength={8}
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </label>
+        <label className={error === MISMATCH ? "s-field is-error" : "s-field"}>
+          Confirm new password
+          <input
+            required
+            minLength={8}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Type it again"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+          />
+          {error === MISMATCH && <small>{MISMATCH}</small>}
+        </label>
+        <button className="s-btn s-btn-primary" disabled={busy || !token}>
+          {busy ? "Updating…" : "Update password"}
+          <BtnArrow />
         </button>
-        {error && <output>{error}</output>}
+        {!token && (
+          <FormAlert tone="error">
+            This reset link is missing its token. Request a new link from the sign-in page.
+          </FormAlert>
+        )}
+        {error && error !== MISMATCH && <FormAlert tone="error">{error}</FormAlert>}
       </form>
     </AuthLayout>
   );

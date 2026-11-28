@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight, KeyRound } from "lucide-react";
 import { request } from "../lib/api";
-import { AuthLayout } from "./AuthLayout";
+import { AuthLayout, FormAlert } from "./AuthLayout";
+import { BtnArrow, Icon } from "./site/Icon";
 
 interface PasswordResetRequestScreenProps {
   initialEmail?: string;
@@ -51,26 +51,31 @@ export function PasswordResetRequestScreen({
 
   return (
     <AuthLayout onBack={onBack} backLabel="Back">
-      <form className="auth-card" onSubmit={submit}>
-        <KeyRound size={42} color="var(--brand-500)" />
-        <span className="eyebrow">Account security</span>
-        <h2>Reset your password.</h2>
-        <p>
-          We will send a secure reset link to your email. The link expires after
-          one hour.
-        </p>
-        <input
-          required
-          type="email"
-          placeholder="Email address"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <button className="button primary" disabled={busy}>
-          {busy ? "Sending…" : "Send reset link"} <ArrowRight size={18} />
+      <form className="ap-form" onSubmit={submit}>
+        <div className="ap-form-head">
+          <span className="ap-icon-well">
+            <Icon name="key" size={24} />
+          </span>
+          <h2>Reset your password.</h2>
+          <p>We'll email you a reset link. The link expires after one hour.</p>
+        </div>
+        <label className="s-field">
+          Email address
+          <input
+            required
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <button className="s-btn s-btn-primary" disabled={busy}>
+          {busy ? "Sending…" : "Send reset link"}
+          <BtnArrow />
         </button>
-        {message && <output>{message}</output>}
-        {error && <output>{error}</output>}
+        {message && <FormAlert tone="success">{message}</FormAlert>}
+        {error && <FormAlert tone="error">{error}</FormAlert>}
       </form>
     </AuthLayout>
   );

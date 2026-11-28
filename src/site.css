@@ -1942,3 +1942,481 @@
     transition: none;
   }
 }
+
+/* ============================================================
+   Web app screens (sign-in, sign-up, verify, reset, dashboard)
+   Same tokens and components as the landing page; `ap-` prefix.
+   The legacy .auth-* / .panel / .dashboard rules in index.css
+   are still used by /admin and are left alone.
+   ============================================================ */
+.ap {
+  min-height: 100vh;
+  font-family: var(--font-site);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--body);
+  background: var(--background);
+}
+.ap :is(h1, h2, h3) {
+  font-family: var(--font-site);
+  font-weight: 400;
+  color: var(--foreground);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.ap h3 {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.ap :is(a, button, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 3px;
+}
+.ap .s-field input:focus-visible {
+  outline-offset: 2px;
+}
+.ap-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--r-pill);
+  font-family: var(--font-site);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.ap-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.ap-icon-well {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+.ap-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--brand-strong);
+  border-radius: 4px;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+.ap-link:hover:not(:disabled) {
+  background-size: 100% 1px;
+}
+.ap-link:disabled {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.ap-alert-error {
+  background: var(--status-failed-bg);
+}
+.ap-alert-error svg {
+  color: var(--status-failed);
+}
+.ap-alert-success {
+  background: var(--status-success-bg);
+}
+.ap-alert-success svg {
+  color: var(--status-success);
+}
+
+/* ---------- Auth shell ---------- */
+.ap-auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ap-story {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-7);
+  padding: var(--sp-6) var(--sp-7) var(--sp-7);
+  background: var(--muted);
+  border-right: 1px solid var(--border);
+}
+.ap-story-body {
+  max-width: 460px;
+}
+.ap-story h1 {
+  margin-top: var(--sp-5);
+  font-size: clamp(34px, 3.6vw, 48px);
+  text-wrap: balance;
+}
+.ap-story-list {
+  display: grid;
+  gap: var(--sp-4);
+  margin-top: var(--sp-6);
+  padding: 0;
+  list-style: none;
+}
+.ap-story-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--foreground);
+}
+.ap-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  align-self: flex-start;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+}
+.ap-receipt strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+  line-height: 1.3;
+}
+.ap-receipt .s-caption {
+  display: block;
+  line-height: 1.3;
+}
+.ap-form-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: var(--sp-6) var(--sp-5);
+}
+.ap-form-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.ap-form-top .ap-brand {
+  display: none;
+}
+.ap-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--foreground);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.ap-back:hover {
+  border-color: var(--foreground);
+}
+.ap-form-wrap {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: var(--sp-6);
+}
+.ap-form {
+  display: grid;
+  gap: var(--sp-4);
+  width: min(420px, 100%);
+}
+.ap-form .s-tabs {
+  justify-self: start;
+  margin-bottom: var(--sp-2);
+}
+.ap-form-head h2 {
+  font-size: clamp(28px, 3vw, 36px);
+}
+.ap-form-head p {
+  margin-top: var(--sp-2);
+  color: var(--muted-foreground);
+}
+.ap-form-head .ap-icon-well {
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--sp-4);
+}
+.ap-form .s-btn {
+  width: 100%;
+}
+.ap-form .s-btn-primary {
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+}
+.ap-form-foot {
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.ap-form-end {
+  justify-self: end;
+  margin-top: calc(var(--sp-2) * -1);
+  font-size: 14px;
+}
+
+/* ---------- Dashboard ---------- */
+.ap-dash {
+  padding: 112px 0 var(--sp-9);
+}
+.ap-bar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.ap-bar-user .s-caption {
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-dash-head {
+  margin-bottom: var(--sp-5);
+}
+.ap-dash-head h1 {
+  font-size: var(--fs-h2);
+}
+.ap-balance {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding: var(--sp-6);
+  border-radius: var(--r-xl);
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand));
+  color: var(--on-brand);
+}
+.ap-balance small {
+  font-size: var(--fs-caption);
+}
+.ap-balance strong {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.ap-balance-side {
+  display: grid;
+  justify-items: end;
+  gap: var(--sp-3);
+}
+.ap-balance .s-btn-secondary {
+  height: 44px;
+  border-color: transparent;
+}
+.ap-dash .s-alert {
+  margin-top: var(--sp-4);
+}
+.ap-tile .s-alert {
+  margin-top: 0;
+}
+.ap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+.ap-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--card);
+  min-width: 0;
+}
+.ap-tile-wide {
+  grid-column: 1 / -1;
+}
+.ap-tile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.ap-tile-head p {
+  margin-top: 2px;
+}
+.ap-tile form {
+  display: grid;
+  gap: var(--sp-4);
+}
+.ap-tile .s-btn {
+  justify-self: start;
+}
+.ap-tile .s-tabs {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ap-amount {
+  position: relative;
+}
+.ap-amount > span {
+  position: absolute;
+  left: var(--sp-5);
+  bottom: 14px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.ap-amount input {
+  padding-left: 44px;
+}
+.ap-transfer {
+  display: grid;
+  gap: var(--sp-1);
+}
+.ap-transfer-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 24px;
+  letter-spacing: 0.02em;
+  color: var(--foreground);
+}
+.ap-transfer-number .s-btn-ghost {
+  height: 36px;
+  padding: 0 var(--sp-3);
+  font-size: 14px;
+  gap: 6px;
+}
+.ap-plan-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-plan {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  font-family: var(--font-site);
+  text-align: left;
+  color: var(--foreground);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+.ap-plan:hover:not(:disabled) {
+  border-color: var(--foreground);
+}
+.ap-plan:disabled {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.ap-plan-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ap-plan-main strong {
+  font-weight: 500;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-plan-price {
+  font-weight: 500;
+}
+.ap-plan .s-btn-arrow {
+  width: 32px;
+  height: 32px;
+  background: var(--muted);
+  color: var(--brand-strong);
+}
+.ap-plan:hover:not(:disabled) .s-btn-arrow {
+  transform: translateX(4px);
+}
+.ap-plan:disabled .s-btn-arrow {
+  background: var(--border);
+  color: var(--subtle);
+}
+.ap-plan-skeleton {
+  height: 62px;
+  border-radius: var(--r-pill);
+  background: var(--muted);
+}
+
+@media (max-width: 880px) {
+  .ap-auth {
+    grid-template-columns: 1fr;
+  }
+  .ap-story {
+    display: none;
+  }
+  .ap-form-top .ap-brand {
+    display: inline-flex;
+  }
+  .ap-form-side {
+    padding: var(--sp-4);
+  }
+  .ap-form-wrap {
+    place-items: start center;
+    padding-top: var(--sp-6);
+  }
+  .ap-dash {
+    padding-top: 96px;
+  }
+  .ap-grid {
+    grid-template-columns: 1fr;
+  }
+  .ap-balance {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ap-balance-side {
+    justify-items: start;
+  }
+  .ap-tile {
+    padding: var(--sp-5);
+  }
+  .ap-bar-user .s-caption {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .ap-plan-list {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-link,
+  .ap-back,
+  .ap-plan,
+  .ap-plan .s-btn-arrow {
+    transition: none;
+  }
+}
+.ap-notice {
+  scroll-margin-top: 100px;
+}

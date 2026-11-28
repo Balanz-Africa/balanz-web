@@ -33,6 +33,12 @@ export interface Balance {
   isFrozen: boolean;
 }
 
+/** A dashboard message. `tone` decides the colour and icon. */
+export interface Notice {
+  text: string;
+  tone: "success" | "error" | "info";
+}
+
 export interface DataPlan {
   variationCode: string;
   name: string;
