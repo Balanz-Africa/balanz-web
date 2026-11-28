@@ -1,0 +1,35 @@
+import { createContext, useContext } from "react";
+import type { DashSection } from "../../lib/routing";
+import type { AccountSummary, Balance, Notice, User } from "../../types/balanz";
+
+/**
+ * Everything the dashboard pages share: who's signed in, the wallet balance,
+ * linked-account summary, the page-level notice, navigation and an API helper
+ * that already carries the token.
+ */
+export interface DashboardContextValue {
+  user: User;
+  token: string;
+  balance: Balance | null;
+  refreshBalance: () => Promise<void>;
+  summary: AccountSummary | null;
+  summaryError: string;
+  reloadSummary: () => void;
+  notify: (notice: Notice | null) => void;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+  goTo: (section: DashSection, sub?: string) => void;
+  /** `request` with the signed-in user's token. */
+  api: <T>(path: string, init?: RequestInit) => Promise<T>;
+  onSignOut: () => void;
+  onVerifyEmail: () => void;
+  onForgotPassword: () => void;
+}
+
+export const DashboardContext = createContext<DashboardContextValue | null>(null);
+
+export function useDash(): DashboardContextValue {
+  const ctx = useContext(DashboardContext);
+  if (!ctx) throw new Error("useDash must be used inside <DashboardContext.Provider>");
+  return ctx;
+}

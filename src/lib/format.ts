@@ -1,0 +1,110 @@
+import type { IconName } from "../components/site/Icon";
+
+const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
+
+/** 1845000 → "₦18,450.00" */
+export const formatKobo = (kobo: number) => naira.format(kobo / 100);
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago" — for "Synced …" labels. */
+export function timeAgo(iso?: string | null): string | null {
+  if (!iso) return null;
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return null;
+  const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+/** "28 Nov, 14:05" (or "28 Nov 2025" for other years). */
+export function formatDate(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const sameYear = d.getFullYear() === new Date().getFullYear();
+  return d.toLocaleString("en-NG", {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? { hour: "2-digit", minute: "2-digit" } : { year: "numeric" }),
+  });
+}
+
+/** Naira text input → kobo, or null if it isn't a positive amount with ≤ 2 decimals. */
+export function nairaToKobo(input: string): number | null {
+  const n = Number(input.replace(/,/g, "").trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const kobo = Math.round(n * 100);
+  return Math.abs(n * 100 - kobo) < 1e-6 ? kobo : null;
+}
+
+export type TxDirection = "in" | "out" | "neutral";
+
+/**
+ * Wallet ledger entry types (wallet_transactions.type in balanz-backend) →
+ * how to show them. Unknown types fall back to the entry's description.
+ */
+const TX_TYPES: Record<string, { label: string; icon: IconName; direction: TxDirection }> = {
+  funding: { label: "Wallet funded", icon: "arrowDownLeft", direction: "in" },
+  fund: { label: "Wallet funded", icon: "arrowDownLeft", direction: "in" },
+  transfer_in: { label: "Received", icon: "arrowDownLeft", direction: "in" },
+  transfer_out: { label: "Sent", icon: "send", direction: "out" },
+  transfer_reversal: { label: "Transfer reversed", icon: "arrowDownLeft", direction: "in" },
+  withdrawal: { label: "Withdrawal to bank", icon: "bank", direction: "out" },
+  reversal: { label: "Reversal", icon: "arrowDownLeft", direction: "in" },
+  fee: { label: "Fee", icon: "info", direction: "out" },
+  savings_fund: { label: "Moved to savings", icon: "goal", direction: "out" },
+  savings_withdraw: { label: "From savings", icon: "goal", direction: "in" },
+  savings_reversal: { label: "Savings reversed", icon: "goal", direction: "in" },
+  data_purchase: { label: "Data", icon: "signal", direction: "out" },
+  data_refund: { label: "Data refund", icon: "signal", direction: "in" },
+  airtime_purchase: { label: "Airtime", icon: "phone", direction: "out" },
+  airtime_refund: { label: "Airtime refund", icon: "phone", direction: "in" },
+  referral_reward: { label: "Referral reward", icon: "plus", direction: "in" },
+};
+
+export function describeTx(type: string, description?: string) {
+  const known = TX_TYPES[type];
+  if (known) return { ...known, detail: description ?? "" };
+  return {
+    label: description || type.replace(/_/g, " "),
+    icon: "wallet" as IconName,
+    direction: "neutral" as TxDirection,
+    detail: "",
+  };
+}
+
+/** Signed display amount: "+₦5,000.00" / "−₦500.00". */
+export function signedAmount(formatted: string, direction: TxDirection): string {
+  if (direction === "in") return `+${formatted}`;
+  if (direction === "out") return `−${formatted}`;
+  return formatted;
+}
+
+/** VTU order status → chip class + label. */
+export function orderStatus(status: string): { cls: string; label: string } {
+  switch (status) {
+    case "success":
+      return { cls: "s-status-success", label: "Successful" };
+    case "refunded":
+      return { cls: "s-status-failed", label: "Refunded" };
+    case "failed":
+      return { cls: "s-status-failed", label: "Failed" };
+    default:
+      return { cls: "s-status-pending", label: "Processing" };
+  }
+}
+
+export const NETWORKS = [
+  { id: "mtn", label: "MTN" },
+  { id: "airtel", label: "Airtel" },
+  { id: "glo", label: "Glo" },
+  { id: "9mobile", label: "9mobile" },
+] as const;
+
+export const networkLabel = (id: string) => NETWORKS.find((n) => n.id === id)?.label ?? id;
+
+/** "0803 123 4567" → "08031234567" */
+export const cleanPhone = (phone: string) => phone.replace(/[\s-]/g, "");

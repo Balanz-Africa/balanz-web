@@ -31,6 +31,101 @@ export interface Balance {
   balanceFormatted: string;
   balanceMinor: number;
   isFrozen: boolean;
+  /** False until the user sets a transaction PIN in the app. */
+  isPinSet?: boolean;
+}
+
+// ── Shapes below mirror balanzz/src/store/{wallet,savings}.store.ts, which call
+// the same endpoints. Amounts in kobo unless the name says Naira. ─────────────
+
+/** GET /wallet/transactions — one ledger entry. */
+export interface WalletTx {
+  id: string;
+  reference: string;
+  type: string;
+  amountFormatted: string;
+  amountMinor: number;
+  balanceAfterFormatted: string;
+  description: string;
+  createdAt: string;
+}
+
+/** POST /wallet/transfer receipt. */
+export interface TransferReceipt {
+  reference: string;
+  amountFormatted: string;
+  recipientName?: string;
+  recipientEmail?: string;
+  newBalanceFormatted: string;
+  completedAt: string;
+}
+
+export interface Bank {
+  code: string;
+  name: string;
+}
+
+/** POST /payouts/resolve */
+export interface ResolvedAccount {
+  bankCode: string;
+  bankName: string | null;
+  accountNumber: string;
+  accountName: string;
+}
+
+/** A bank withdrawal. Starts "processing"; settles later by webhook. */
+export interface Payout {
+  id: string;
+  reference: string;
+  amountMinor: number;
+  amountFormatted: string;
+  status: "processing" | "success" | "failed";
+  bankName: string | null;
+  accountNumber: string;
+  accountName: string | null;
+  createdAt: string;
+}
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  icon: string | null;
+  targetMinor: number;
+  targetFormatted: string;
+  savedMinor: number;
+  savedFormatted: string;
+  remainingFormatted: string;
+  progress: number; // 0..1
+  isCompleted: boolean;
+  targetDate: string | null;
+}
+
+export interface SavingsSummary {
+  count: number;
+  totalSavedFormatted: string;
+  totalTargetFormatted: string;
+}
+
+/** GET /data/orders and /airtime/orders — one VTU purchase. */
+export interface VtuOrder {
+  id: string;
+  reference: string;
+  network: string;
+  recipientPhone: string;
+  amountFormatted: string;
+  status: string; // created | pending | success | refunding | refunded | failed
+  createdAt: string;
+  variationCode?: string;
+}
+
+/** GET /transactions/recent — a transaction from a linked bank (raw row). */
+export interface BankTransaction {
+  id: string;
+  account_id: string;
+  posted_at: string;
+  amount_minor: number; // negative = money out
+  description: string;
+  merchant?: string;
 }
 
 /** A bank account linked through Mono (GET /accounts/summary). Amounts in kobo. */

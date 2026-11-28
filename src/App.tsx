@@ -12,7 +12,13 @@ import { PasswordResetRequestScreen } from "./components/PasswordResetRequestScr
 import { ResetPasswordScreen } from "./components/ResetPasswordScreen";
 import { SiteHeader } from "./components/SiteHeader";
 import { request } from "./lib/api";
-import { pathForScreen, screenFromPath } from "./lib/routing";
+import {
+  dashboardRoute,
+  pathForDashboard,
+  pathForScreen,
+  screenFromPath,
+  type DashSection,
+} from "./lib/routing";
 import { clearSession, loadSession, restoreSession, saveSession } from "./lib/session";
 import type { AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
 
@@ -30,6 +36,8 @@ export default function App() {
   // True while tokens saved before a page refresh are being checked, so the
   // dashboard waits instead of bouncing to sign-in.
   const [restoring, setRestoring] = useState(() => loadSession() !== null);
+  // Current path, so dashboard sub-pages re-render on navigation and back/forward.
+  const [path, setPath] = useState(() => window.location.pathname);
 
   const navigate = (
     next: Screen,
@@ -42,15 +50,25 @@ export default function App() {
     Object.entries(query ?? {}).forEach(([key, value]) => {
       if (value) search.set(key, value);
     });
-    const path =
-      pathForScreen(next) + (search.toString() ? "?" + search.toString() : "");
-    window.history.pushState({}, "", path);
+    const nextPath = pathForScreen(next);
+    window.history.pushState({}, "", nextPath + (search.toString() ? "?" + search.toString() : ""));
+    setPath(nextPath);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** Move between dashboard sections (/dashboard/<section>/<sub>). */
+  const goToDashboard = (section: DashSection, sub?: string) => {
+    const nextPath = pathForDashboard(section, sub);
+    if (nextPath !== window.location.pathname) window.history.pushState({}, "", nextPath);
+    setPath(nextPath);
+    setScreen("dashboard");
+    window.scrollTo({ top: 0 });
   };
 
   useEffect(() => {
     const handlePopState = () => {
       setScreen(screenFromPath(window.location.pathname));
+      setPath(window.location.pathname);
       setMenuOpen(false);
     };
 
@@ -262,9 +280,11 @@ export default function App() {
       <Dashboard
         user={user}
         token={token}
+        route={dashboardRoute(path)}
         balance={balance}
         notice={notice}
         busy={busy}
+        onNavigate={goToDashboard}
         onSignOut={signOut}
         onBalanceChange={setBalance}
         onNotice={setNotice}

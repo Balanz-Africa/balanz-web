@@ -2622,3 +2622,429 @@
 .ap-confirm .s-field input::placeholder {
   letter-spacing: normal;
 }
+
+/* ============================================================
+   Dashboard shell: sidebar + pages (desktop), top bar + bottom
+   tab bar (phones < 960px). Same tokens as the rest of the site.
+   ============================================================ */
+.ap-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--muted);
+}
+.ap-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.ap-side .ap-brand {
+  padding: 0 var(--sp-3);
+}
+.ap-side-nav,
+.ap-side-foot {
+  display: grid;
+  gap: var(--sp-1);
+}
+.ap-side-foot {
+  margin-top: auto;
+}
+.ap-side-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 10px var(--sp-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  font-family: var(--font-site);
+  font-size: 15px;
+  text-align: left;
+  color: var(--body);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.ap-side-link:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.ap-side-link.is-active {
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-weight: 500;
+}
+.ap-side-user {
+  padding: var(--sp-2) var(--sp-3) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-topbar,
+.ap-tabbar {
+  display: none;
+}
+.ap-main {
+  min-width: 0;
+  padding: var(--sp-7) clamp(var(--sp-4), 4vw, var(--sp-7)) var(--sp-9);
+}
+.ap-page {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.ap-page-head {
+  margin-bottom: var(--sp-5);
+}
+.ap-page-head .s-kicker {
+  margin-bottom: var(--sp-2);
+}
+.ap-page-head h1 {
+  font-size: var(--fs-h2);
+}
+.ap-page > .ap-notice {
+  margin-bottom: var(--sp-4);
+}
+.ap-page .ap-grid:first-of-type {
+  margin-top: 0;
+}
+.ap-subtabs {
+  margin-bottom: var(--sp-4);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ap-subtabs a {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--sp-5);
+  border-radius: var(--r-pill);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+.ap-subtabs a.on {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.ap-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.ap-section-title a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brand-strong);
+}
+.ap-alert-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.ap-confirm-wide {
+  grid-column: 1 / -1;
+}
+
+/* Quick actions (Home) */
+.ap-quick {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+.ap-quick a {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+  text-align: center;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.ap-quick a:hover {
+  border-color: var(--foreground);
+}
+
+/* Activity rows (Home, Wallet history, Accounts, Pay) */
+.ap-activity {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-activity li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--border);
+}
+.ap-activity li:first-child {
+  border-top: 0;
+}
+.ap-activity-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ap-activity-main strong {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-activity-side {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--foreground);
+}
+.ap-amount-in {
+  color: var(--status-success);
+}
+
+/* Amount chips (Airtime) */
+.ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.ap-chips button {
+  height: 40px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  font-family: var(--font-site);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.ap-chips button[aria-pressed="true"] {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+
+/* Savings goals */
+.ap-goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--sp-4);
+}
+.ap-goal {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+.ap-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.ap-goal-head strong {
+  font-weight: 500;
+  font-size: var(--fs-h3);
+  color: var(--foreground);
+}
+.ap-progress {
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  overflow: hidden;
+}
+.ap-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-strong);
+}
+.ap-goal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.ap-goal-actions .s-btn,
+.ap-inline-form .s-btn {
+  height: 40px;
+  font-size: 14px;
+}
+.ap-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+.ap-inline-form .s-field {
+  flex: 1;
+  min-width: 140px;
+}
+.ap-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--sp-4);
+}
+.ap-select {
+  height: 52px;
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  font-family: var(--font-site);
+  font-size: var(--fs-body);
+  color: var(--foreground);
+}
+.ap-kv {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+}
+.ap-kv div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border);
+}
+.ap-kv div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.ap-kv dt {
+  color: var(--muted-foreground);
+}
+.ap-kv dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--foreground);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 959px) {
+  .ap-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-side {
+    display: none;
+  }
+  .ap-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    padding: 0 var(--sp-4);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .ap-topbar-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    color: var(--foreground);
+  }
+  .ap-topbar-btn.is-active {
+    background: var(--brand-soft);
+    border-color: var(--brand-glow);
+    color: var(--brand-strong);
+  }
+  .ap-tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px var(--sp-2) calc(6px + env(safe-area-inset-bottom));
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .ap-tab {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0;
+    border-radius: var(--r-lg);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .ap-tab.is-active {
+    color: var(--brand-strong);
+    background: var(--brand-soft);
+  }
+  .ap-main {
+    padding: var(--sp-5) var(--sp-4) 112px;
+  }
+  .ap-quick {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-side-link,
+  .ap-quick a {
+    transition: none;
+  }
+}
+
+/* Dashboard: small layout fixes */
+.ap-new-goal {
+  display: grid;
+  gap: var(--sp-4);
+}
+.ap-tile .ap-new-goal .ap-tile-head {
+  display: none;
+}
+.ap-amount > span {
+  top: 42px;
+  bottom: auto;
+}
+.ap-greeting {
+  margin-bottom: var(--sp-4);
+}
+.ap-quick .ap-icon-well {
+  width: 44px;
+  height: 44px;
+}
+/* Tiles stack when two would be too narrow (e.g. sidebar + 1024px window). */
+.ap-shell .ap-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+}
+@media (max-width: 520px) {
+  .ap-tile .s-tabs {
+    display: flex;
+    width: 100%;
+  }
+  .ap-tile .s-tabs button {
+    flex: 1;
+    padding: 0 var(--sp-2);
+  }
+}
