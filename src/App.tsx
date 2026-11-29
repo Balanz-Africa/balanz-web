@@ -21,6 +21,7 @@ import {
 } from "./lib/routing";
 import { clearSession, loadSession, restoreSession, saveSession } from "./lib/session";
 import type { AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
+import { BalanzLoader } from "./components/site/BalanzLoader";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
@@ -269,8 +270,8 @@ export default function App() {
 
   if (screen === "dashboard" && restoring) {
     return (
-      <div className="ap ap-restoring" role="status">
-        <span className="s-caption">Restoring your session…</span>
+      <div className="ap ap-restoring">
+        <BalanzLoader size={120} label="Restoring your session…" />
       </div>
     );
   }

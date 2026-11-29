@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ApiError } from "../../lib/api";
+import { BalanzLoader } from "../site/BalanzLoader";
 import { BtnArrow, Icon, type IconName } from "../site/Icon";
 import { useDash } from "./DashboardContext";
 
@@ -48,6 +49,8 @@ export function PinConfirm({ eyebrow, summary, detail, payLabel, onConfirm, onCl
   const [pin, setPin] = useState("");
   const [pinError, setPinError] = useState("");
   const [result, setResult] = useState<ConfirmResult | null>(null);
+  // This modal's own payment in flight (busy is dashboard-wide).
+  const [paying, setPaying] = useState(false);
   const key = useRef(crypto.randomUUID());
   const titleId = useId();
   const doneRef = useRef<HTMLButtonElement>(null);
@@ -85,6 +88,7 @@ export function PinConfirm({ eyebrow, summary, detail, payLabel, onConfirm, onCl
     event.preventDefault();
     if (pin.length !== 4 || busy) return;
     setBusy(true);
+    setPaying(true);
     setPinError("");
     try {
       setResult(await onConfirm(pin, key.current));
@@ -110,6 +114,7 @@ export function PinConfirm({ eyebrow, summary, detail, payLabel, onConfirm, onCl
       });
     } finally {
       setBusy(false);
+      setPaying(false);
     }
   };
 
@@ -129,7 +134,12 @@ export function PinConfirm({ eyebrow, summary, detail, payLabel, onConfirm, onCl
           </button>
         )}
 
-        {result && look ? (
+        {paying ? (
+          <div className="ap-processing">
+            <h2 id={titleId} className="bz-sr">Processing payment</h2>
+            <BalanzLoader size={120} label={summary} hint="Working on it. Please keep this page open." />
+          </div>
+        ) : result && look ? (
           <div className={`ap-result ${look.cls}`} role="status" aria-live="polite">
             <span className="ap-result-icon" aria-hidden>
               <Icon name={look.icon} size={30} strokeWidth={2} />

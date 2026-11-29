@@ -3207,3 +3207,37 @@
     animation: none;
   }
 }
+
+/* ---------- Balanz loader (public/balanz-loader.svg) ---------- */
+.bz-loader {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+.bz-loader img {
+  display: block;
+  margin-bottom: var(--sp-3);
+}
+.bz-loader-label {
+  font-weight: 500;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.bz-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ap-restoring {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--muted);
+}
+.ap-processing {
+  padding: var(--sp-8) var(--sp-4);
+}
