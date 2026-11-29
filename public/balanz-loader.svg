@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 20 80 64" width="160" height="128" role="img" aria-label="Loading">
+  <!--
+    Balanz loader: the logo builds itself. Three bars rise left to right, the
+    swoosh draws underneath, the dot pops in on top, then it fades and loops.
+    1.6s per loop. Self-contained (works as <img src>). The app mirrors this
+    timeline in src/components/atoms/BalanzLoader.tsx; keep them in step.
+  -->
+  <defs>
+    <linearGradient id="bz-g" gradientUnits="userSpaceOnUse" x1="15" y1="80" x2="85" y2="22">
+      <stop offset="0" stop-color="#0369A1"/>
+      <stop offset="1" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <mask id="bz-swoosh-m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <path class="bz-draw bz-draw-1" d="M15.7 76.2C50 70 76 52 81.8 27.4" fill="none" stroke="#fff" stroke-width="9" pathLength="1"/>
+    </mask>
+    <mask id="bz-bowl-m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <path class="bz-draw bz-draw-2" d="M26 77.5C50 76.5 66 72 74.5 61" fill="none" stroke="#fff" stroke-width="16" pathLength="1"/>
+    </mask>
+  </defs>
+  <style>
+    .bz { animation: bz-fade 1.6s linear infinite; }
+    .bz-bar, .bz-dot { transform-box: fill-box; }
+    .bz-bar { transform-origin: 50% 100%; }
+    .bz-dot { transform-origin: 50% 50%; }
+    .bz-b1 { animation: bz-b1 1.6s infinite; }
+    .bz-b2 { animation: bz-b2 1.6s infinite; }
+    .bz-b3 { animation: bz-b3 1.6s infinite; }
+    .bz-dot { animation: bz-dot 1.6s infinite; }
+    .bz-draw { stroke-dasharray: 1 1; }
+    .bz-draw-1 { animation: bz-draw1 1.6s infinite; }
+    .bz-draw-2 { animation: bz-draw2 1.6s infinite; }
+    @keyframes bz-fade { 0%, 82% { opacity: 1; } 94%, 100% { opacity: 0; } }
+    @keyframes bz-b1 { 0% { transform: scaleY(0); animation-timing-function: cubic-bezier(.2,.8,.2,1); } 18%, 100% { transform: scaleY(1); } }
+    @keyframes bz-b2 { 0%, 8% { transform: scaleY(0); animation-timing-function: cubic-bezier(.2,.8,.2,1); } 26%, 100% { transform: scaleY(1); } }
+    @keyframes bz-b3 { 0%, 16% { transform: scaleY(0); animation-timing-function: cubic-bezier(.2,.8,.2,1); } 34%, 100% { transform: scaleY(1); } }
+    @keyframes bz-draw1 { 0%, 24% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); } 54%, 100% { stroke-dashoffset: 0; } }
+    @keyframes bz-draw2 { 0%, 34% { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); } 62%, 100% { stroke-dashoffset: 0; } }
+    @keyframes bz-dot {
+      0%, 54% { transform: scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+      66% { transform: scale(1.15); opacity: 1; }
+      74%, 100% { transform: scale(1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bz-b1, .bz-b2, .bz-b3, .bz-dot, .bz-draw-1, .bz-draw-2 { animation: none; }
+      .bz-draw { stroke-dashoffset: 0; }
+      .bz { animation: bz-pulse 1.6s ease-in-out infinite; }
+      @keyframes bz-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+    }
+  </style>
+  <g class="bz" fill="url(#bz-g)">
+    <path class="bz-bar bz-b1" d="M27.7 71.4V54.5q0-4 4-4h4q4 0 4 4v13.1z"/>
+    <path class="bz-bar bz-b2" d="M44 65.8V46.9q0-4 4-4h4q4 0 4 4v12.5z"/>
+    <path class="bz-bar bz-b3" d="M60.4 56.2V40q0-4 4-4h4.1q4 0 4 4v2q-.5 4-2.5 6.5-4 4.5-9.6 7.7z"/>
+    <path mask="url(#bz-swoosh-m)" d="M15.7 76.2C50 70 76 52 81.8 27.4C79 55 52 74 15.7 76.2z"/>
+    <path mask="url(#bz-bowl-m)" d="M27.7 77.5C45 75.5 62 68.5 71.5 58.2c4 5.8 4 12.8 1 16.1-2.5 2.7-6.5 3.2-11.9 3.2z"/>
+    <circle class="bz-dot" cx="68.1" cy="27.1" r="5.2"/>
+  </g>
+</svg>
