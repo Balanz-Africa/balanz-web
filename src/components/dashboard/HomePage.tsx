@@ -10,10 +10,10 @@ import { DashLink, ErrorAlert, Skeletons, TileHead } from "./ui";
 const QUICK: { label: string; icon: IconName; section: DashSection; sub?: string }[] = [
   { label: "Add money", icon: "plus", section: "wallet" },
   { label: "Send", icon: "send", section: "wallet", sub: "send" },
-  { label: "Buy data", icon: "signal", section: "pay" },
-  { label: "Buy airtime", icon: "phone", section: "pay", sub: "airtime" },
-  { label: "Withdraw", icon: "arrowUpRight", section: "wallet", sub: "withdraw" },
+  { label: "Data", icon: "signal", section: "pay" },
+  { label: "Airtime", icon: "phone", section: "pay", sub: "airtime" },
 ];
+// Same four as the app's Home. Withdraw lives under Wallet → Withdraw.
 
 /** A list of wallet ledger entries (used by Home and Wallet → History). */
 export function WalletTxList({ items }: { items: WalletTx[] }) {

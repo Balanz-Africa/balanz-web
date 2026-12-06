@@ -2758,7 +2758,7 @@
 /* Quick actions (Home) */
 .ap-quick {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-3);
   margin-top: var(--sp-4);
 }
@@ -3240,4 +3240,75 @@
 }
 .ap-processing {
   padding: var(--sp-8) var(--sp-4);
+}
+
+/* ---------- Dashboard on phones ---------- */
+/* Hide the sub-tab scrollbar everywhere; on phones the tabs fit anyway. */
+.ap-subtabs {
+  scrollbar-width: none;
+}
+.ap-subtabs::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 959px) {
+  /* Short pages: rows hug their content instead of stretching to fill the
+     screen (that left a blank band under the top bar on Wallet). */
+  .ap-shell {
+    align-content: start;
+  }
+  /* Quick actions: one row of four, like the app. */
+  .ap-quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+}
+@media (max-width: 520px) {
+  /* One level of padding, not two: panels slim down so names have room. */
+  .ap-tile {
+    padding: var(--sp-5) var(--sp-4);
+    border-radius: var(--r-lg);
+  }
+  .ap-goal {
+    padding: var(--sp-4);
+  }
+  .ap-account {
+    padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+    border-radius: var(--r-lg);
+  }
+  .ap-plan {
+    padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+    border-radius: var(--r-lg);
+  }
+  /* Names wrap to two lines instead of being cut to "GTBank **…". */
+  .ap-account-main strong,
+  .ap-activity-main strong,
+  .ap-plan-main strong {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  /* Sub-tabs share the width evenly: all four visible, no sideways scroll. */
+  .ap-subtabs {
+    display: flex;
+    width: 100%;
+    overflow: visible;
+  }
+  .ap-subtabs a {
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--sp-1);
+    font-size: 14px;
+  }
+  .ap-quick a {
+    padding: var(--sp-3) var(--sp-1);
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .ap-quick .ap-icon-well {
+    width: 40px;
+    height: 40px;
+  }
 }
