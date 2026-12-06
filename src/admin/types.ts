@@ -106,3 +106,49 @@ export interface VtpassBalance {
   balanceFormatted: string;
   fetchedAt: string;
 }
+
+/** GET /admin/metrics — amounts are kobo, shares are 0..1, weeks are Monday dates (Lagos). */
+export interface TractionWeek {
+  weekStart: string;
+  signups: number;
+  activeUsers: number;
+  moneyMinor: {
+    funding: number;
+    transfers: number;
+    data: number;
+    airtime: number;
+    withdrawals: number;
+    total: number;
+  };
+}
+
+export interface RetentionCohort {
+  cohortWeek: string;
+  size: number;
+  /** Weeks 1..4 after sign-up; null when that week hasn't started yet. */
+  weeks: ({ active: number; rate: number } | null)[];
+}
+
+export interface FunnelStep {
+  key: string;
+  label: string;
+  users: number;
+  shareOfSignups: number;
+}
+
+export interface TractionMetrics {
+  generatedAt: string;
+  currentWeek: string;
+  activityDefinition: string;
+  signups: { thisWeek: number; lastWeek: number; total: number };
+  activeUsers: { thisWeek: number; lastWeek: number };
+  weeks: TractionWeek[];
+  retention: RetentionCohort[];
+  bankLinking: {
+    linkedUsers: number;
+    linkedAccounts: number;
+    linkedShare: number;
+    accountsPerLinkedUser: number;
+  };
+  funnel: FunnelStep[];
+}

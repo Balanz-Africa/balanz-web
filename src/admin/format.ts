@@ -17,3 +17,36 @@ export function formatAge(minutes: number): string {
 export function minutesSince(iso: string): number {
   return (Date.now() - new Date(iso).getTime()) / 60000;
 }
+
+/** "₦1,250" from kobo; whole naira unless there are kobo to show. */
+export function formatNairaMinor(kobo: number): string {
+  const naira = kobo / 100;
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    minimumFractionDigits: Number.isInteger(naira) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(naira);
+}
+
+/** "₦12.5K" for chart axes. */
+export function formatNairaCompact(kobo: number): string {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(kobo / 100);
+}
+
+/** "30 Nov" from a YYYY-MM-DD week start (no timezone shift). */
+export function formatWeek(isoDate: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? isoDate
+    : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+export function formatPercent(share: number): string {
+  return `${Math.round(share * 100)}%`;
+}
