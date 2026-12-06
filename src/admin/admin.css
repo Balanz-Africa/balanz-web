@@ -214,13 +214,307 @@
     flex-direction: column;
     align-items: stretch;
   }
+  /* A wrapping column sizes each line to its content, so the tab bar
+     would overflow instead of scrolling. */
+  .admin-overview {
+    flex-wrap: nowrap;
+  }
   .admin-nav {
     overflow-x: auto;
+  }
+  .admin-nav-item {
+    flex: none;
+    white-space: nowrap;
   }
   .admin-balance {
     min-width: 0;
   }
   .admin-head-controls {
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   Traction page
+   ============================================================ */
+.tr-stack {
+  display: grid;
+  gap: 16px;
+}
+.tr-definition {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tr-card {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.tr-card-sub {
+  display: block;
+  margin: 2px 0 14px;
+}
+.tr-title {
+  margin: 0;
+  color: var(--ink-900);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+.tr-label {
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tr-meta {
+  color: var(--ink-500);
+  font-size: 12px;
+}
+.tr-empty {
+  margin: 0;
+  padding: 24px 0;
+  color: var(--ink-500);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* KPI tiles */
+.tr-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.tr-kpi {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.tr-kpi-value {
+  color: var(--ink-900);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tr-kpi-change {
+  color: var(--ink-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Column chart */
+.tr-chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tr-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 160px;
+  color: var(--ink-400);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tr-plot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+}
+.tr-plot-empty {
+  position: absolute;
+  top: 70px;
+  left: 0;
+  right: 0;
+  color: var(--ink-400);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+.tr-col {
+  position: relative;
+  display: grid;
+  grid-template-rows: 160px auto;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  cursor: default;
+}
+.tr-col-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 3px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat;
+}
+.tr-col.is-active .tr-col-track,
+.tr-col:focus-visible .tr-col-track {
+  background-color: var(--brand-50);
+}
+.tr-bar {
+  width: 100%;
+  max-width: 36px;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand-500);
+  transition: height 0.25s ease;
+}
+.tr-col.is-active .tr-bar {
+  background: var(--brand-700);
+}
+.tr-col-label {
+  /* Only every few columns carry a label, so it may spill into its neighbours. */
+  overflow: visible;
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+  color: var(--ink-500);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tr-tip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 24px);
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: var(--ink-900);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+}
+.tr-tip.is-left {
+  left: auto;
+  right: 50%;
+}
+.tr-tip strong {
+  font-size: 14px;
+}
+.tr-tip-week {
+  color: var(--ink-400);
+}
+
+/* Retention heatmap: one hue, light to dark */
+.tr-table-wrap {
+  margin-top: 0;
+}
+.tr-retention {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tr-retention th {
+  padding: 6px 8px;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+.tr-retention td {
+  padding: 8px;
+  color: var(--ink-900);
+}
+.tr-heat {
+  border-radius: 4px;
+  font-weight: 600;
+}
+.tr-heat-0 { background: var(--brand-50); color: var(--ink-500); }
+.tr-heat-1 { background: var(--brand-100); }
+.tr-heat-2 { background: var(--brand-200); }
+.tr-heat-3 { background: var(--brand-300); }
+.tr-retention .tr-heat-4 { background: var(--brand-600); color: #fff; }
+.tr-retention .tr-heat-5 { background: var(--brand-700); color: #fff; }
+.tr-heat-na {
+  color: var(--ink-400);
+}
+
+/* Funnel */
+.tr-funnel {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tr-funnel li {
+  display: grid;
+  gap: 5px;
+}
+.tr-funnel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-700);
+  font-size: 13px;
+}
+.tr-funnel-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tr-funnel-num strong {
+  color: var(--ink-900);
+}
+.tr-funnel-track {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--brand-50);
+}
+.tr-funnel-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--brand-500);
+}
+
+.tr-details summary {
+  cursor: pointer;
+}
+.tr-details[open] summary {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1080px) {
+  .tr-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tr-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 460px) {
+  .tr-kpis {
+    grid-template-columns: 1fr;
+  }
+  .tr-card {
+    padding: 16px;
   }
 }

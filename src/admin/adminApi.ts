@@ -8,6 +8,7 @@ import type {
   AdminUser,
   AdminVtuOrderPage,
   ReviewStatus,
+  TractionMetrics,
   VtpassBalance,
   VtuOrderStatus,
   VtuOrderType,
@@ -144,6 +145,18 @@ export function listStuckPayouts(
   });
   return request<AdminStuckPayout[]>(
     `/admin/payouts/stuck?${query.toString()}`,
+    {},
+    token,
+  );
+}
+
+/** Traction numbers for the last `weeks` weeks (backend caps it at 26). */
+export function getTractionMetrics(
+  token: string,
+  weeks: number,
+): Promise<TractionMetrics> {
+  return request<TractionMetrics>(
+    `/admin/metrics?weeks=${encodeURIComponent(String(weeks))}`,
     {},
     token,
   );

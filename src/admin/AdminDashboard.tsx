@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { FileCheck2, Landmark, LogOut, ShieldCheck, Smartphone } from "lucide-react";
+import { FileCheck2, Landmark, LogOut, ShieldCheck, Smartphone, TrendingUp } from "lucide-react";
 import KycQueue from "./KycQueue";
 import StuckPayouts from "./StuckPayouts";
+import Traction from "./Traction";
 import VtpassBalanceCard from "./VtpassBalanceCard";
 import VtuOrders from "./VtuOrders";
 import type { AdminSession } from "./types";
 import "./admin.css";
 
-type Section = "kyc" | "vtu" | "payouts";
+type Section = "traction" | "kyc" | "vtu" | "payouts";
 
 const SECTIONS: { value: Section; label: string; icon: typeof FileCheck2 }[] = [
+  { value: "traction", label: "Traction", icon: TrendingUp },
   { value: "kyc", label: "KYC", icon: FileCheck2 },
   { value: "vtu", label: "VTU orders", icon: Smartphone },
   { value: "payouts", label: "Stuck payouts", icon: Landmark },
@@ -27,7 +29,7 @@ export default function AdminDashboard({
   onAuthError,
 }: AdminDashboardProps) {
   const { token, admin } = session;
-  const [section, setSection] = useState<Section>("kyc");
+  const [section, setSection] = useState<Section>("traction");
 
   return (
     <div className="admin-shell">
@@ -64,7 +66,9 @@ export default function AdminDashboard({
           <VtpassBalanceCard token={token} onAuthError={onAuthError} />
         </div>
 
-        {section === "kyc" ? (
+        {section === "traction" ? (
+          <Traction token={token} onAuthError={onAuthError} />
+        ) : section === "kyc" ? (
           <KycQueue token={token} onAuthError={onAuthError} />
         ) : section === "vtu" ? (
           <VtuOrders token={token} onAuthError={onAuthError} />
