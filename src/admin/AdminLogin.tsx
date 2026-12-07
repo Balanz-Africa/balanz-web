@@ -24,10 +24,13 @@ export default function AdminLogin({ onSignedIn }: AdminLoginProps) {
       const session = await adminLogin(email.trim(), password);
       onSignedIn(session);
     } catch (err) {
+      // One generic message: don't confirm which accounts exist here.
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "Unable to sign in. Please try again.",
+        !(err instanceof ApiError) || err.status >= 500
+          ? "Unable to sign in. Please try again."
+          : err.status === 429
+            ? "Too many attempts. Please wait a few minutes and try again."
+            : "Incorrect email or password.",
       );
     } finally {
       setBusy(false);
@@ -38,9 +41,8 @@ export default function AdminLogin({ onSignedIn }: AdminLoginProps) {
     <AuthLayout>
       <form className="auth-card" onSubmit={handleSubmit}>
         <img src="/icon.png" alt="Balanz" />
-        <span className="eyebrow">Balanz Admin</span>
-        <h2>Reviewer sign in</h2>
-        <p>Restricted to compliance staff. Customer credentials won't work here.</p>
+        <h2>Sign in</h2>
+        <p>Enter your email and password to continue.</p>
         <input
           required
           type="email"
