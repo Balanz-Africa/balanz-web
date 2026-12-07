@@ -1,30 +1,11 @@
 /**
- * The admin console has no public URL. It loads only at /<secret>, where the
- * secret is an 18-character path segment whose SHA-256 is stored below; the
- * secret itself is not in the repo or the site bundle. Every other path,
- * /admin included, gets the normal public site.
- *
- * To change the secret, pick a new random segment of the same length and put
- * its hash here:
- *   node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" <new-segment>
+ * The admin console has no URL of its own: /admin and every other path get
+ * the public site. The only way in is a hidden trigger, tapping the © in the
+ * site footer 5 times within 3 seconds (see SiteFooter), which loads the
+ * console in place (main.tsx).
  */
-const ADMIN_SEGMENT_SHA256 = "912d79732718058b56a6ddee9cda376cd1542047c451c60edeae8cb86f16af33";
-const ADMIN_SEGMENT_LENGTH = 18;
 
-/** The first path segment, if it could be the admin one (cheap, synchronous). */
-export function adminCandidate(pathname: string): string | null {
-  const segment = pathname.split("/")[1] ?? "";
-  return segment.length === ADMIN_SEGMENT_LENGTH && /^[a-z0-9]+$/.test(segment) ? segment : null;
-}
-
-export async function isAdminSegment(segment: string): Promise<boolean> {
-  if (!globalThis.crypto?.subtle) return false;
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(segment));
-  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-  return hex === ADMIN_SEGMENT_SHA256;
-}
-
-/** Keep the page out of search results and the secret path out of Referer headers. */
+/** While the console is open: no indexing, no Referer to other sites, a plain tab title. */
 export function hideAdminPage(): void {
   for (const [name, content] of [
     ["robots", "noindex, nofollow"],
@@ -36,4 +17,23 @@ export function hideAdminPage(): void {
     document.head.prepend(meta);
   }
   document.title = "Balanz";
+}
+
+/** Event the hidden footer trigger fires; main.tsx swaps the page for the console. */
+export const OPEN_CONSOLE_EVENT = "balanz:open";
+
+const TAPS_NEEDED = 5;
+const TAP_WINDOW_MS = 3000;
+
+/** Click handler for the hidden trigger: N taps inside the window opens the console. */
+export function makeSecretTap(): () => void {
+  let taps: number[] = [];
+  return () => {
+    const now = Date.now();
+    taps = [...taps.filter((t) => now - t < TAP_WINDOW_MS), now];
+    if (taps.length >= TAPS_NEEDED) {
+      taps = [];
+      window.dispatchEvent(new Event(OPEN_CONSOLE_EVENT));
+    }
+  };
 }
