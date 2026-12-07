@@ -9,6 +9,7 @@ import type {
   AdminVtuOrderPage,
   ReviewStatus,
   TractionMetrics,
+  FlutterwaveBalance,
   VtpassBalance,
   VtuOrderStatus,
   VtuOrderType,
@@ -131,6 +132,11 @@ export function listVtuOrders(
 /** Our VTpass wallet float. Throws ApiError (503) when VTpass can't be read. */
 export function getVtpassBalance(token: string): Promise<VtpassBalance> {
   return request<VtpassBalance>("/admin/vtpass/balance", {}, token);
+}
+
+/** Our Flutterwave NGN wallet (available + ledger). Throws ApiError (503) when it can't be read. */
+export function getFlutterwaveBalance(token: string): Promise<FlutterwaveBalance> {
+  return request<FlutterwaveBalance>("/admin/flutterwave/balance", {}, token);
 }
 
 /** Payouts still "processing" after `minutes`. */

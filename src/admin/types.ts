@@ -107,6 +107,15 @@ export interface VtpassBalance {
   fetchedAt: string;
 }
 
+/** GET /admin/flutterwave/balance — naira; ledger includes settlements still on the way. */
+export interface FlutterwaveBalance {
+  availableNaira: number;
+  availableFormatted: string;
+  ledgerNaira: number;
+  ledgerFormatted: string;
+  fetchedAt: string;
+}
+
 /** GET /admin/metrics — amounts are kobo, shares are 0..1, weeks are Monday dates (Lagos). */
 export interface TractionWeek {
   weekStart: string;
