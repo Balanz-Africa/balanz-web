@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { FileCheck2, Landmark, LogOut, Smartphone, TrendingUp } from "lucide-react";
+import { Coins, FileCheck2, Landmark, LogOut, Smartphone, TrendingUp } from "lucide-react";
+import Earnings from "./Earnings";
 import KycQueue from "./KycQueue";
 import StuckPayouts from "./StuckPayouts";
 import Traction from "./Traction";
@@ -9,10 +10,11 @@ import type { AdminSession } from "./types";
 import "../site.css";
 import "./admin.css";
 
-type Section = "traction" | "kyc" | "vtu" | "payouts";
+type Section = "traction" | "earnings" | "kyc" | "vtu" | "payouts";
 
 const SECTIONS: { value: Section; label: string; short: string; icon: typeof FileCheck2 }[] = [
   { value: "traction", label: "Traction", short: "Traction", icon: TrendingUp },
+  { value: "earnings", label: "Earnings", short: "Earnings", icon: Coins },
   { value: "kyc", label: "KYC", short: "KYC", icon: FileCheck2 },
   { value: "vtu", label: "VTU orders", short: "Orders", icon: Smartphone },
   { value: "payouts", label: "Stuck payouts", short: "Payouts", icon: Landmark },
@@ -116,6 +118,8 @@ export default function AdminDashboard({
           {isPhone && <div className="admin-phone-balance">{balance}</div>}
           {section === "traction" ? (
             <Traction token={token} onAuthError={onAuthError} />
+          ) : section === "earnings" ? (
+            <Earnings token={token} onAuthError={onAuthError} />
           ) : section === "kyc" ? (
             <KycQueue token={token} onAuthError={onAuthError} />
           ) : section === "vtu" ? (

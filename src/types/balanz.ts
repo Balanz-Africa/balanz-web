@@ -79,11 +79,24 @@ export interface Payout {
   reference: string;
   amountMinor: number;
   amountFormatted: string;
+  /** Our withdrawal fee on top of the amount; 0 for the day's free ones. */
+  feeMinor?: number;
+  feeFormatted?: string;
   status: "processing" | "success" | "failed";
   bankName: string | null;
   accountNumber: string;
   accountName: string | null;
   createdAt: string;
+}
+
+/** GET /payouts/fee: what the next bank withdrawal costs on top of the amount. */
+export interface PayoutFeeQuote {
+  feeMinor: number;
+  feeFormatted: string;
+  freeLeftToday: number;
+  freePerDay: number;
+  standardFeeMinor: number;
+  standardFeeFormatted: string;
 }
 
 export interface SavingsGoal {

@@ -29,7 +29,7 @@
   background: none;
 }
 .admin-app .ap-tabbar {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .admin-app .ap-topbar-btn {
   background: var(--card);
@@ -267,6 +267,7 @@
   text-align: right;
   white-space: nowrap;
 }
+.admin-table td.admin-num,
 .admin-table th.admin-num {
   text-align: right;
 }
@@ -618,4 +619,20 @@
   .tr-card {
     padding: 16px;
   }
+}
+
+/* ============================================================
+   Earnings page
+   ============================================================ */
+.er-subtotal td {
+  font-weight: 600;
+  color: var(--ink-900);
+}
+.er-cost {
+  color: var(--ink-500);
+}
+.er-total td {
+  font-weight: 700;
+  color: var(--brand-strong, var(--brand-700));
+  border-top: 2px solid var(--border);
 }

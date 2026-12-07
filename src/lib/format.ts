@@ -54,7 +54,7 @@ const TX_TYPES: Record<string, { label: string; icon: IconName; direction: TxDir
   transfer_reversal: { label: "Transfer reversed", icon: "arrowDownLeft", direction: "in" },
   withdrawal: { label: "Withdrawal to bank", icon: "bank", direction: "out" },
   reversal: { label: "Reversal", icon: "arrowDownLeft", direction: "in" },
-  fee: { label: "Fee", icon: "info", direction: "out" },
+  fee: { label: "Bank transfer fee", icon: "info", direction: "out" },
   savings_fund: { label: "Moved to savings", icon: "goal", direction: "out" },
   savings_withdraw: { label: "From savings", icon: "goal", direction: "in" },
   savings_reversal: { label: "Savings reversed", icon: "goal", direction: "in" },
