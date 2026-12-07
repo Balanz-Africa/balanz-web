@@ -21,6 +21,7 @@ const MONEY_KINDS: { key: keyof Omit<TractionWeek["moneyMinor"], "total">; label
   { key: "transfers", label: "Transfers" },
   { key: "data", label: "Data" },
   { key: "airtime", label: "Airtime" },
+  { key: "bills", label: "Bills" },
   { key: "withdrawals", label: "Withdrawals" },
 ];
 
@@ -130,7 +131,7 @@ function TractionBody({ metrics }: { metrics: TractionMetrics }) {
           label="Money moved this week"
           value={formatNairaMinor(movedThisWeek)}
           change={changeText(movedThisWeek, movedLastWeek, formatNairaMinor)}
-          meta="Funding, transfers, data, airtime, withdrawals"
+          meta="Funding, transfers, data, airtime, bills, withdrawals"
         />
       </div>
 

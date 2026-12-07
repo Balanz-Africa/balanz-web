@@ -48,7 +48,7 @@ export type VtuOrderStatus =
   | "refunded"
   | "failed";
 
-export type VtuOrderType = "data" | "airtime";
+export type VtuOrderType = "data" | "airtime" | "electricity" | "tv";
 
 export interface AdminCustomer {
   userId: string;
@@ -56,7 +56,7 @@ export interface AdminCustomer {
   name: string | null;
 }
 
-/** One data/airtime order from GET /admin/vtu/orders. */
+/** One data/airtime/bill order from GET /admin/vtu/orders (bills: plan = product name, recipient = meter/smartcard). */
 export interface AdminVtuOrder {
   id: string;
   reference: string;
@@ -117,6 +117,7 @@ export interface TractionWeek {
     transfers: number;
     data: number;
     airtime: number;
+    bills: number;
     withdrawals: number;
     total: number;
   };

@@ -62,6 +62,8 @@ const TX_TYPES: Record<string, { label: string; icon: IconName; direction: TxDir
   data_refund: { label: "Data refund", icon: "signal", direction: "in" },
   airtime_purchase: { label: "Airtime", icon: "phone", direction: "out" },
   airtime_refund: { label: "Airtime refund", icon: "phone", direction: "in" },
+  bill_purchase: { label: "Bill payment", icon: "bolt", direction: "out" },
+  bill_refund: { label: "Bill refund", icon: "bolt", direction: "in" },
   referral_reward: { label: "Referral reward", icon: "plus", direction: "in" },
 };
 
