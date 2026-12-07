@@ -5,7 +5,7 @@ import { clearSession, loadSession, saveSession } from "./adminApi";
 import type { AdminSession } from "./types";
 
 /**
- * Self-contained admin sub-app, mounted at /admin (see main.tsx). It shares the
+ * Self-contained admin sub-app, mounted at a secret path (see adminGate.ts). It shares the
  * public site's API client and design tokens but nothing else — the admin JWT
  * is stored and read only here, isolated from the customer session.
  */
