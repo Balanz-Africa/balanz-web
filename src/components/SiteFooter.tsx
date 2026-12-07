@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import "../site.css";
+import { makeSecretTap } from "../adminGate";
 
 // Root-relative so they also work from the legal and download pages.
 const PRODUCT_LINKS = [
@@ -16,6 +18,7 @@ const LEGAL_LINKS = [
 ];
 
 export function SiteFooter() {
+  const secretTap = useMemo(() => makeSecretTap(), []);
   return (
     <footer className="sf">
       <div className="container sf-grid">
@@ -52,7 +55,10 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="container sf-bottom">
-        © {new Date().getFullYear()} Balanz. All rights reserved.
+        <span className="sf-mark" onClick={secretTap}>
+          ©
+        </span>{" "}
+        {new Date().getFullYear()} Balanz. All rights reserved.
       </div>
     </footer>
   );

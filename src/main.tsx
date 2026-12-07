@@ -2,11 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { adminCandidate, hideAdminPage, isAdminSegment } from './adminGate'
+import { hideAdminPage, OPEN_CONSOLE_EVENT } from './adminGate'
 
 // The admin console shares the site's build but none of its customer state.
-// It lives at a secret path (see adminGate.ts) and is code-split, so the
-// public bundle carries neither its code nor its URL.
+// It has no URL; a hidden footer trigger opens it (see adminGate.ts). It is
+// code-split, so the public bundle doesn't carry its code.
 const root = createRoot(document.getElementById('root')!)
 const renderSite = () =>
   root.render(
@@ -15,20 +15,20 @@ const renderSite = () =>
     </StrictMode>,
   )
 
-const candidate = adminCandidate(window.location.pathname)
-if (!candidate) {
-  renderSite()
-} else {
-  isAdminSegment(candidate)
-    .then(async (isAdmin) => {
-      if (!isAdmin) return renderSite()
-      hideAdminPage()
-      const { default: AdminApp } = await import('./admin/AdminApp.tsx')
-      root.render(
-        <StrictMode>
-          <AdminApp />
-        </StrictMode>,
-      )
-    })
-    .catch(renderSite)
+const renderConsole = async () => {
+  hideAdminPage()
+  const { default: AdminApp } = await import('./admin/AdminApp.tsx')
+  root.render(
+    <StrictMode>
+      <AdminApp />
+    </StrictMode>,
+  )
+  window.scrollTo({ top: 0 })
 }
+
+// The hidden footer trigger (5 taps on the ©) opens the console in place.
+window.addEventListener(OPEN_CONSOLE_EVENT, () => {
+  renderConsole().catch(() => undefined)
+})
+
+renderSite()

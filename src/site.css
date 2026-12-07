@@ -1285,6 +1285,15 @@
   font-size: var(--fs-caption);
   color: var(--muted-foreground);
 }
+/* Looks like plain text; the padding just makes it easier to tap. */
+.sf-mark {
+  display: inline-block;
+  padding: 8px;
+  margin: -8px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* ============================================================
    Responsive (per section)
