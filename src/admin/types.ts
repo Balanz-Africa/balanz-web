@@ -107,6 +107,36 @@ export interface VtpassBalance {
   fetchedAt: string;
 }
 
+/** GET /admin/earnings — kobo. earned = commission + fees; net = earned − Flutterwave transfer costs. */
+export interface EarningsBreakdown {
+  dataMinor: number;
+  airtimeMinor: number;
+  electricityMinor: number;
+  tvMinor: number;
+  withdrawalFeesMinor: number;
+  transferCostsMinor: number;
+  earnedMinor: number;
+  netMinor: number;
+  purchases: number;
+  paidWithdrawals: number;
+  freeWithdrawals: number;
+}
+
+export interface EarningsWeek extends EarningsBreakdown {
+  weekStart: string;
+}
+
+export interface Earnings {
+  generatedAt: string;
+  totals: {
+    thisWeek: EarningsBreakdown;
+    lastWeek: EarningsBreakdown;
+    thisMonth: EarningsBreakdown;
+    allTime: EarningsBreakdown;
+  };
+  weeks: EarningsWeek[];
+}
+
 /** GET /admin/flutterwave/balance — naira; ledger includes settlements still on the way. */
 export interface FlutterwaveBalance {
   availableNaira: number;

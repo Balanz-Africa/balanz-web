@@ -10,7 +10,7 @@ import {
 } from "./format";
 import type { RetentionCohort, TractionMetrics, TractionWeek } from "./types";
 
-const RANGES = [
+export const RANGES = [
   { value: 8, label: "Last 8 weeks" },
   { value: 12, label: "Last 12 weeks" },
   { value: 26, label: "Last 26 weeks" },
@@ -182,13 +182,13 @@ function TractionBody({ metrics }: { metrics: TractionMetrics }) {
   );
 }
 
-function changeText(now: number, before: number, fmt: (n: number) => string): string {
+export function changeText(now: number, before: number, fmt: (n: number) => string): string {
   if (now === before) return "Same as last week";
   const diff = now - before;
   return `${diff > 0 ? "▲" : "▼"} ${fmt(Math.abs(diff))} vs last week`;
 }
 
-function Kpi({
+export function Kpi({
   label,
   value,
   change,
@@ -209,7 +209,7 @@ function Kpi({
   );
 }
 
-interface ColumnPoint {
+export interface ColumnPoint {
   key: string;
   label: string;
   value: number;
@@ -218,7 +218,7 @@ interface ColumnPoint {
 }
 
 /** Single-series column chart with a hover/focus tooltip per week. */
-function ColumnChart({
+export function ColumnChart({
   title,
   points,
   axis,

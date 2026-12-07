@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../lib/api";
 import { formatDate, formatKobo, nairaToKobo } from "../../lib/format";
-import type { Bank, Payout, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
+import type { Bank, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { useDash } from "./DashboardContext";
 import { FundWallet } from "./FundWallet";
@@ -181,6 +181,9 @@ function Withdraw() {
   const banks = useLoader(() => api<Bank[]>("/payouts/banks"), [api]);
   const [tick, setTick] = useState(0);
   const payouts = useLoader(() => api<Payout[]>("/payouts"), [api, tick]);
+  const feeQuote = useLoader(() => api<PayoutFeeQuote>("/payouts/fee"), [api, tick]);
+  const fee = feeQuote.data;
+  const feeKobo = fee?.feeMinor ?? 0;
   const [bankCode, setBankCode] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [resolved, setResolved] = useState<ResolvedAccount | null>(null);
@@ -277,6 +280,13 @@ function Withdraw() {
               />
               <span aria-hidden>₦</span>
             </label>
+            {fee && (
+              <p className="s-caption">
+                {fee.feeMinor > 0
+                  ? `A ${fee.feeFormatted} fee applies: you've used today's ${fee.freePerDay} free withdrawals.`
+                  : `Free. ${fee.freeLeftToday} of ${fee.freePerDay} free withdrawals left today, then ${fee.standardFeeFormatted} each.`}
+              </p>
+            )}
             <button
               type="button"
               className="s-btn s-btn-primary"
@@ -290,7 +300,9 @@ function Withdraw() {
               <PinConfirm
                 eyebrow="You're withdrawing"
                 summary={`${formatKobo(amountKobo)} to ${resolved.accountName}`}
-                detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber}`}
+                detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber} · ${
+                  feeKobo > 0 ? `${formatKobo(feeKobo)} fee, ${formatKobo(amountKobo + feeKobo)} in total` : "No fee"
+                }`}
                 payLabel={`Withdraw ${formatKobo(amountKobo)}`}
                 onClose={(result) => {
                   setConfirming(false);
@@ -306,6 +318,7 @@ function Withdraw() {
                   const rows = [
                     { label: "To", value: `${resolved.accountName}, ${resolved.bankName ?? "Bank"} ${resolved.accountNumber}` },
                     { label: "Amount", value: payout.amountFormatted },
+                    ...(payout.feeMinor ? [{ label: "Fee", value: payout.feeFormatted ?? formatKobo(payout.feeMinor) }] : []),
                     { label: "Reference", value: payout.reference },
                   ];
                   if (payout.status === "success") {
@@ -315,7 +328,7 @@ function Withdraw() {
                     return {
                       tone: "failed",
                       title: "Withdrawal failed",
-                      message: `The bank didn't accept it. ${payout.amountFormatted} is back in your Balanz wallet.`,
+                      message: `The bank didn't accept it. ${formatKobo(payout.amountMinor + (payout.feeMinor ?? 0))} is back in your Balanz wallet${payout.feeMinor ? ", fee included" : ""}.`,
                       details: rows,
                     };
                   }
