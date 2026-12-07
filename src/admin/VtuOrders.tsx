@@ -28,7 +28,7 @@ interface VtuOrdersProps {
   onAuthError: () => void;
 }
 
-/** Ops view of data + airtime orders. Pending (debited, unresolved) rows are highlighted. */
+/** Ops view of data, airtime and bill orders. Pending (debited, unresolved) rows are highlighted. */
 export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
   const [type, setType] = useState<VtuOrderType | "all">("all");
   const [status, setStatus] = useState<VtuOrderStatus | "all">("all");
@@ -83,9 +83,11 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                 setOffset(0);
               }}
             >
-              <option value="all">Data + airtime</option>
+              <option value="all">All orders</option>
               <option value="data">Data</option>
               <option value="airtime">Airtime</option>
+              <option value="electricity">Electricity</option>
+              <option value="tv">TV</option>
             </select>
           </label>
           <button
@@ -164,8 +166,11 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                   </td>
                   <td>
                     <div className="admin-strong">
-                      {order.network.toUpperCase()}{" "}
-                      {order.type === "data" ? "Data" : "Airtime"}
+                      {order.type === "electricity" || order.type === "tv"
+                        ? order.type === "tv"
+                          ? "TV"
+                          : "Electricity"
+                        : `${order.network.toUpperCase()} ${order.type === "data" ? "Data" : "Airtime"}`}
                     </div>
                     {order.plan ? (
                       <div className="admin-sub admin-mono">{order.plan}</div>

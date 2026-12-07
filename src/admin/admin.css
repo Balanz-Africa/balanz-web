@@ -3,44 +3,136 @@
    Extends the admin-* rules in index.css with the same tokens.
    ============================================================ */
 
-/* Section nav + balance card row */
-.admin-overview {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 28px;
+/* ------------------------------------------------------------
+   Shell: the console uses the customer dashboard frame (.ap-shell
+   in site.css). These rules bring the section views, which still
+   use admin-* markup, onto the same type and card styles.
+   ------------------------------------------------------------ */
+.admin-tag {
+  margin-left: 2px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
-.admin-nav {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
+.admin-app button,
+.admin-app select,
+.admin-app input,
+.admin-app textarea {
+  font-family: var(--font-site);
+}
+.admin-app .ap-tab {
+  border: 0;
+  background: none;
+}
+.admin-app .ap-tabbar {
+  grid-template-columns: repeat(4, 1fr);
+}
+.admin-app .ap-topbar-btn {
+  background: var(--card);
+}
+
+/* Page head: kicker + big title, like .ap-page-head */
+.admin-app .admin-main-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-5);
+}
+.admin-app .admin-main-head .eyebrow {
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  font-family: var(--font-site);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--brand-strong);
+}
+.admin-app .admin-main-head .eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 2px;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+}
+.admin-app .admin-main-head h1 {
+  margin-top: 0;
+  font-size: var(--fs-h2);
+}
+.admin-app .admin-section-gap {
+  display: none;
+}
+/* Status filters scroll sideways on narrow screens, like .ap-subtabs,
+   instead of widening the page. */
+.admin-app .admin-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admin-app .admin-tab {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* Cards: flat tiles like .ap-tile */
+.admin-app :is(.tr-card, .admin-table-wrap, .admin-balance) {
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: none;
+}
+.admin-app .tr-title,
+.admin-app .admin-balance-value,
+.admin-app .tr-kpi-value {
+  font-family: var(--font-site);
+}
+
+/* Buttons: pill buttons like .s-btn-secondary */
+.admin-app .button {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
-  background: #fff;
-  box-shadow: var(--shadow-sm);
+  font-weight: 500;
 }
-.admin-nav-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border: 0;
+.admin-app .button.secondary {
+  background: var(--card);
+  color: var(--foreground);
+}
+.admin-app .button.secondary:hover {
+  border-color: var(--foreground);
+  background: var(--card);
+}
+.admin-app .admin-select {
   border-radius: var(--r-pill);
-  background: none;
-  color: var(--ink-500);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 14px;
-  transition: background 0.15s ease, color 0.15s ease;
 }
-.admin-nav-item:hover {
-  color: var(--ink-900);
+
+/* VTpass balance: compact in the sidebar, full width atop the page on phones */
+.ap-side .admin-balance {
+  min-width: 0;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-3);
 }
-.admin-nav-item.is-active {
-  background: var(--brand-50);
-  color: var(--brand-700);
+.ap-side .admin-balance-icon {
+  display: none;
+}
+.ap-side .admin-balance-body {
+  min-width: 0;
+}
+.ap-side .admin-balance-value {
+  font-size: 18px;
+}
+.ap-side .admin-icon-button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.admin-phone-balance {
+  margin-bottom: var(--sp-5);
+}
+.admin-phone-balance .admin-balance {
+  min-width: 0;
 }
 
 .admin-balance {
@@ -209,25 +301,10 @@
 }
 
 @media (max-width: 720px) {
-  .admin-overview,
-  .admin-main-head {
+  .admin-main-head,
+  .admin-app .admin-main-head {
     flex-direction: column;
     align-items: stretch;
-  }
-  /* A wrapping column sizes each line to its content, so the tab bar
-     would overflow instead of scrolling. */
-  .admin-overview {
-    flex-wrap: nowrap;
-  }
-  .admin-nav {
-    overflow-x: auto;
-  }
-  .admin-nav-item {
-    flex: none;
-    white-space: nowrap;
-  }
-  .admin-balance {
-    min-width: 0;
   }
   .admin-head-controls {
     flex-wrap: wrap;

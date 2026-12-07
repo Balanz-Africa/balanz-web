@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../../lib/format";
-import type { DataPlan, VtuOrder } from "../../types/balanz";
+import type { BillOrder, DataPlan, VtuOrder } from "../../types/balanz";
+import { PayElectricity, PayTv } from "./BillsPay";
 import { Icon } from "../site/Icon";
 import { useDash } from "./DashboardContext";
 import { PinConfirm, type ConfirmResult } from "./PinConfirm";
@@ -310,20 +311,52 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
   );
 }
 
-// ── Recent purchases (data + airtime) ───────────────────────────────────────
-const asList = (data: unknown): VtuOrder[] =>
-  Array.isArray(data) ? data : ((data as { orders?: VtuOrder[] })?.orders ?? []);
+// ── Recent purchases (data, airtime, electricity, TV) ───────────────────────
+const asList = <T,>(data: unknown): T[] =>
+  Array.isArray(data) ? data : ((data as { orders?: T[] })?.orders ?? []);
+
+interface PurchaseRow {
+  id: string;
+  title: string;
+  recipient: string;
+  icon: "signal" | "phone" | "bolt" | "device";
+  amountFormatted: string;
+  status: string;
+  createdAt: string;
+  token?: string | null;
+}
 
 function RecentPurchases({ tick }: { tick: number }) {
   const { api } = useDash();
   const orders = useLoader(async () => {
-    const [data, airtime] = await Promise.all([
+    const [data, airtime, bills] = await Promise.all([
       api<unknown>("/data/orders"),
       api<unknown>("/airtime/orders"),
+      // An older backend without bills must not hide the other purchases.
+      api<unknown>("/bills/orders").catch(() => []),
     ]);
-    const all = [
-      ...asList(data).map((o) => ({ ...o, kind: "Data" as const })),
-      ...asList(airtime).map((o) => ({ ...o, kind: "Airtime" as const })),
+    const vtu = (o: VtuOrder, kind: "data" | "airtime"): PurchaseRow => ({
+      id: `${kind}-${o.id}`,
+      title: `${networkLabel(o.network)} ${kind}`,
+      recipient: o.recipientPhone,
+      icon: kind === "data" ? "signal" : "phone",
+      amountFormatted: o.amountFormatted,
+      status: o.status,
+      createdAt: o.createdAt,
+    });
+    const all: PurchaseRow[] = [
+      ...asList<VtuOrder>(data).map((o) => vtu(o, "data")),
+      ...asList<VtuOrder>(airtime).map((o) => vtu(o, "airtime")),
+      ...asList<BillOrder>(bills).map((o) => ({
+        id: `bill-${o.id}`,
+        title: o.productName,
+        recipient: o.customerNumber,
+        icon: o.category === "tv" ? ("device" as const) : ("bolt" as const),
+        amountFormatted: o.amountFormatted,
+        status: o.status,
+        createdAt: o.createdAt,
+        token: o.status === "success" ? o.token : null,
+      })),
     ];
     return all
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
@@ -344,13 +377,14 @@ function RecentPurchases({ tick }: { tick: number }) {
             return (
               <li key={o.id}>
                 <span className="ap-icon-well">
-                  <Icon name={o.kind === "Data" ? "signal" : "phone"} size={16} />
+                  <Icon name={o.icon} size={16} />
                 </span>
                 <span className="ap-activity-main">
                   <strong>
-                    {networkLabel(o.network)} {o.kind.toLowerCase()} · {o.recipientPhone}
+                    {o.title} · {o.recipient}
                   </strong>
                   <span className="s-caption">{formatDate(o.createdAt)}</span>
+                  {o.token && <span className="ap-token">Token: {o.token}</span>}
                 </span>
                 <span className="ap-activity-side">
                   {o.amountFormatted}
@@ -361,14 +395,14 @@ function RecentPurchases({ tick }: { tick: number }) {
           })}
         </ul>
       ) : (
-        <p className="s-caption">No data or airtime purchases yet.</p>
+        <p className="s-caption">No purchases yet.</p>
       )}
     </section>
   );
 }
 
 export function PayPage({ sub }: { sub?: string }) {
-  const active = sub === "airtime" ? "airtime" : "data";
+  const active = sub === "airtime" || sub === "electricity" || sub === "tv" ? sub : "data";
   const [tick, setTick] = useState(0);
   const bump = () => setTick((t) => t + 1);
 
@@ -381,10 +415,20 @@ export function PayPage({ sub }: { sub?: string }) {
         tabs={[
           { id: "data", label: "Data" },
           { id: "airtime", label: "Airtime" },
+          { id: "electricity", label: "Electricity" },
+          { id: "tv", label: "TV" },
         ]}
       />
       <div className="ap-grid">
-        {active === "airtime" ? <BuyAirtime onPurchased={bump} /> : <BuyData onPurchased={bump} />}
+        {active === "airtime" ? (
+          <BuyAirtime onPurchased={bump} />
+        ) : active === "electricity" ? (
+          <PayElectricity onPurchased={bump} />
+        ) : active === "tv" ? (
+          <PayTv onPurchased={bump} />
+        ) : (
+          <BuyData onPurchased={bump} />
+        )}
         <RecentPurchases tick={tick} />
       </div>
     </>

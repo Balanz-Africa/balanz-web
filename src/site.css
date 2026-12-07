@@ -3312,3 +3312,44 @@
     height: 40px;
   }
 }
+
+/* ── Bill payments (Pay → Electricity / TV) ─────────────────────────────── */
+.ap-select {
+  height: 52px;
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  font-family: var(--font-site);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  color: var(--foreground);
+}
+.ap-select:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+  border-color: var(--brand-strong);
+}
+.ap-customer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md, 14px);
+  background: var(--brand-soft);
+  color: var(--foreground);
+  font-size: var(--fs-caption);
+}
+.ap-customer svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--brand-strong);
+}
+.ap-token {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--brand-strong);
+  letter-spacing: 0.02em;
+}

@@ -32,7 +32,7 @@ const TITLES: Record<DashSection, { title: string; kicker?: string }> = {
   home: { title: "Your money", kicker: "Overview" },
   accounts: { title: "Accounts", kicker: "Linked banks" },
   wallet: { title: "Wallet", kicker: "Balanz wallet" },
-  pay: { title: "Pay", kicker: "Data and airtime" },
+  pay: { title: "Pay", kicker: "Data, airtime and bills" },
   savings: { title: "Savings", kicker: "Goals" },
   settings: { title: "Settings", kicker: "Account" },
 };

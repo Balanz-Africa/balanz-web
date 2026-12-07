@@ -118,6 +118,37 @@ export interface VtuOrder {
   variationCode?: string;
 }
 
+/** Owner of a meter or smartcard, from POST /bills/.../verify. */
+export interface BillCustomer {
+  customerName: string;
+  address?: string;
+  currentBouquet?: string;
+  dueDate?: string;
+}
+
+/** An electricity or TV payment (GET /bills/orders, POST /bills/.../orders). */
+export interface BillOrder {
+  id: string;
+  reference: string;
+  category: "electricity" | "tv";
+  serviceId: string;
+  productName: string;
+  customerNumber: string;
+  customerName?: string | null;
+  amountFormatted: string;
+  status: string;
+  token?: string | null;
+  units?: string | null;
+  failureReason?: string | null;
+  createdAt: string;
+}
+
+export interface TvPlan {
+  variationCode: string;
+  name: string;
+  amountNaira: number;
+}
+
 /** GET /transactions/recent — a transaction from a linked bank (raw row). */
 export interface BankTransaction {
   id: string;
