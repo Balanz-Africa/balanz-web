@@ -3,7 +3,7 @@ import { FileCheck2, Landmark, LogOut, Smartphone, TrendingUp } from "lucide-rea
 import KycQueue from "./KycQueue";
 import StuckPayouts from "./StuckPayouts";
 import Traction from "./Traction";
-import VtpassBalanceCard from "./VtpassBalanceCard";
+import BalanceCards from "./BalanceCards";
 import VtuOrders from "./VtuOrders";
 import type { AdminSession } from "./types";
 import "../site.css";
@@ -52,8 +52,8 @@ export default function AdminDashboard({
   const [section, setSection] = useState<Section>("traction");
   const isPhone = useIsPhone();
 
-  // Rendered once (it fetches): in the sidebar on desktop, atop the page on phones.
-  const balance = <VtpassBalanceCard token={token} onAuthError={onAuthError} />;
+  // Rendered once (they fetch): in the sidebar on desktop, atop the page on phones.
+  const balance = <BalanceCards token={token} onAuthError={onAuthError} />;
 
   const navButton = (value: Section, className: string, content: ReactNode) => (
     <button
