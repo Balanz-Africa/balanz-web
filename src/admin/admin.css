@@ -28,6 +28,10 @@
   border: 0;
   background: none;
 }
+/* Same active pill as the customer tab bar (the reset above would hide it). */
+.admin-app .ap-tab.is-active {
+  background: var(--brand-soft);
+}
 .admin-app .ap-tabbar {
   grid-template-columns: repeat(5, 1fr);
 }
@@ -331,8 +335,44 @@
     flex-direction: column;
     align-items: stretch;
   }
+  /* Filter fills the row, Refresh sits beside it. */
   .admin-head-controls {
-    flex-wrap: wrap;
+    width: 100%;
+  }
+  .admin-head-controls .admin-field {
+    flex: 1;
+    min-width: 0;
+  }
+  .admin-head-controls .admin-select {
+    width: 100%;
+    max-width: none;
+  }
+  .admin-head-controls .button {
+    flex: none;
+    align-self: flex-end;
+  }
+  .admin-main-head > .button {
+    align-self: flex-start;
+  }
+}
+
+/* Phones: page title first, then the provider balances, like the customer
+   dashboard (head, then the balance card). Sections render fragments, so the
+   head is a sibling of .admin-phone-balance inside .ap-page. */
+@media (max-width: 959px) {
+  .admin-app .ap-page {
+    display: flex;
+    flex-direction: column;
+  }
+  .admin-app .ap-page > * {
+    min-width: 0;
+  }
+  .admin-app .ap-page > .admin-main-head {
+    order: -1;
+  }
+  .admin-app .admin-phone-balance + * .admin-tabs,
+  .admin-app .ap-page > .admin-tabs {
+    margin-top: 0;
   }
 }
 
@@ -635,4 +675,93 @@
   font-weight: 700;
   color: var(--brand-strong, var(--brand-700));
   border-top: 2px solid var(--border);
+}
+
+/* ------------------------------------------------------------
+   Phones: record tables (KYC, VTU orders, stuck payouts) become a
+   list of cards, one per row, each cell a "label  value" line.
+   Cells carry their column name in data-label. Matrix tables
+   (earnings, retention) keep scrolling sideways instead.
+   ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .admin-app .admin-table-wrap:has(.admin-table--cards) {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+  .admin-table--cards,
+  .admin-table--cards tbody,
+  .admin-table--cards tr,
+  .admin-table--cards td {
+    display: block;
+    width: 100%;
+  }
+  .admin-table--cards thead {
+    display: none;
+  }
+  .admin-table--cards tbody {
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .admin-table--cards tbody tr {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+  /* Label in the left column; every value line stacks in the right one. */
+  .admin-table.admin-table--cards td {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    justify-items: end;
+    padding: 10px var(--sp-4);
+    border-bottom: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .admin-table.admin-table--cards td:first-child {
+    display: block;
+    justify-items: normal;
+    padding-top: var(--sp-4);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .admin-table.admin-table--cards td:last-child {
+    padding-bottom: var(--sp-4);
+  }
+  .admin-table--cards td[data-label]::before {
+    content: attr(data-label);
+    font-family: var(--font-site);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    grid-column: 1;
+    grid-row: 1 / 9;
+    justify-self: start;
+  }
+  .admin-table--cards td[data-label] > * {
+    grid-column: 2;
+    max-width: 100%;
+  }
+  .admin-table.admin-table--cards td.admin-row-action {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .admin-table--cards td.admin-empty {
+    display: block;
+    justify-items: normal;
+    padding: var(--sp-5) var(--sp-4);
+    text-align: center;
+  }
+  .admin-table--cards tbody tr:hover {
+    background: var(--card);
+  }
+  .admin-table--cards tbody tr.admin-row--pending {
+    border-color: #f59e0b;
+  }
+  .admin-table--cards tbody tr.admin-row--pending td:first-child {
+    box-shadow: none;
+  }
 }

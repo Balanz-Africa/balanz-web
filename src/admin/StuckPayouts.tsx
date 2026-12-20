@@ -85,7 +85,7 @@ export default function StuckPayouts({ token, onAuthError }: StuckPayoutsProps) 
       {error ? <output className="admin-error">{error}</output> : null}
 
       <div className="admin-table-wrap">
-        <table className="admin-table admin-table--dense">
+        <table className="admin-table admin-table--dense admin-table--cards">
           <thead>
             <tr>
               <th>Payout</th>
@@ -103,22 +103,22 @@ export default function StuckPayouts({ token, onAuthError }: StuckPayoutsProps) 
                   <div className="admin-mono admin-strong admin-nowrap">{p.reference}</div>
                   <div className="admin-sub">{formatDate(p.createdAt)}</div>
                 </td>
-                <td>
+                <td data-label="Customer">
                   <div>{p.customer?.email ?? "—"}</div>
                   {p.customer?.name ? (
                     <div className="admin-sub">{p.customer.name}</div>
                   ) : null}
                 </td>
-                <td>
+                <td data-label="Destination">
                   <div>{p.accountName ?? "—"}</div>
                   <div className="admin-sub">
                     {p.bankName ?? p.bankCode} ·{" "}
                     <span className="admin-mono">{p.accountNumber}</span>
                   </div>
                 </td>
-                <td className="admin-num admin-strong">{p.amountFormatted}</td>
-                <td>{formatAge(p.ageMinutes)}</td>
-                <td className="admin-mono admin-sub">{p.flwTransferId ?? "—"}</td>
+                <td data-label="Amount" className="admin-num admin-strong">{p.amountFormatted}</td>
+                <td data-label="Age">{formatAge(p.ageMinutes)}</td>
+                <td data-label="FLW transfer" className="admin-mono admin-sub">{p.flwTransferId ?? "—"}</td>
               </tr>
             ))}
             {!loading && payouts.length === 0 ? (
