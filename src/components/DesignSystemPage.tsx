@@ -231,8 +231,8 @@ export function DesignSystemPage({ onNavigateHome }: { onNavigateHome: () => voi
           <div className="s-alert" role="note">
             <Icon name="info" size={20} />
             <p>
-              <strong>Your bank payout is processing.</strong> It shows in History as
-              Processing until it lands in your account.
+              <strong>We're confirming your withdrawal.</strong> It shows as Processing until
+              we know it was sent.
             </p>
           </div>
           <div className="ds-row" style={{ marginTop: 16 }}>

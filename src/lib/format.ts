@@ -72,29 +72,32 @@ export type TxDirection = "in" | "out" | "neutral";
  * how to show them. Unknown types fall back to the entry's description.
  */
 const TX_TYPES: Record<string, { label: string; icon: IconName; direction: TxDirection }> = {
-  funding: { label: "Wallet funded", icon: "arrowDownLeft", direction: "in" },
-  fund: { label: "Wallet funded", icon: "arrowDownLeft", direction: "in" },
+  funding: { label: "Wallet funded", icon: "plus", direction: "in" },
+  fund: { label: "Wallet funded", icon: "plus", direction: "in" },
   transfer_in: { label: "Received", icon: "arrowDownLeft", direction: "in" },
   transfer_out: { label: "Sent", icon: "send", direction: "out" },
-  transfer_reversal: { label: "Transfer reversed", icon: "arrowDownLeft", direction: "in" },
+  transfer_reversal: { label: "Transfer reversed", icon: "undo", direction: "in" },
   withdrawal: { label: "Withdrawal to bank", icon: "bank", direction: "out" },
-  reversal: { label: "Reversal", icon: "arrowDownLeft", direction: "in" },
-  fee: { label: "Bank transfer fee", icon: "info", direction: "out" },
+  reversal: { label: "Reversal", icon: "undo", direction: "in" },
+  fee: { label: "Bank transfer fee", icon: "receipt", direction: "out" },
   savings_fund: { label: "Moved to savings", icon: "goal", direction: "out" },
   savings_withdraw: { label: "From savings", icon: "goal", direction: "in" },
-  savings_reversal: { label: "Savings reversed", icon: "goal", direction: "in" },
+  savings_reversal: { label: "Savings reversed", icon: "undo", direction: "in" },
   data_purchase: { label: "Data", icon: "signal", direction: "out" },
-  data_refund: { label: "Data refund", icon: "signal", direction: "in" },
+  data_refund: { label: "Data refund", icon: "undo", direction: "in" },
   airtime_purchase: { label: "Airtime", icon: "phone", direction: "out" },
-  airtime_refund: { label: "Airtime refund", icon: "phone", direction: "in" },
+  airtime_refund: { label: "Airtime refund", icon: "undo", direction: "in" },
   bill_purchase: { label: "Bill payment", icon: "bolt", direction: "out" },
-  bill_refund: { label: "Bill refund", icon: "bolt", direction: "in" },
-  referral_reward: { label: "Referral reward", icon: "plus", direction: "in" },
+  bill_refund: { label: "Bill refund", icon: "undo", direction: "in" },
+  referral_reward: { label: "Referral reward", icon: "gift", direction: "in" },
 };
 
 export function describeTx(type: string, description?: string) {
   const known = TX_TYPES[type];
-  if (known) return { ...known, detail: description ?? "" };
+  if (known) {
+    const isTv = type === "bill_purchase" && /dstv|gotv|startimes|showmax/i.test(description ?? "");
+    return { ...known, icon: isTv ? ("tv" as IconName) : known.icon, detail: description ?? "" };
+  }
   return {
     label: description || type.replace(/_/g, " "),
     icon: "wallet" as IconName,

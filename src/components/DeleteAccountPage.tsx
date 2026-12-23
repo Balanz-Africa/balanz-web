@@ -2,7 +2,7 @@ import { LegalLayout, SUPPORT_EMAIL, ToFill } from "./LegalLayout";
 
 /**
  * Public account-deletion page (Google Play "delete account URL"). Describes
- * the real in-app flow (Profile → Delete account → PIN) and the email fallback.
+ * the real in-app flow (Profile → Personal information → Delete account → PIN) and the email fallback.
  * Keep it in step with DELETE /users/me in balanz-backend.
  */
 export function DeleteAccountPage() {
@@ -24,7 +24,7 @@ export function DeleteAccountPage() {
             <ol>
               <li>Open the Balanz app and sign in.</li>
               <li>
-                Tap <strong>Profile</strong>, then scroll down and tap{" "}
+                Tap <strong>Profile</strong>, then <strong>Personal information</strong>, then{" "}
                 <strong>Delete account</strong>.
               </li>
               <li>Read what will be deleted and what is kept, then tap <strong>Continue</strong>.</li>

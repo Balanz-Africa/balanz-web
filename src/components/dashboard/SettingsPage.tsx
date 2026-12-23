@@ -63,8 +63,8 @@ export function SettingsPage() {
       <section className="ap-tile" aria-label="Delete account">
         <TileHead icon="trash" title="Delete your account" />
         <p className="s-caption">
-          You can delete your account in the Balanz app (Profile → Delete account) once your
-          wallet and savings are at ₦0.
+          You can delete your account in the Balanz app (Profile → Personal information → Delete account)
+          once your wallet and savings are at ₦0.
         </p>
         <a className="s-btn s-btn-secondary" href="/delete-account">
           How account deletion works
