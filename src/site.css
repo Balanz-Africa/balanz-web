@@ -2216,6 +2216,31 @@
 .ap-balance small {
   font-size: var(--fs-caption);
 }
+.ap-balance-top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.ap-eye {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ap-eye:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.ap-eye:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 .ap-balance strong {
   display: block;
   margin-top: var(--sp-1);

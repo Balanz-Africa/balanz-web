@@ -3,6 +3,7 @@ import type { BankTransaction } from "../../types/balanz";
 import { Icon } from "../site/Icon";
 import { AccountsList } from "./AccountsList";
 import { useDash } from "./DashboardContext";
+import { HideBalanceButton } from "./HideBalanceButton";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, TileHead } from "./ui";
 
@@ -16,11 +17,14 @@ export function AccountsPage() {
   return (
     <div className="ap-grid">
       <section className="ap-tile ap-tile-wide" aria-label="Your accounts">
-        <TileHead
-          icon="bank"
-          title="Your accounts"
-          body="Linked banks are read-only: Balanz can see them but can't move money out."
-        />
+        <div className="ap-balance-top">
+          <TileHead
+            icon="bank"
+            title="Your accounts"
+            body="Linked banks are read-only: Balanz can see them but can't move money out."
+          />
+          <HideBalanceButton />
+        </div>
         <AccountsList />
       </section>
 

@@ -4,7 +4,9 @@ import { checkAmount, formatDate, nairaToKobo } from "../../lib/format";
 import type { SavingsGoal, SavingsSummary } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
+import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
+import { HideBalanceButton } from "./HideBalanceButton";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, TileHead } from "./ui";
 
@@ -13,6 +15,7 @@ type Mode = "fund" | "withdraw";
 /** One goal card with progress and inline Add money / Move to wallet. */
 function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => void }) {
   const { api, notify, balance, refreshBalance, busy, setBusy } = useDash();
+  const { hidden, mask } = useBalancePrivacy();
   const [mode, setMode] = useState<Mode | null>(null);
   const [amount, setAmount] = useState("");
   const amountKobo = nairaToKobo(amount);
@@ -70,7 +73,7 @@ function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => voi
         </strong>
         {goal.isCompleted ? (
           <span className="s-status s-status-success">Reached</span>
-        ) : (
+        ) : hidden ? null : (
           <span className="s-caption">{pct}%</span>
         )}
       </div>
@@ -80,12 +83,12 @@ function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => voi
         aria-label={`${goal.name} progress`}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={pct}
+        aria-valuenow={hidden ? undefined : pct}
       >
         <span style={{ width: `${pct}%` }} />
       </div>
       <span className="s-caption">
-        {goal.savedFormatted} of {goal.targetFormatted}
+        {mask(goal.savedFormatted)} of {goal.targetFormatted}
         {goal.targetDate ? ` · by ${formatDate(goal.targetDate)}` : ""}
       </span>
 
@@ -237,6 +240,7 @@ function NewGoal({ onCreated }: { onCreated: () => void }) {
 
 export function SavingsPage() {
   const { api } = useDash();
+  const { mask } = useBalancePrivacy();
   const goals = useLoader(() => api<{ goals: SavingsGoal[]; summary: SavingsSummary | null }>("/savings/goals"), [api]);
   const list = goals.data?.goals ?? [];
   const summary = goals.data?.summary;
@@ -245,15 +249,18 @@ export function SavingsPage() {
     <div className="ap-grid">
       <section className="ap-tile ap-tile-wide" aria-label="Savings summary">
         <div className="ap-section-title">
-          <TileHead
-            icon="goal"
-            title={summary ? `${summary.totalSavedFormatted} saved` : "Savings goals"}
-            body={
-              summary && summary.count > 0
-                ? `Across ${summary.count} goal${summary.count === 1 ? "" : "s"}, toward ${summary.totalTargetFormatted}. Money in goals is kept apart from your wallet.`
-                : "Put money aside for the things you're planning. Money in goals is kept apart from your wallet."
-            }
-          />
+          <div className="ap-balance-top">
+            <TileHead
+              icon="goal"
+              title={summary ? `${mask(summary.totalSavedFormatted)} saved` : "Savings goals"}
+              body={
+                summary && summary.count > 0
+                  ? `Across ${summary.count} goal${summary.count === 1 ? "" : "s"}, toward ${summary.totalTargetFormatted}. Money in goals is kept apart from your wallet.`
+                  : "Put money aside for the things you're planning. Money in goals is kept apart from your wallet."
+              }
+            />
+            {summary && <HideBalanceButton />}
+          </div>
         </div>
         <NewGoal onCreated={goals.reload} />
       </section>

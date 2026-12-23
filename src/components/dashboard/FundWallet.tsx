@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { formatKobo } from "../../lib/format";
 import { BtnArrow, Icon } from "../site/Icon";
+import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
 import { TileHead } from "./ui";
 
@@ -38,6 +39,7 @@ export function FundWallet() {
   const [transfer, setTransfer] = useState<TransferDetails | null>(null);
   const [copied, setCopied] = useState(false);
   const [fundState, setFundState] = useState<FundState>("waiting");
+  const { hidden } = useBalancePrivacy();
   const [funded, setFunded] = useState<{ amount: string; newBalance?: string } | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkMsg, setCheckMsg] = useState("");
@@ -246,7 +248,7 @@ export function FundWallet() {
           <div className="ap-transfer">
             <strong>{funded.amount} received</strong>
             <span>
-              {funded.newBalance
+              {funded.newBalance && !hidden
                 ? `Your wallet balance is now ${funded.newBalance}.`
                 : "It's in your Balanz wallet."}
             </span>
