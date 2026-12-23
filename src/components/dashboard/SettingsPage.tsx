@@ -51,7 +51,7 @@ export function SettingsPage() {
           </div>
           <div>
             <dt>Transaction PIN</dt>
-            <dd>{balance?.isPinSet === false ? "Not set" : "Set"}</dd>
+            <dd>{balance ? (balance.isPinSet ? "Set" : "Not set") : "—"}</dd>
           </div>
         </dl>
         <p className="s-caption">

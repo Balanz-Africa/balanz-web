@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../../lib/format";
+import { checkAmount, cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../../lib/format";
 import type { BillOrder, DataPlan, VtuOrder } from "../../types/balanz";
 import { PayElectricity, PayTv } from "./BillsPay";
 import { Icon } from "../site/Icon";
+import { BalanceNote } from "./BalanceNote";
 import { useDash } from "./DashboardContext";
 import { PinConfirm, type ConfirmResult } from "./PinConfirm";
 import { useLoader } from "./useLoader";
@@ -80,7 +81,7 @@ function orderOutcome(
 
 // ── Data ────────────────────────────────────────────────────────────────────
 function BuyData({ onPurchased }: { onPurchased: () => void }) {
-  const { api, busy } = useDash();
+  const { api, balance, busy } = useDash();
   const [network, setNetwork] = useState("mtn");
   const [phone, setPhone] = useState("");
   const [selected, setSelected] = useState<DataPlan | null>(null);
@@ -90,6 +91,8 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
     [api, network],
   );
   const { refreshBalance } = useDash();
+  const priceKobo = selected ? selected.amountNaira * 100 : null;
+  const { isOver } = checkAmount(priceKobo, balance?.balanceMinor);
 
   return (
     <section className="ap-tile ap-tile-wide" aria-label="Buy data">
@@ -118,6 +121,9 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
         <p className="s-caption">No plans for this network right now. Try another network or check back soon.</p>
       )}
 
+      {!isOver && (
+        <BalanceNote amountKobo={null} availableKobo={balance?.balanceMinor} place="in your wallet" />
+      )}
       {plans.loading ? (
         <Skeletons count={4} />
       ) : (
@@ -142,13 +148,21 @@ function BuyData({ onPurchased }: { onPurchased: () => void }) {
                     <Icon name="chevronRight" size={16} strokeWidth={2} />
                   </span>
                 </button>
+                {on && isOver && (
+                  <BalanceNote
+                    amountKobo={priceKobo}
+                    availableKobo={balance?.balanceMinor}
+                    place="in your wallet"
+                    backTo={{ section: "pay", sub: "data", label: "Back to data" }}
+                  />
+                )}
               </li>
             );
           })}
         </ul>
       )}
 
-      {selected && (
+      {selected && !isOver && (
         <PinConfirm
           key={selected.variationCode + recipient}
           eyebrow="You're buying"
@@ -192,7 +206,7 @@ const AIRTIME_MAX = 100_000;
 const AIRTIME_CHIPS = [100, 200, 500, 1000];
 
 function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
-  const { api, busy } = useDash();
+  const { api, balance, busy } = useDash();
   const [network, setNetwork] = useState("mtn");
   const [phone, setPhone] = useState("");
   const [amount, setAmount] = useState("");
@@ -209,7 +223,8 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
           : amountNaira > AIRTIME_MAX
             ? `Maximum airtime is ₦${AIRTIME_MAX.toLocaleString()}.`
             : "";
-  const canContinue = recipient.length >= 7 && amount !== "" && !amountError;
+  const { isOver } = checkAmount(amountNaira * 100, balance?.balanceMinor);
+  const canContinue = recipient.length >= 7 && amount !== "" && !amountError && !isOver;
   const { refreshBalance } = useDash();
 
   return (
@@ -269,6 +284,20 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
           </button>
         ))}
       </div>
+      <BalanceNote
+        amountKobo={amountNaira * 100}
+        availableKobo={balance?.balanceMinor}
+        minKobo={AIRTIME_MIN * 100}
+        limitKobo={AIRTIME_MAX * 100}
+        wholeNaira
+        place="in your wallet"
+        verb="Buy"
+        onUseMax={(max) => {
+          setAmount(max);
+          setConfirming(false);
+        }}
+        backTo={{ section: "pay", sub: "airtime", label: "Back to airtime" }}
+      />
 
       <button
         type="button"
@@ -281,7 +310,7 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
           <Icon name="arrowRight" size={18} strokeWidth={2} />
         </span>
       </button>
-      {confirming && (
+      {confirming && !isOver && (
         <PinConfirm
           key={`${network}${recipient}${amountNaira}`}
           eyebrow="You're buying"

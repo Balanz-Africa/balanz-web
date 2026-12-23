@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { cleanPhone } from "../../lib/format";
+import { checkAmount, cleanPhone } from "../../lib/format";
 import type { BillCustomer, BillOrder, TvPlan } from "../../types/balanz";
 import { Icon } from "../site/Icon";
+import { BalanceNote } from "./BalanceNote";
 import { useDash } from "./DashboardContext";
 import { PinConfirm, type ConfirmResult } from "./PinConfirm";
 import { useLoader } from "./useLoader";
@@ -92,7 +93,7 @@ function CustomerLine({ customer }: { customer: BillCustomer }) {
 
 // ── Electricity ─────────────────────────────────────────────────────────────
 export function PayElectricity({ onPurchased }: { onPurchased: () => void }) {
-  const { api, busy, refreshBalance } = useDash();
+  const { api, balance, busy, refreshBalance } = useDash();
   const [disco, setDisco] = useState(DISCOS[0].id);
   const [meterType, setMeterType] = useState<"prepaid" | "postpaid">("prepaid");
   const [meter, setMeter] = useState("");
@@ -116,7 +117,9 @@ export function PayElectricity({ onPurchased }: { onPurchased: () => void }) {
             ? `Maximum is ${naira(POWER_MAX)}.`
             : "";
   const recipientPhone = cleanPhone(phone);
-  const canContinue = meterNumber.length >= 6 && amount !== "" && !amountError && recipientPhone.length >= 7;
+  const { isOver } = checkAmount(amountNaira * 100, balance?.balanceMinor);
+  const canContinue =
+    meterNumber.length >= 6 && amount !== "" && !amountError && !isOver && recipientPhone.length >= 7;
   const discoLabel = DISCOS.find((d) => d.id === disco)?.label ?? disco;
 
   const resetLookup = () => {
@@ -255,6 +258,20 @@ export function PayElectricity({ onPurchased }: { onPurchased: () => void }) {
           </button>
         ))}
       </div>
+      <BalanceNote
+        amountKobo={amountNaira * 100}
+        availableKobo={balance?.balanceMinor}
+        minKobo={POWER_MIN * 100}
+        limitKobo={POWER_MAX * 100}
+        wholeNaira
+        place="in your wallet"
+        verb="Pay"
+        onUseMax={(max) => {
+          setAmount(max);
+          setConfirming(false);
+        }}
+        backTo={{ section: "pay", sub: "electricity", label: "Back to electricity" }}
+      />
 
       <button
         type="button"
@@ -268,7 +285,7 @@ export function PayElectricity({ onPurchased }: { onPurchased: () => void }) {
         </span>
       </button>
 
-      {confirming && customer && (
+      {confirming && customer && !isOver && (
         <PinConfirm
           key={`${disco}${meterType}${meterNumber}${amountNaira}`}
           eyebrow="You're paying"
@@ -308,7 +325,7 @@ export function PayElectricity({ onPurchased }: { onPurchased: () => void }) {
 
 // ── TV ──────────────────────────────────────────────────────────────────────
 export function PayTv({ onPurchased }: { onPurchased: () => void }) {
-  const { api, busy, refreshBalance } = useDash();
+  const { api, balance, busy, refreshBalance } = useDash();
   const [provider, setProvider] = useState("dstv");
   const [smartcard, setSmartcard] = useState("");
   const [phone, setPhone] = useState("");
@@ -327,8 +344,15 @@ export function PayTv({ onPurchased }: { onPurchased: () => void }) {
   const ready = (showmax || smartcardNumber.length >= 6) && recipientPhone.length >= 7;
   const providerLabel = TV_PROVIDERS.find((p) => p.id === provider)?.label ?? provider;
 
+  const priceKobo = selected ? selected.amountNaira * 100 : null;
+  const { isOver } = checkAmount(priceKobo, balance?.balanceMinor);
+
   const choose = async (plan: TvPlan) => {
     setLookupError("");
+    if (checkAmount(plan.amountNaira * 100, balance?.balanceMinor).isOver) {
+      setSelected(plan); // the note under the plan explains what's missing
+      return;
+    }
     if (!showmax && !customer) {
       setChecking(plan.variationCode);
       try {
@@ -415,6 +439,9 @@ export function PayTv({ onPurchased }: { onPurchased: () => void }) {
       {!plans.loading && !plans.error && plans.data?.plans.length === 0 && (
         <p className="s-caption">No {providerLabel} plans right now. Check back soon.</p>
       )}
+      {!isOver && (
+        <BalanceNote amountKobo={null} availableKobo={balance?.balanceMinor} place="in your wallet" />
+      )}
       {plans.loading ? (
         <Skeletons count={4} />
       ) : (
@@ -438,12 +465,20 @@ export function PayTv({ onPurchased }: { onPurchased: () => void }) {
                   <Icon name="chevronRight" size={16} strokeWidth={2} />
                 </span>
               </button>
+              {isOver && selected?.variationCode === plan.variationCode && (
+                <BalanceNote
+                  amountKobo={priceKobo}
+                  availableKobo={balance?.balanceMinor}
+                  place="in your wallet"
+                  backTo={{ section: "pay", sub: "tv", label: "Back to TV" }}
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      {selected && (
+      {selected && !isOver && (showmax || customer) && (
         <PinConfirm
           key={selected.variationCode + smartcardNumber + recipientPhone}
           eyebrow="You're paying"

@@ -2940,6 +2940,9 @@
 .ap-balance-note {
   margin: 0;
 }
+.ap-plan-list .ap-balance-note {
+  margin-top: var(--sp-2);
+}
 .ap-balance-note .ap-link {
   margin-left: var(--sp-2);
 }
@@ -3285,6 +3288,16 @@
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--muted);
+}
+.ap-unreachable {
+  align-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  text-align: center;
+}
+.ap-balance .ap-link {
+  color: inherit;
+  text-decoration: underline;
 }
 .ap-processing {
   padding: var(--sp-8) var(--sp-4);

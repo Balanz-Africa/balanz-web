@@ -13,11 +13,16 @@ interface BalanceNoteProps {
   feeKobo?: number;
   /** Smallest amount this action accepts; "use the most" hides below it. */
   minKobo?: number;
+  /** Largest amount this action accepts, when there's more than that to spend. */
+  limitKobo?: number;
+  /** For amounts that can't have kobo: "use the most" rounds down. */
+  wholeNaira?: boolean;
   /** Where the money comes from: "in your wallet", "in this goal". */
   place: string;
   /** Verb for the "use the most" button: "Save", "Withdraw", "Send". */
-  verb: string;
-  onUseMax: (naira: string) => void;
+  verb?: string;
+  /** Leave out for fixed prices, where paying less isn't possible. */
+  onUseMax?: (naira: string) => void;
   /** Where Add money should lead back to. Leave out when topping up can't help. */
   backTo?: TopUp["backTo"];
 }
@@ -33,8 +38,10 @@ export function BalanceNote({
   availableKobo,
   feeKobo = 0,
   minKobo = 100,
+  limitKobo = Infinity,
+  wholeNaira = false,
   place,
-  verb,
+  verb = "Use",
   onUseMax,
   backTo,
 }: BalanceNoteProps) {
@@ -47,9 +54,12 @@ export function BalanceNote({
   }, [refreshBalance]);
 
   if (availableKobo === undefined) return null;
-  const { isOver, shortKobo, maxKobo, topUpKobo } = checkAmount(amountKobo, availableKobo, feeKobo);
-  const canUseMax = maxKobo >= minKobo;
-  const applyMax = () => onUseMax(String(maxKobo / 100));
+  const check = checkAmount(amountKobo, availableKobo, feeKobo);
+  const { isOver, shortKobo, topUpKobo } = check;
+  const most = Math.min(check.maxKobo, limitKobo);
+  const maxKobo = wholeNaira ? Math.floor(most / 100) * 100 : most;
+  const canUseMax = Boolean(onUseMax) && maxKobo >= minKobo;
+  const applyMax = () => onUseMax?.(String(maxKobo / 100));
 
   if (!isOver) {
     return (

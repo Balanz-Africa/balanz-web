@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AuthScreen } from "./components/AuthScreen";
 import { Dashboard } from "./components/Dashboard";
 import { EmailVerificationScreen } from "./components/EmailVerificationScreen";
@@ -32,11 +32,14 @@ export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [pendingAuth, setPendingAuth] = useState<AuthPayload | null>(null);
   const [balance, setBalance] = useState<Balance | null>(null);
+  const [balanceError, setBalanceError] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState(false);
   // True while tokens saved before a page refresh are being checked, so the
   // dashboard waits instead of bouncing to sign-in.
   const [restoring, setRestoring] = useState(() => loadSession() !== null);
+  // Signed in, but the server couldn't be reached to open the dashboard.
+  const [unreachable, setUnreachable] = useState(false);
   // Current path, so dashboard sub-pages re-render on navigation and back/forward.
   const [path, setPath] = useState(() => window.location.pathname);
 
@@ -77,40 +80,41 @@ export default function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  useEffect(() => {
+  const restore = useCallback(() => {
     const stored = loadSession();
     if (!stored) return;
+    setRestoring(true);
+    setUnreachable(false);
     restoreSession(stored)
       .then((restored) => {
         if (!restored) return;
         setToken(restored.tokens.accessToken);
         setUser(restored.user);
       })
-      .catch(() => {
-        // Server unreachable: stay signed out for now; the stored tokens are kept
-        // so the next refresh can try again.
-      })
+      .catch(() => setUnreachable(true)) // The stored tokens are kept, so "Try again" works.
       .finally(() => setRestoring(false));
   }, []);
 
+  useEffect(restore, [restore]);
+
   useEffect(() => {
-    if (screen === "dashboard" && !user && !restoring) {
+    if (screen === "dashboard" && !user && !restoring && !unreachable) {
       setScreen("signin");
       window.history.replaceState({}, "", pathForScreen("signin"));
     }
-  }, [screen, user, restoring]);
+  }, [screen, user, restoring, unreachable]);
+
+  const changeBalance = useCallback((next: Balance) => {
+    setBalance(next);
+    setBalanceError("");
+  }, []);
 
   useEffect(() => {
     if (screen !== "dashboard" || !token) return;
     request<Balance>("/wallet/balance", {}, token)
-      .then(setBalance)
-      .catch((error) =>
-        setNotice({
-          tone: "error",
-          text: error instanceof Error ? error.message : "Could not load wallet",
-        }),
-      );
-  }, [screen, token]);
+      .then(changeBalance)
+      .catch(() => setBalanceError("Couldn't load your wallet balance."));
+  }, [screen, token, changeBalance]);
 
   const handleAuthenticated = (payload: AuthPayload) => {
     if (!payload.user.isVerified) {
@@ -137,6 +141,7 @@ export default function App() {
     setToken("");
     setUser(null);
     setBalance(null);
+    setBalanceError("");
     navigate("landing");
   };
 
@@ -276,6 +281,18 @@ export default function App() {
     );
   }
 
+  if (screen === "dashboard" && unreachable && !user) {
+    return (
+      <div className="ap ap-restoring ap-unreachable">
+        <h1 className="s-h2">Can't reach Balanz</h1>
+        <p>Check your internet connection. You're still signed in.</p>
+        <button type="button" className="s-btn s-btn-secondary" onClick={restore}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   if (screen === "dashboard" && user) {
     return (
       <Dashboard
@@ -283,11 +300,12 @@ export default function App() {
         token={token}
         route={dashboardRoute(path)}
         balance={balance}
+        balanceError={balanceError}
         notice={notice}
         busy={busy}
         onNavigate={goToDashboard}
         onSignOut={signOut}
-        onBalanceChange={setBalance}
+        onBalanceChange={changeBalance}
         onNotice={setNotice}
         onBusyChange={setBusy}
         onVerifyEmail={() =>
