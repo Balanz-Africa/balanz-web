@@ -189,6 +189,11 @@ const PAYOUT_STATUS: Record<Payout["status"], { cls: string; label: string }> = 
   failed: { cls: "s-status-failed", label: "Failed · refunded" },
 };
 
+function payoutStatus(p: Payout) {
+  if (p.status === "processing" && p.sent) return { cls: "s-status-success", label: "Sent" };
+  return PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.processing;
+}
+
 function Withdraw() {
   const { api, balance, refreshBalance, busy } = useDash();
   const banks = useLoader(() => api<Bank[]>("/payouts/banks"), [api]);
@@ -359,11 +364,20 @@ function Withdraw() {
                       details: rows,
                     };
                   }
+                  if (payout.sent) {
+                    return {
+                      tone: "success",
+                      title: "Withdrawal sent",
+                      message:
+                        "Banks usually add it within minutes. If the bank can't accept it, the money comes back to your wallet.",
+                      details: rows,
+                    };
+                  }
                   return {
                     tone: "processing",
-                    title: "Withdrawal on its way",
+                    title: "Confirming your withdrawal",
                     message:
-                      "Bank transfers usually land within minutes. It shows as Paid under Your withdrawals once the bank confirms; if it fails, the money comes back to your wallet.",
+                      "We're checking that it went through, so please don't send it again. If it fails, the money comes back to your wallet.",
                     details: rows,
                   };
                 }}
@@ -382,7 +396,7 @@ function Withdraw() {
         ) : payouts.data && payouts.data.length > 0 ? (
           <ul className="ap-activity">
             {payouts.data.slice(0, 10).map((p) => {
-              const st = PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.processing;
+              const st = payoutStatus(p);
               return (
                 <li key={p.id}>
                   <span className="ap-icon-well">

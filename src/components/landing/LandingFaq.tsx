@@ -28,7 +28,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How do I delete my account?",
     a: (
       <>
-        In the app, go to Profile → Delete account and confirm with your PIN. Your balance
+        In the app, go to Profile → Personal information → Delete account and confirm with your PIN. Your balance
         must be ₦0 first. Full details are on the{" "}
         <a href="/delete-account">Delete your account</a> page.
       </>

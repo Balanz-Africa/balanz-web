@@ -83,6 +83,8 @@ export interface Payout {
   feeMinor?: number;
   feeFormatted?: string;
   status: "processing" | "success" | "failed";
+  /** Flutterwave has accepted it; the bank may still be confirming. */
+  sent?: boolean;
   bankName: string | null;
   accountNumber: string;
   accountName: string | null;
