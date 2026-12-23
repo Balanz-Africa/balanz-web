@@ -24,7 +24,7 @@ export async function request<T>(
   init: RequestInit = {},
   token?: string,
 ): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  const pending = fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -33,6 +33,14 @@ export async function request<T>(
       ...(init.headers ?? {}),
     },
   });
+  // Only for loading and signing in: after a payment, "try again" would be the
+  // wrong advice, since it may have gone through.
+  const isSafeToRepeat = (init.method ?? "GET") === "GET" || path.startsWith("/auth/");
+  const response = await (isSafeToRepeat
+    ? pending.catch(() => {
+        throw new ApiError("Couldn't reach Balanz. Check your connection and try again.", 0, "NETWORK_ERROR");
+      })
+    : pending);
 
   const body = await response.json().catch(() => {
     if (response.status >= 500) reportServerUnreachable(path, response.status);

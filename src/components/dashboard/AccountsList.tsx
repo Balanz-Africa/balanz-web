@@ -65,7 +65,7 @@ export function AccountsList({ limit }: { limit?: number }) {
 
 /** The gradient "All your money" card: linked banks + wallet. */
 export function AllMoneyHero() {
-  const { summary, balance, user, onVerifyEmail } = useDash();
+  const { summary, balance, balanceError, refreshBalance, user, onVerifyEmail } = useDash();
   const { mask } = useBalancePrivacy();
   const linkedCount = summary?.accounts.length ?? 0;
   // Until the summary arrives (or if it fails) show the wallet alone rather
@@ -73,7 +73,7 @@ export function AllMoneyHero() {
   const total =
     summary && balance
       ? formatKobo(summary.totalBalance + balance.balanceMinor)
-      : balance?.balanceFormatted ?? "—";
+      : balance?.balanceFormatted ?? "";
   const caption = summary
     ? linkedCount > 0
       ? `Across ${linkedCount} linked account${linkedCount === 1 ? "" : "s"} and your Balanz wallet`
@@ -87,8 +87,19 @@ export function AllMoneyHero() {
           <small>All your money</small>
           <HideBalanceButton />
         </div>
-        <strong>{mask(total)}</strong>
-        <small className="ap-balance-caption">{caption}</small>
+        <strong>{balance ? mask(total) : "—"}</strong>
+        <small className="ap-balance-caption">
+          {!balance && balanceError ? (
+            <>
+              {balanceError}{" "}
+              <button type="button" className="ap-link" onClick={() => refreshBalance().catch(() => undefined)}>
+                Try again
+              </button>
+            </>
+          ) : (
+            caption
+          )}
+        </small>
       </div>
       <div className="ap-balance-side">
         {balance?.isFrozen ? (

@@ -49,7 +49,8 @@ export function clearSession(): void {
  * Turn stored tokens back into a signed-in user. Tries the access token first;
  * if the server rejects it (401), swaps the refresh token for new tokens and
  * tries once more. Returns null (and clears storage) when the session is gone,
- * e.g. signed out elsewhere, account deleted, or refresh token expired.
+ * e.g. signed out elsewhere, account deleted, or refresh token expired. Throws
+ * when the server couldn't be reached: that must not sign anyone out.
  */
 export async function restoreSession(
   stored: StoredTokens,
@@ -76,7 +77,8 @@ export async function restoreSession(
     const user = await request<User>("/auth/me", {}, tokens.accessToken);
     saveSession(tokens);
     return { user, tokens };
-  } catch {
+  } catch (error) {
+    if (!(error instanceof ApiError) || ![400, 401, 403, 404].includes(error.status)) throw error;
     clearSession();
     return null;
   }

@@ -17,6 +17,7 @@ interface DashboardProps {
   token: string;
   route: DashRoute;
   balance: Balance | null;
+  balanceError: string;
   notice: Notice | null;
   busy: boolean;
   onNavigate: (section: DashSection, sub?: string) => void;
@@ -46,6 +47,7 @@ export function Dashboard({
   token,
   route,
   balance,
+  balanceError,
   notice,
   busy,
   onNavigate,
@@ -112,6 +114,7 @@ export function Dashboard({
       user,
       token,
       balance,
+      balanceError,
       refreshBalance,
       summary,
       summaryError,
@@ -127,7 +130,7 @@ export function Dashboard({
       onVerifyEmail,
       onForgotPassword,
     }),
-    [user, token, balance, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, topUp, startTopUp, api, onSignOut, onVerifyEmail, onForgotPassword],
+    [user, token, balance, balanceError, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, topUp, startTopUp, api, onSignOut, onVerifyEmail, onForgotPassword],
   );
 
   const { section, sub } = route;

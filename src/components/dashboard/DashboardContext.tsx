@@ -18,6 +18,8 @@ export interface DashboardContextValue {
   user: User;
   token: string;
   balance: Balance | null;
+  /** Why the balance couldn't be loaded, or "". */
+  balanceError: string;
   refreshBalance: () => Promise<void>;
   summary: AccountSummary | null;
   summaryError: string;
