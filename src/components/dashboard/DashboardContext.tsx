@@ -2,6 +2,13 @@ import { createContext, useContext } from "react";
 import type { DashSection } from "../../lib/routing";
 import type { AccountSummary, Balance, Notice, User } from "../../types/balanz";
 
+/** A trip to Add money because an amount was more than the wallet holds. */
+export interface TopUp {
+  naira: number;
+  /** The page to offer going back to once the money arrives. */
+  backTo: { section: DashSection; sub?: string; label: string };
+}
+
 /**
  * Everything the dashboard pages share: who's signed in, the wallet balance,
  * linked-account summary, the page-level notice, navigation and an API helper
@@ -19,6 +26,9 @@ export interface DashboardContextValue {
   busy: boolean;
   setBusy: (busy: boolean) => void;
   goTo: (section: DashSection, sub?: string) => void;
+  /** Set while Add money is open to cover a shortfall; any other navigation clears it. */
+  topUp: TopUp | null;
+  startTopUp: (topUp: TopUp) => void;
   /** `request` with the signed-in user's token. */
   api: <T>(path: string, init?: RequestInit) => Promise<T>;
   onSignOut: () => void;

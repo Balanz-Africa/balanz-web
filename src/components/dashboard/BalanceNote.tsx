@@ -1,0 +1,101 @@
+import { useEffect } from "react";
+import { checkAmount, formatNaira } from "../../lib/format";
+import { Icon } from "../site/Icon";
+import { useDash, type TopUp } from "./DashboardContext";
+
+interface BalanceNoteProps {
+  /** What's typed, in kobo. */
+  amountKobo: number | null;
+  /** What there is to take from. Undefined while it's loading. */
+  availableKobo: number | undefined;
+  /** Charged on top of the amount. */
+  feeKobo?: number;
+  /** Smallest amount this action accepts; "use the most" hides below it. */
+  minKobo?: number;
+  /** Where the money comes from: "in your wallet", "in this goal". */
+  place: string;
+  /** Verb for the "use the most" button: "Save", "Withdraw", "Send". */
+  verb: string;
+  onUseMax: (naira: string) => void;
+  /** Where Add money should lead back to. Leave out when topping up can't help. */
+  backTo?: TopUp["backTo"];
+}
+
+/**
+ * Sits under an amount field. Normally one quiet line with what's available;
+ * once the amount is too high it says how much is missing and offers the two
+ * ways forward: use the most there is, or add the rest.
+ */
+export function BalanceNote({
+  amountKobo,
+  availableKobo,
+  feeKobo = 0,
+  minKobo = 100,
+  place,
+  verb,
+  onUseMax,
+  backTo,
+}: BalanceNoteProps) {
+  const { refreshBalance, startTopUp } = useDash();
+
+  // Compare against today's balance, not the one from when the page loaded.
+  useEffect(() => {
+    refreshBalance().catch(() => undefined);
+  }, [refreshBalance]);
+
+  if (availableKobo === undefined) return null;
+  const { isOver, shortKobo, maxKobo, topUpKobo } = checkAmount(amountKobo, availableKobo, feeKobo);
+  const canUseMax = maxKobo >= minKobo;
+  const applyMax = () => onUseMax(String(maxKobo / 100));
+
+  if (!isOver) {
+    return (
+      <p className="s-caption ap-balance-note">
+        {formatNaira(availableKobo)} {place}
+        {canUseMax && amountKobo !== maxKobo && (
+          <button
+            type="button"
+            className="ap-link"
+            aria-label={`${verb} the most you can, ${formatNaira(maxKobo)}`}
+            onClick={applyMax}
+          >
+            Use max
+          </button>
+        )}
+      </p>
+    );
+  }
+
+  return (
+    <div className="s-alert ap-alert-error ap-balance-note" role="status">
+      <Icon name="alert" size={18} />
+      <div className="ap-transfer">
+        <strong>You're {formatNaira(shortKobo)} short</strong>
+        <span>
+          {availableKobo > 0
+            ? `You have ${formatNaira(availableKobo)} ${place}`
+            : `There's no money ${place} yet`}
+          {feeKobo > 0 ? `, and a ${formatNaira(feeKobo)} fee applies.` : "."}
+        </span>
+        {(canUseMax || backTo) && (
+          <div className="ap-goal-actions ap-fund-actions">
+            {canUseMax && (
+              <button type="button" className="s-btn s-btn-secondary" onClick={applyMax}>
+                {verb} {formatNaira(maxKobo)} instead
+              </button>
+            )}
+            {backTo && (
+              <button
+                type="button"
+                className="s-btn s-btn-secondary"
+                onClick={() => startTopUp({ naira: topUpKobo / 100, backTo })}
+              >
+                Add {formatNaira(topUpKobo)} to wallet
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

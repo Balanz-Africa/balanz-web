@@ -2911,6 +2911,20 @@
   flex: 1;
   min-width: 140px;
 }
+/* What's available, under an amount field; an alert once the amount is too high */
+.ap-balance-note {
+  margin: 0;
+}
+.ap-balance-note .ap-link {
+  margin-left: var(--sp-2);
+}
+.ap-inline-form .s-field input {
+  width: 100%;
+  min-width: 0;
+}
+.ap-inline-form .ap-balance-note {
+  flex-basis: 100%;
+}
 .ap-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../lib/api";
-import { formatDate, formatKobo, nairaToKobo } from "../../lib/format";
+import { checkAmount, formatDate, formatKobo, nairaToKobo } from "../../lib/format";
 import type { Bank, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
+import { BalanceNote } from "./BalanceNote";
 import { useDash } from "./DashboardContext";
 import { FundWallet } from "./FundWallet";
 import { WalletTxList } from "./HomePage";
@@ -13,7 +14,7 @@ import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
 
 // ── Send to a Balanz user ───────────────────────────────────────────────────
 function SendMoney() {
-  const { api, refreshBalance, busy } = useDash();
+  const { api, balance, refreshBalance, busy } = useDash();
   const [email, setEmail] = useState("");
   const [recipient, setRecipient] = useState<{ email: string; displayName: string | null } | null>(null);
   const [lookupError, setLookupError] = useState("");
@@ -22,6 +23,7 @@ function SendMoney() {
   const [note, setNote] = useState("");
   const [confirming, setConfirming] = useState(false);
   const amountKobo = nairaToKobo(amount);
+  const { isOver } = checkAmount(amountKobo, balance?.balanceMinor);
 
   const lookup = async (event: FormEvent) => {
     event.preventDefault();
@@ -95,7 +97,7 @@ function SendMoney() {
             </span>
           </div>
           <div className="ap-form-grid">
-            <label className="s-field ap-amount">
+            <label className={`s-field ap-amount${isOver ? " is-error" : ""}`}>
               Amount
               <input
                 required
@@ -121,10 +123,21 @@ function SendMoney() {
               />
             </label>
           </div>
+          <BalanceNote
+            amountKobo={amountKobo}
+            availableKobo={balance?.balanceMinor}
+            place="in your wallet"
+            verb="Send"
+            onUseMax={(naira) => {
+              setAmount(naira);
+              setConfirming(false);
+            }}
+            backTo={{ section: "wallet", sub: "send", label: "Back to sending" }}
+          />
           <button
             type="button"
             className="s-btn s-btn-primary"
-            disabled={!amountKobo || busy}
+            disabled={!amountKobo || isOver || busy}
             onClick={() => setConfirming(true)}
           >
             Continue
@@ -177,7 +190,7 @@ const PAYOUT_STATUS: Record<Payout["status"], { cls: string; label: string }> = 
 };
 
 function Withdraw() {
-  const { api, refreshBalance, busy } = useDash();
+  const { api, balance, refreshBalance, busy } = useDash();
   const banks = useLoader(() => api<Bank[]>("/payouts/banks"), [api]);
   const [tick, setTick] = useState(0);
   const payouts = useLoader(() => api<Payout[]>("/payouts"), [api, tick]);
@@ -192,6 +205,7 @@ function Withdraw() {
   const [amount, setAmount] = useState("");
   const [confirming, setConfirming] = useState(false);
   const amountKobo = nairaToKobo(amount);
+  const { isOver } = checkAmount(amountKobo, balance?.balanceMinor, feeKobo);
 
   // Resolve the account name as soon as a bank and 10 digits are in.
   useEffect(() => {
@@ -265,7 +279,7 @@ function Withdraw() {
                 </span>
               </span>
             </div>
-            <label className="s-field ap-amount">
+            <label className={`s-field ap-amount${isOver ? " is-error" : ""}`}>
               Amount
               <input
                 type="number"
@@ -280,6 +294,19 @@ function Withdraw() {
               />
               <span aria-hidden>₦</span>
             </label>
+            <BalanceNote
+              amountKobo={amountKobo}
+              availableKobo={balance?.balanceMinor}
+              feeKobo={feeKobo}
+              minKobo={100_00}
+              place="in your wallet"
+              verb="Withdraw"
+              onUseMax={(naira) => {
+                setAmount(naira);
+                setConfirming(false);
+              }}
+              backTo={{ section: "wallet", sub: "withdraw", label: "Back to withdrawal" }}
+            />
             {fee && (
               <p className="s-caption">
                 {fee.feeMinor > 0
@@ -290,7 +317,7 @@ function Withdraw() {
             <button
               type="button"
               className="s-btn s-btn-primary"
-              disabled={!amountKobo || busy}
+              disabled={!amountKobo || isOver || busy}
               onClick={() => setConfirming(true)}
             >
               Continue

@@ -4,7 +4,7 @@ import { request } from "../lib/api";
 import type { DashRoute, DashSection } from "../lib/routing";
 import type { AccountSummary, Balance, Notice, User } from "../types/balanz";
 import { AccountsPage } from "./dashboard/AccountsPage";
-import { DashboardContext, type DashboardContextValue } from "./dashboard/DashboardContext";
+import { DashboardContext, type DashboardContextValue, type TopUp } from "./dashboard/DashboardContext";
 import { DashboardShell } from "./dashboard/DashboardShell";
 import { HomePage } from "./dashboard/HomePage";
 import { PayPage } from "./dashboard/PayPage";
@@ -59,6 +59,7 @@ export function Dashboard({
   const [summary, setSummary] = useState<AccountSummary | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const [summaryRetryKey, setSummaryRetryKey] = useState(0);
+  const [topUp, setTopUp] = useState<TopUp | null>(null);
 
   // Stable per token so page loaders don't refetch on every render.
   const api = useCallback(
@@ -92,9 +93,18 @@ export function Dashboard({
   const goTo = useCallback(
     (section: DashSection, sub?: string) => {
       onNotice(null);
+      setTopUp(null);
       onNavigate(section, sub);
     },
     [onNavigate, onNotice],
+  );
+
+  const startTopUp = useCallback(
+    (next: TopUp) => {
+      goTo("wallet");
+      setTopUp(next);
+    },
+    [goTo],
   );
 
   const ctx = useMemo<DashboardContextValue>(
@@ -110,12 +120,14 @@ export function Dashboard({
       busy,
       setBusy: onBusyChange,
       goTo,
+      topUp,
+      startTopUp,
       api,
       onSignOut,
       onVerifyEmail,
       onForgotPassword,
     }),
-    [user, token, balance, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, api, onSignOut, onVerifyEmail, onForgotPassword],
+    [user, token, balance, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, topUp, startTopUp, api, onSignOut, onVerifyEmail, onForgotPassword],
   );
 
   const { section, sub } = route;
