@@ -1,6 +1,8 @@
 import { formatKobo, timeAgo } from "../../lib/format";
 import { Icon } from "../site/Icon";
+import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
+import { HideBalanceButton } from "./HideBalanceButton";
 import { ErrorAlert, Skeletons } from "./ui";
 
 /**
@@ -9,6 +11,7 @@ import { ErrorAlert, Skeletons } from "./ui";
  */
 export function AccountsList({ limit }: { limit?: number }) {
   const { summary, summaryError, reloadSummary, balance } = useDash();
+  const { mask } = useBalancePrivacy();
 
   if (summaryError) return <ErrorAlert message={summaryError} onRetry={reloadSummary} />;
   if (!summary) return <Skeletons count={2} />;
@@ -32,7 +35,7 @@ export function AccountsList({ limit }: { limit?: number }) {
                 </strong>
                 <span className="s-caption">{synced ? `Synced ${synced}` : "Not synced yet"}</span>
               </span>
-              <span className="ap-account-amount">{formatKobo(acc.balance)}</span>
+              <span className="ap-account-amount">{mask(formatKobo(acc.balance))}</span>
             </li>
           );
         })}
@@ -44,7 +47,7 @@ export function AccountsList({ limit }: { limit?: number }) {
             <strong>Balanz wallet</strong>
             <span className="s-caption">Ready to spend</span>
           </span>
-          <span className="ap-account-amount">{balance?.balanceFormatted ?? "—"}</span>
+          <span className="ap-account-amount">{mask(balance?.balanceFormatted ?? "—")}</span>
         </li>
       </ul>
       {summary.accounts.length === 0 && (
@@ -63,6 +66,7 @@ export function AccountsList({ limit }: { limit?: number }) {
 /** The gradient "All your money" card: linked banks + wallet. */
 export function AllMoneyHero() {
   const { summary, balance, user, onVerifyEmail } = useDash();
+  const { mask } = useBalancePrivacy();
   const linkedCount = summary?.accounts.length ?? 0;
   // Until the summary arrives (or if it fails) show the wallet alone rather
   // than a wrong total.
@@ -79,8 +83,11 @@ export function AllMoneyHero() {
   return (
     <section className="ap-balance" aria-label="All your money">
       <div>
-        <small>All your money</small>
-        <strong>{total}</strong>
+        <div className="ap-balance-top">
+          <small>All your money</small>
+          <HideBalanceButton />
+        </div>
+        <strong>{mask(total)}</strong>
         <small className="ap-balance-caption">{caption}</small>
       </div>
       <div className="ap-balance-side">

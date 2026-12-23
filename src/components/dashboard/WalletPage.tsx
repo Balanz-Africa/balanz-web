@@ -5,6 +5,7 @@ import { checkAmount, formatDate, formatKobo, nairaToKobo } from "../../lib/form
 import type { Bank, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
+import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
 import { FundWallet } from "./FundWallet";
 import { WalletTxList } from "./HomePage";
@@ -15,6 +16,7 @@ import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
 // ── Send to a Balanz user ───────────────────────────────────────────────────
 function SendMoney() {
   const { api, balance, refreshBalance, busy } = useDash();
+  const { hidden } = useBalancePrivacy();
   const [email, setEmail] = useState("");
   const [recipient, setRecipient] = useState<{ email: string; displayName: string | null } | null>(null);
   const [lookupError, setLookupError] = useState("");
@@ -169,7 +171,7 @@ function SendMoney() {
                   details: [
                     { label: "To", value: recipient.displayName ? `${recipient.displayName} (${recipient.email})` : recipient.email },
                     { label: "Amount", value: receipt.amountFormatted },
-                    { label: "New balance", value: receipt.newBalanceFormatted },
+                    ...(hidden ? [] : [{ label: "New balance", value: receipt.newBalanceFormatted }]),
                     { label: "Reference", value: receipt.reference },
                   ],
                 };
