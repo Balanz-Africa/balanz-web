@@ -1,3 +1,5 @@
+import { reportServerUnreachable } from "./monitoring";
+
 export const API_URL =
   import.meta.env.VITE_API_URL ?? "http://localhost:4000/api/v1";
 
@@ -32,7 +34,10 @@ export async function request<T>(
     },
   });
 
-  const body = await response.json().catch(() => ({}));
+  const body = await response.json().catch(() => {
+    if (response.status >= 500) reportServerUnreachable(path, response.status);
+    return {};
+  });
   if (!response.ok || !body.success) {
     throw new ApiError(
       body.error?.message ?? body.message ?? "Request failed",

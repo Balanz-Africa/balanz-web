@@ -1715,3 +1715,44 @@ output {
 .legal-section ol { list-style: decimal; }
 .legal-section ul { list-style: disc; }
 .legal-section ol, .legal-section ul { margin: 10px 0; }
+
+/* Crash screen (components/CrashScreen.tsx) */
+.crash {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--brand-50);
+  color: var(--ink-900);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.crash h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.crash p {
+  margin: 0;
+  max-width: 42ch;
+  line-height: 1.6;
+  color: var(--ink-700);
+}
+.crash button {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand-700);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crash button:focus-visible {
+  outline: 2px solid var(--brand-700);
+  outline-offset: 3px;
+}
