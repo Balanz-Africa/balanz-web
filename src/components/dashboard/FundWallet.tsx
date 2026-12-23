@@ -32,8 +32,9 @@ function formatCountdown(expiresAt: string | undefined, nowMs: number): string |
 
 /** Add money: temporary bank-transfer account + live "received" feedback. */
 export function FundWallet() {
-  const { api, notify, refreshBalance, busy, setBusy } = useDash();
-  const [amount, setAmount] = useState("");
+  const { api, notify, refreshBalance, busy, setBusy, topUp, goTo } = useDash();
+  // Sent here to cover a shortfall: start with the missing amount filled in.
+  const [amount, setAmount] = useState(topUp ? String(topUp.naira) : "");
   const [transfer, setTransfer] = useState<TransferDetails | null>(null);
   const [copied, setCopied] = useState(false);
   const [fundState, setFundState] = useState<FundState>("waiting");
@@ -249,7 +250,17 @@ export function FundWallet() {
                 ? `Your wallet balance is now ${funded.newBalance}.`
                 : "It's in your Balanz wallet."}
             </span>
-            <div className="ap-fund-actions">
+            <div className="ap-goal-actions ap-fund-actions">
+              {topUp && (
+                <button
+                  type="button"
+                  className="s-btn s-btn-primary"
+                  onClick={() => goTo(topUp.backTo.section, topUp.backTo.sub)}
+                >
+                  {topUp.backTo.label}
+                  <BtnArrow />
+                </button>
+              )}
               <button type="button" className="s-btn s-btn-secondary" onClick={reset}>
                 Add more
               </button>

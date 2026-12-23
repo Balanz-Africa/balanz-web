@@ -40,6 +40,31 @@ export function nairaToKobo(input: string): number | null {
   return Math.abs(n * 100 - kobo) < 1e-6 ? kobo : null;
 }
 
+/** 299000 → "₦2,990", or "₦2,990.50" when there is kobo to show. */
+export const formatNaira = (kobo: number) =>
+  kobo % 100 === 0 ? formatKobo(kobo).replace(/\.00$/, "") : formatKobo(kobo);
+
+/** The smallest top-up Add money accepts. */
+const MIN_TOP_UP_KOBO = 100_00;
+
+/**
+ * Compares a typed amount with what's available. An unknown balance (not
+ * loaded yet) never blocks anyone: the server still has the final say.
+ */
+export function checkAmount(amountKobo: number | null, availableKobo: number | undefined, feeKobo = 0) {
+  if (availableKobo === undefined) return { isOver: false, shortKobo: 0, maxKobo: 0, topUpKobo: 0 };
+  const shortKobo = amountKobo ? Math.max(0, amountKobo + feeKobo - availableKobo) : 0;
+  return {
+    isOver: shortKobo > 0,
+    /** How much is missing, fee included. */
+    shortKobo,
+    /** The most that can go out once the fee is paid. */
+    maxKobo: Math.max(0, availableKobo - feeKobo),
+    /** What to add to cover the gap: whole naira, never under the minimum. */
+    topUpKobo: Math.max(MIN_TOP_UP_KOBO, Math.ceil(shortKobo / 100) * 100),
+  };
+}
+
 export type TxDirection = "in" | "out" | "neutral";
 
 /**

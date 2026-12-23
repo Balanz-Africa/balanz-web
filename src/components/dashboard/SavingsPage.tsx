@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { formatDate, nairaToKobo } from "../../lib/format";
+import { checkAmount, formatDate, nairaToKobo } from "../../lib/format";
 import type { SavingsGoal, SavingsSummary } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
+import { BalanceNote } from "./BalanceNote";
 import { useDash } from "./DashboardContext";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, TileHead } from "./ui";
@@ -11,15 +12,17 @@ type Mode = "fund" | "withdraw";
 
 /** One goal card with progress and inline Add money / Move to wallet. */
 function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => void }) {
-  const { api, notify, refreshBalance, busy, setBusy } = useDash();
+  const { api, notify, balance, refreshBalance, busy, setBusy } = useDash();
   const [mode, setMode] = useState<Mode | null>(null);
   const [amount, setAmount] = useState("");
   const amountKobo = nairaToKobo(amount);
+  const availableKobo = mode === "withdraw" ? goal.savedMinor : balance?.balanceMinor;
+  const { isOver } = checkAmount(amountKobo, availableKobo);
   const pct = Math.round(Math.min(Math.max(goal.progress, 0), 1) * 100);
 
   const move = async (event: FormEvent) => {
     event.preventDefault();
-    if (!mode || !amountKobo) return;
+    if (!mode || !amountKobo || isOver) return;
     setBusy(true);
     try {
       await api(`/savings/goals/${goal.id}/${mode}`, {
@@ -88,7 +91,7 @@ function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => voi
 
       {mode ? (
         <form className="ap-inline-form" onSubmit={move}>
-          <label className="s-field ap-amount">
+          <label className={`s-field ap-amount${isOver ? " is-error" : ""}`}>
             {mode === "fund" ? "Add from wallet" : "Move to wallet"}
             <input
               autoFocus
@@ -96,18 +99,27 @@ function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => voi
               type="number"
               inputMode="decimal"
               min="1"
+              step="any"
               placeholder="1,000"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
             />
             <span aria-hidden>₦</span>
           </label>
-          <button className="s-btn s-btn-primary" disabled={!amountKobo || busy}>
+          <button className="s-btn s-btn-primary" disabled={!amountKobo || isOver || busy}>
             {mode === "fund" ? "Add" : "Move"}
           </button>
           <button type="button" className="s-btn s-btn-ghost" onClick={() => setMode(null)}>
             Cancel
           </button>
+          <BalanceNote
+            amountKobo={amountKobo}
+            availableKobo={availableKobo}
+            place={mode === "fund" ? "in your wallet" : "in this goal"}
+            verb={mode === "fund" ? "Save" : "Move"}
+            onUseMax={setAmount}
+            backTo={mode === "fund" ? { section: "savings", label: "Back to savings" } : undefined}
+          />
         </form>
       ) : (
         <div className="ap-goal-actions">
