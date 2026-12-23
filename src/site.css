@@ -3362,3 +3362,40 @@
   color: var(--brand-strong);
   letter-spacing: 0.02em;
 }
+
+/* Password field with show/hide toggle (PasswordInput) */
+.pw-input {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pw-input input {
+  width: 100%;
+  padding-right: 52px;
+}
+.s-field .pw-input input {
+  padding-right: 52px;
+}
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.pw-toggle:hover {
+  color: var(--foreground);
+}
+.pw-toggle:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 0;
+}
