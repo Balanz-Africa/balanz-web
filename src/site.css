@@ -2769,6 +2769,9 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  /* Short screens: scroll, so nothing at the bottom is cut off. */
+  overflow-y: auto;
+  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
   gap: var(--sp-6);
