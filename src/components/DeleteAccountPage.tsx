@@ -1,4 +1,4 @@
-import { LegalLayout, SUPPORT_EMAIL, ToFill } from "./LegalLayout";
+import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
 
 /**
  * Public account-deletion page (Google Play "delete account URL"). Describes
@@ -48,7 +48,7 @@ export function DeleteAccountPage() {
                 </li>
                 <li>Your savings goals must be empty. Move savings back to your wallet and withdraw it.</li>
                 <li>No bank withdrawal can still be processing.</li>
-                <li>No data or airtime purchase can still be processing.</li>
+                <li>No data, airtime, electricity or TV purchase can still be processing.</li>
               </ul>
               <p>
                 Deletion is confirmed with your transaction PIN. If you've forgotten
@@ -69,6 +69,14 @@ export function DeleteAccountPage() {
                 account later.
               </li>
               <li>Your device's push-notification token and your referral code.</li>
+              <li>
+                The banks you linked, with their balances and transactions. We also
+                ask our partner Mono to disconnect them.
+              </li>
+              <li>
+                Your Balanz account number, if you have one. Don't send money to it
+                after you delete your account.
+              </li>
               <li>Access to the account: you are signed out on every device.</li>
             </ul>
           ),
@@ -79,13 +87,15 @@ export function DeleteAccountPage() {
           body: (
             <>
               <p>
-                Records of your past wallet funding, transfers, withdrawals, data and
-                airtime purchases, savings and identity checks are kept for financial
-                record-keeping. After deletion they are no longer linked to your name
-                or email address.
+                We keep records of your wallet funding, transfers, withdrawals,
+                purchases and savings, and your identity checks. Your Balanz profile no longer carries your name or email
+                address, but some of these records can still name you: an identity
+                check, for example, holds the name on your ID.
               </p>
               <p>
-                Retention period: <ToFill>how long these records are kept and the rule that requires it</ToFill>
+                We keep them for <ToConfirm>5 years after your account is closed</ToConfirm>,
+                which is how long Nigerian anti-money-laundering law asks for, and then
+                delete them.
               </p>
             </>
           ),

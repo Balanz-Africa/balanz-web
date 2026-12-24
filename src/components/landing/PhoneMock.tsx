@@ -1,8 +1,8 @@
 import { Icon, type IconName } from "../site/Icon";
+import { AccountRows, SAMPLE_TOTAL } from "./sampleAccounts";
 
-// Illustrative Balanz home screen: one total across linked bank accounts and the
-// Balanz wallet (mirrors balanzz accounts + wallet). Account names, numbers and
-// amounts are sample data, not claims. Generic names, no bank logos.
+// Illustrative Balanz home screen. The hero crops the phone, so the linked banks
+// come straight after the total: they are what explains the product.
 const TILES: { icon: IconName; label: string }[] = [
   { icon: "plus", label: "Link bank" },
   { icon: "send", label: "Send" },
@@ -10,18 +10,12 @@ const TILES: { icon: IconName; label: string }[] = [
   { icon: "goal", label: "Save" },
 ];
 
-const ACCOUNTS: { icon: IconName; title: string; meta: string; amount: string }[] = [
-  { icon: "bank", title: "Salary ••4512", meta: "Synced 2 min ago", amount: "₦312,450" },
-  { icon: "bank", title: "Savings ••0921", meta: "Synced 2 min ago", amount: "₦155,300" },
-  { icon: "wallet", title: "Balanz wallet", meta: "Ready to spend", amount: "₦18,450" },
-];
-
 export function PhoneMock() {
   return (
     <div
       className="lp-phone"
       role="img"
-      aria-label="The Balanz app home screen: one total for all your money across three accounts, shortcuts for Link bank, Send, Data and Save, and a list of linked bank accounts plus the Balanz wallet."
+      aria-label="The Balanz app home screen: one total for all your money across three linked banks (GTBank, Kuda and Access Bank) and the Balanz wallet, with the balance of each, and shortcuts for Link bank, Send, Data and Save."
     >
       <div className="lp-phone-screen" aria-hidden>
         <div className="lp-phone-status">
@@ -50,19 +44,15 @@ export function PhoneMock() {
 
         <div className="lp-balance">
           <small>All your money</small>
-          <strong>₦486,200.00</strong>
-          <small>Across 3 accounts</small>
-          <div className="lp-balance-actions">
-            <span>
-              <Icon name="plus" size={13} strokeWidth={2} /> Add money
-            </span>
-            <span>
-              <Icon name="arrowUpRight" size={13} strokeWidth={2} /> Withdraw
-            </span>
-            <span>
-              <Icon name="clock" size={13} strokeWidth={2} /> History
-            </span>
+          <strong>{SAMPLE_TOTAL}</strong>
+          <small>In 3 banks and your wallet</small>
+        </div>
+
+        <div className="lp-activity">
+          <div className="lp-activity-head">
+            Your banks and wallet <span>+ Link bank</span>
           </div>
+          <AccountRows />
         </div>
 
         <div className="lp-tiles">
@@ -73,24 +63,6 @@ export function PhoneMock() {
               </i>
               {t.label}
             </span>
-          ))}
-        </div>
-
-        <div className="lp-activity">
-          <div className="lp-activity-head">
-            Your accounts <span>Manage</span>
-          </div>
-          {ACCOUNTS.map((a) => (
-            <div className="lp-row" key={a.title}>
-              <span className="lp-row-icon">
-                <Icon name={a.icon} size={15} />
-              </span>
-              <span className="lp-row-main">
-                <strong>{a.title}</strong>
-                <small>{a.meta}</small>
-              </span>
-              <span className="lp-row-side">{a.amount}</span>
-            </div>
           ))}
         </div>
       </div>

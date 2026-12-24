@@ -12,6 +12,18 @@ export function ToFill({ children }: { children: ReactNode }) {
   return <mark className="legal-todo">[TO FILL: {children}]</mark>;
 }
 
+/**
+ * Highlighted wording that reads as final but still needs a yes from the
+ * business or its lawyer. Unwrap it once agreed.
+ */
+export function ToConfirm({ children }: { children: ReactNode }) {
+  return (
+    <mark className="legal-todo">
+      {children} [to confirm]
+    </mark>
+  );
+}
+
 export interface LegalSection {
   id: string;
   title: string;
@@ -60,8 +72,8 @@ export function LegalLayout({
           <article className="legal-article">
             {draft ? (
               <p className="legal-draft">
-                Draft: this page is incomplete. Highlighted items must be filled in
-                before it is published.
+                Draft: this page is not in force yet. Highlighted items are still being
+                confirmed, and the wording may change.
               </p>
             ) : null}
             {sections.map((s) => (

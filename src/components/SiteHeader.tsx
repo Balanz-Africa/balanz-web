@@ -15,6 +15,7 @@ const LINKS = [
   { label: "Features", href: "/#features" },
   { label: "Security", href: "/#security" },
   { label: "How it works", href: "/#how-it-works" },
+  { label: "Fees", href: "/#fees" },
   { label: "FAQ", href: "/#faq" },
 ];
 

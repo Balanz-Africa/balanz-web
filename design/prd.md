@@ -36,6 +36,7 @@ the Balanz wallet, 3) everyday extras (data/airtime, savings), 4) Insights, mark
 - Security facts the app actually has: transaction PIN on every payment, PIN locks
   for 30 minutes after too many wrong attempts, fingerprint/face unlock, email-verified
   accounts.
+- Fees: 3 free bank withdrawals a day, then ₦10 each; everything else free (`copy/fees.md`).
 - FAQ answering what it does, which banks can be linked, whether Balanz can move money
   from linked banks, how the wallet is protected, how to get money out, how to delete
   an account.
@@ -45,7 +46,6 @@ the Balanz wallet, 3) everyday extras (data/airtime, savings), 4) Insights, mark
 
 ## Nice-to-haves
 
-- Real pricing / fee table once fees are final (no pricing section until then).
 - Real testimonials or partner logos after the pilot (no trust section until then).
 - Referral mention once the ₦200 referrer credit is seeded and live.
 

@@ -469,7 +469,7 @@
 }
 .lp-hero-stage {
   position: relative;
-  height: 470px;
+  height: 520px;
   margin-top: var(--sp-8);
   overflow: hidden;
 }
@@ -515,7 +515,7 @@
   color: var(--brand-strong);
 }
 .lp-float-a {
-  left: calc(50% - 470px);
+  left: calc(50% - 488px);
   top: 120px;
 }
 .lp-float-b {
@@ -623,6 +623,10 @@
   border: 1px solid var(--border);
   color: var(--foreground);
 }
+/* The bell: .lp-phone-greet > span would push it left. */
+.lp-phone-greet > .lp-icon-btn {
+  justify-content: center;
+}
 .lp-balance {
   margin-top: var(--sp-4);
   padding: var(--sp-4);
@@ -639,24 +643,6 @@
   font-size: 26px;
   font-weight: 500;
   letter-spacing: -0.03em;
-}
-.lp-balance-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: var(--sp-4);
-}
-.lp-balance-actions span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px 0;
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.18);
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
 }
 .lp-tiles {
   display: grid;
@@ -707,8 +693,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--border);
+  line-height: 1.35;
 }
 .lp-row-icon {
   display: grid;
@@ -719,6 +706,12 @@
   border-radius: var(--r-pill);
   background: var(--muted);
   color: var(--brand-strong);
+}
+/* A bank, by its initials; its colour is set inline. */
+.lp-bank {
+  color: var(--on-brand);
+  font-size: 11px;
+  font-weight: 500;
 }
 .lp-row-main {
   flex: 1;
@@ -1141,6 +1134,85 @@
 }
 
 /* ============================================================
+   Fees
+   ============================================================ */
+.lp-fees-section {
+  background: var(--muted);
+  border-top: 1px solid var(--border);
+}
+.lp-fees {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: var(--sp-8);
+  align-items: start;
+}
+.lp-fees .s-lead {
+  margin-top: var(--sp-5);
+}
+.lp-fee-count {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+}
+.lp-fee-count li {
+  padding: var(--sp-4) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  text-align: center;
+}
+.lp-fee-count small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.lp-fee-count strong {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--status-success);
+}
+.lp-fee-count .is-paid {
+  background: var(--brand-soft);
+  border-color: transparent;
+}
+.lp-fee-count .is-paid :is(small, strong) {
+  color: var(--brand-strong);
+}
+.lp-fee-list {
+  padding: var(--sp-2) var(--sp-6);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--card);
+}
+.lp-fee-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding: var(--sp-4) 0;
+}
+.lp-fee-list > div + div {
+  border-top: 1px solid var(--border);
+}
+.lp-fee-list dt {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lp-fee-list dt span {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.lp-fee-list dd {
+  flex: none;
+  max-width: 45%;
+  font-weight: 500;
+  color: var(--brand-strong);
+  text-align: right;
+}
+
+/* ============================================================
    FAQ
    ============================================================ */
 .lp-faq-section {
@@ -1303,6 +1375,7 @@
     display: none;
   }
   .lp-split,
+  .lp-fees,
   .lp-security-grid {
     grid-template-columns: 1fr;
     gap: var(--sp-7);
@@ -1340,7 +1413,7 @@
     max-width: 340px;
   }
   .lp-hero-stage {
-    height: 400px;
+    height: 510px;
     margin-top: var(--sp-7);
   }
   .lp-phone {
@@ -1385,6 +1458,12 @@
   .lp-step-num {
     font-size: 36px;
     margin-bottom: var(--sp-4);
+  }
+  .lp-fee-count {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lp-fee-list {
+    padding-inline: var(--sp-5);
   }
   .lp-faq summary {
     font-size: var(--fs-body);
@@ -1882,6 +1961,25 @@
 .lp .legal-todo {
   background: var(--status-pending-bg);
   color: var(--status-pending);
+}
+
+.lp .legal-table {
+  margin-block: var(--sp-4);
+  overflow-x: auto;
+}
+.lp .legal-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.lp .legal-table :is(th, td) {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: 400;
+}
+.lp .legal-table thead th {
+  font-size: var(--fs-caption);
+  color: var(--muted-foreground);
 }
 
 /* Download platform list */

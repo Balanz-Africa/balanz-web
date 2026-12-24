@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "../site/Icon";
+import { AccountRows, SAMPLE_TOTAL } from "./sampleAccounts";
 
 // Copy: design/copy/solution.md. Mock amounts and numbers are illustrative.
 
@@ -92,33 +93,15 @@ function GoalArt() {
   );
 }
 
-// Linked accounts + wallet, one total. Generic names, sample amounts.
-const ACCOUNTS: { icon: IconName; title: string; meta: string; amount: string }[] = [
-  { icon: "bank", title: "Salary ••4512", meta: "Synced 2 min ago", amount: "₦312,450" },
-  { icon: "bank", title: "Savings ••0921", meta: "Synced 2 min ago", amount: "₦155,300" },
-  { icon: "wallet", title: "Balanz wallet", meta: "Ready to spend", amount: "₦18,450" },
-];
-
 function AccountsArt() {
   return (
     <div className="lp-tile-art" aria-hidden>
       <div className="lp-history">
         <div className="lp-accounts-total">
           <span className="s-caption">All your money</span>
-          <strong>₦486,200.00</strong>
+          <strong>{SAMPLE_TOTAL}</strong>
         </div>
-        {ACCOUNTS.map((a) => (
-          <div className="lp-row" key={a.title}>
-            <span className="lp-row-icon">
-              <Icon name={a.icon} size={16} />
-            </span>
-            <span className="lp-row-main">
-              <strong>{a.title}</strong>
-              <small>{a.meta}</small>
-            </span>
-            <span className="lp-row-side">{a.amount}</span>
-          </div>
-        ))}
+        <AccountRows />
       </div>
     </div>
   );
