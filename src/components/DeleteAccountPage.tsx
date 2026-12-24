@@ -1,4 +1,4 @@
-import { LegalLayout, SUPPORT_EMAIL, ToFill } from "./LegalLayout";
+import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
 
 /**
  * Public account-deletion page (Google Play "delete account URL"). Describes
@@ -79,13 +79,16 @@ export function DeleteAccountPage() {
           body: (
             <>
               <p>
-                Records of your past wallet funding, transfers, withdrawals, data and
-                airtime purchases, savings and identity checks are kept for financial
-                record-keeping. After deletion they are no longer linked to your name
-                or email address.
+                We keep records of your wallet funding, transfers, withdrawals,
+                purchases and savings, your identity checks, and the bank accounts you
+                linked. Your Balanz profile no longer carries your name or email
+                address, but some of these records can still name you: an identity
+                check, for example, holds the name on your ID.
               </p>
               <p>
-                Retention period: <ToFill>how long these records are kept and the rule that requires it</ToFill>
+                We keep them for <ToConfirm>5 years after your account is closed</ToConfirm>,
+                which is how long Nigerian anti-money-laundering law asks for, and then
+                delete them.
               </p>
             </>
           ),

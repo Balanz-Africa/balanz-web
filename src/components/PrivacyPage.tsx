@@ -1,16 +1,18 @@
-import { LegalLayout, SUPPORT_EMAIL, ToFill } from "./LegalLayout";
+import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
 
 /**
- * Privacy policy SCAFFOLD. Section headings only; every legal statement is a
- * <ToFill> placeholder for the business (with legal advice) to write. Do not
- * replace placeholders with invented text.
+ * Privacy policy, first draft. What it says about data comes from the code in
+ * balanz-backend and balanzz, so keep it in step when either starts collecting,
+ * sharing or deleting something new. Items in <ToFill> and <ToConfirm> need the
+ * business; the whole page needs a lawyer before `draft` comes off.
  */
 export function PrivacyPage() {
+  const mail = <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
   return (
     <LegalLayout
       pill="Legal"
       title="Privacy policy"
-      lead="How Balanz collects, uses and protects your personal information."
+      lead="What Balanz knows about you, why we need it, who else sees it, and what you can ask us to do."
       updated={<ToFill>date this policy takes effect</ToFill>}
       draft
       sections={[
@@ -18,9 +20,19 @@ export function PrivacyPage() {
           id: "who-we-are",
           title: "Who we are",
           body: (
-            <p>
-              <ToFill>registered company name, registration number and address; who the data controller is</ToFill>
-            </p>
+            <>
+              <p>
+                Balanz is run by <ToFill>registered company name</ToFill>, registered with the
+                Corporate Affairs Commission in Nigeria (number <ToFill>RC or BN number</ToFill>), at{" "}
+                <ToFill>registered address</ToFill>. In this policy, "we" and "Balanz" mean that
+                company.
+              </p>
+              <p>
+                We decide how and why your personal information is used, which makes us the data
+                controller under the Nigeria Data Protection Act 2023. This policy covers the Balanz
+                app and website.
+              </p>
+            </>
           ),
         },
         {
@@ -28,57 +40,190 @@ export function PrivacyPage() {
           title: "Information we collect",
           body: (
             <>
-              <h3>Account information</h3>
-              <p><ToFill>what is collected at sign-up (e.g. email, name) and why</ToFill></p>
-              <h3>Identity verification</h3>
-              <p><ToFill>what identity details and documents are collected for verification, and why</ToFill></p>
-              <h3>Transactions</h3>
+              <h3>Your account</h3>
               <p>
-                <ToFill>wallet funding, transfers, withdrawals (including bank account details), data and airtime purchases (including recipient phone numbers), savings</ToFill>
+                Your email address, your name, your password and your 4-digit transaction PIN. The
+                password and PIN are stored scrambled, so nobody at Balanz can read them. If you
+                signed up with a friend's referral code, we keep a record of that too.
               </p>
-              <h3>Device and usage information</h3>
-              <p><ToFill>device identifiers, push-notification tokens, logs, analytics if any</ToFill></p>
+              <h3>Identity checks</h3>
+              <p>
+                If you choose to verify your identity: your NIN or BVN, your date of birth, and the
+                details that come back from the check, such as the name on your ID. If you upload a
+                document, we keep the file. We ask for this to confirm who you are and to raise your
+                limits.
+              </p>
+              <h3>Your wallet</h3>
+              <p>
+                Your balance and every payment in or out: money added, transfers, withdrawals,
+                savings and refunds. For a withdrawal we keep the account number, bank and account
+                name. For data, airtime, TV and electricity we keep the phone, meter or smartcard
+                number and, where the provider gives it, the customer's name.
+              </p>
+              <h3>Banks you link</h3>
+              <p>
+                If you link a bank account: the bank, the account name, part of the account number,
+                the balance and the transactions. You sign in to your bank on our partner Mono's
+                screen, so we never see your bank password. This access is read-only. We can't move
+                money out of a linked bank.
+              </p>
+              <h3>Your device</h3>
+              <p>
+                A code that lets us send notifications to your phone, if you allow them. Our servers
+                also record technical details such as your IP address and the time of a request. If
+                the app crashes, we get a report of what went wrong, with emails, long numbers and
+                sign-in codes masked.
+              </p>
+              <p>
+                If you use fingerprint or face unlock, your phone does the check. Your fingerprint or
+                face never reaches us.
+              </p>
             </>
           ),
         },
         {
           id: "how-we-use",
           title: "How we use your information",
-          body: <p><ToFill>each purpose and its legal basis under the NDPA / applicable law</ToFill></p>,
+          body: (
+            <>
+              <p>We use it only for these reasons:</p>
+              <ul>
+                <li>
+                  <strong>To run your account</strong>: move your money, make purchases, show your
+                  balances and send receipts and alerts. We need this to keep our agreement with you.
+                </li>
+                <li>
+                  <strong>To follow the law</strong>: check who our customers are, watch for money
+                  laundering and keep financial records.
+                </li>
+                <li>
+                  <strong>To keep Balanz safe</strong>: stop fraud, limit password and PIN guessing,
+                  and find and fix faults. This is a legitimate interest we share with you.
+                </li>
+                <li>
+                  <strong>Because you said yes</strong>: linking a bank and getting phone
+                  notifications. You can change your mind at any time.
+                </li>
+              </ul>
+              <p>We don't sell your information, and we don't show you adverts based on it.</p>
+            </>
+          ),
         },
         {
           id: "sharing",
           title: "Who we share it with",
           body: (
-            <p>
-              <ToFill>each third party that receives personal data (payment processing, data/airtime provider, identity verification, email, hosting, storage, notifications) and why</ToFill>
-            </p>
+            <>
+              <p>
+                We share only what each company needs to do its part of the job:
+              </p>
+              <ul>
+                <li>
+                  <strong>Flutterwave</strong> receives your money and sends your withdrawals. It
+                  gets your name, email, payment details and the account you're paying. Once you're
+                  verified, it also gets your BVN or NIN to create your own account number.
+                </li>
+                <li>
+                  <strong>Mono</strong> checks your NIN or BVN and connects the banks you link.
+                </li>
+                <li>
+                  <strong>VTpass</strong> delivers data, airtime, TV and electricity. It gets the
+                  phone, meter or smartcard number and the amount.
+                </li>
+                <li>
+                  <strong>Companies that run our systems</strong>: Heroku, Neon and Cloudflare (servers,
+                  database and files), Vercel (website), Resend (email), Expo, Google and Apple (phone
+                  notifications) and Sentry (crash reports).
+                </li>
+              </ul>
+              <p>
+                When you send money, the other person sees your name, or your email address if you
+                haven't given a name. If you share a receipt, whoever you send it to sees what's on it.
+              </p>
+              <p>
+                We also give information to the police, a court or a regulator when the law requires
+                it.
+              </p>
+            </>
           ),
         },
         {
           id: "transfers",
-          title: "International transfers",
-          body: <p><ToFill>whether data is stored or processed outside Nigeria, and the safeguards used</ToFill></p>,
+          title: "Information outside Nigeria",
+          body: (
+            <p>
+              Some of the companies that run our systems keep information outside Nigeria, including in
+              the United States, where our database is. We rely on{" "}
+              <ToConfirm>
+                our contracts with them, which require them to protect it to the standard Nigerian law
+                asks for
+              </ToConfirm>
+              .
+            </p>
+          ),
         },
         {
           id: "retention",
           title: "How long we keep it",
-          body: <p><ToFill>retention periods for account data, transaction records and identity documents, and the rules that require them</ToFill></p>,
+          body: (
+            <>
+              <p>
+                We keep your information while your account is open. After you close it, we keep
+                payment and identity records for <ToConfirm>5 years</ToConfirm>, because Nigerian
+                anti-money-laundering law asks for that, and then delete them.
+              </p>
+              <p>
+                Your name, email address and notification code are removed from your profile as soon as
+                you delete your account. The{" "}
+                <a href="/delete-account">Delete your account</a> page says exactly what goes and what
+                stays.
+              </p>
+            </>
+          ),
         },
         {
           id: "security",
           title: "How we protect it",
-          body: <p><ToFill>security measures you can stand behind</ToFill></p>,
+          body: (
+            <>
+              <ul>
+                <li>Your NIN, BVN and the results of identity checks are encrypted in our database.</li>
+                <li>Information travels between your device and our servers over an encrypted connection.</li>
+                <li>Every payment needs your transaction PIN, and 5 wrong tries lock it for 30 minutes.</li>
+                <li>You confirm your email address before you can move money.</li>
+              </ul>
+              <p>
+                No system is perfectly safe. If a breach is likely to put you at serious risk, we'll
+                tell you and the Nigeria Data Protection Commission.
+              </p>
+            </>
+          ),
         },
         {
           id: "your-rights",
           title: "Your rights and choices",
           body: (
             <>
-              <p><ToFill>rights to access, correct, object, port and complain (including to the NDPC), and how to exercise them</ToFill></p>
+              <p>You can ask us to:</p>
+              <ul>
+                <li>give you a copy of the information we hold about you;</li>
+                <li>correct something that's wrong;</li>
+                <li>delete information we no longer need to keep;</li>
+                <li>stop or limit how we use it, or move it to another company;</li>
+                <li>remove a bank you linked.</li>
+              </ul>
+              <p>
+                Email {mail} from the address on your account. We'll reply within{" "}
+                <ToConfirm>30 days</ToConfirm>. You can turn notifications off in your phone's
+                settings.
+              </p>
               <p>
                 You can delete your account from inside the app. See{" "}
                 <a href="/delete-account">how to delete your Balanz account</a>.
+              </p>
+              <p>
+                If you're not happy with how we handle your information, you can complain to the Nigeria
+                Data Protection Commission at <a href="https://ndpc.gov.ng">ndpc.gov.ng</a>.
               </p>
             </>
           ),
@@ -86,21 +231,41 @@ export function PrivacyPage() {
         {
           id: "children",
           title: "Children",
-          body: <p><ToFill>minimum age and how under-age accounts are handled</ToFill></p>,
+          body: (
+            <p>
+              Balanz is for people aged <ToConfirm>18 and over</ToConfirm>. If we learn that someone
+              younger has an account, we'll close it and return any money in it.
+            </p>
+          ),
+        },
+        {
+          id: "website",
+          title: "This website",
+          body: (
+            <p>
+              We don't use advertising or tracking cookies. When you sign in on the web, your browser
+              keeps you signed in until you close the tab, and remembers if you chose to hide your
+              balance. Our fonts load from Google, so Google sees your IP address.
+            </p>
+          ),
         },
         {
           id: "changes",
           title: "Changes to this policy",
-          body: <p><ToFill>how users are told about changes</ToFill></p>,
+          body: (
+            <p>
+              If we change something that matters to you, we'll tell you by email or in the app before
+              it takes effect. The date at the top shows the latest version.
+            </p>
+          ),
         },
         {
           id: "contact",
           title: "Contact us",
           body: (
             <p>
-              Questions about this policy or your data: email{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.{" "}
-              <ToFill>data protection officer contact, if appointed</ToFill>
+              Questions about this policy or your information: email {mail}.{" "}
+              <ToFill>name and contact of your data protection officer, if you have one</ToFill>
             </p>
           ),
         },

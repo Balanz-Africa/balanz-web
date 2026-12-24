@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "../site/Icon";
 
 // Copy: design/copy/faq.md. Keep answers to what the product does today; no
-// unbacked security, regulatory, pricing or bank-count claims.
+// unbacked security, regulatory or bank-count claims.
 const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: "What does Balanz do?",
@@ -23,6 +23,10 @@ const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: "How do I get my money out?",
     a: "Withdraw your wallet balance to your Nigerian bank account from the app. Money in a savings goal can be moved back to your wallet first.",
+  },
+  {
+    q: "What does Balanz cost?",
+    a: "Your first 3 withdrawals to a bank each day are free, then each one costs ₦10. You see the fee before you confirm. Sending to other Balanz users, adding money and saving are free, and we add nothing to the price of data, airtime or bills.",
   },
   {
     q: "How do I delete my account?",

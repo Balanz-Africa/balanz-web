@@ -19,6 +19,7 @@ Floating cards (illustrative):
 - "3 banks linked" · "Total updated just now"
 - Savings goal: "New laptop · ₦96,000 of ₦240,000 saved"
 
-Image: the Balanz home screen in a phone: "All your money" total across linked accounts,
-linked-account rows (generic names, no bank logos), shortcuts, recent activity.
+Image: the Balanz home screen in a phone: "All your money" total, then the linked banks
+straight under it (GTBank, Kuda, Access Bank and the Balanz wallet; names and initials,
+no bank logos), then shortcuts.
 Mock content is illustrative (name "Tolu", sample amounts), not a claim.

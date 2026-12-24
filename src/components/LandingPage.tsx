@@ -4,6 +4,7 @@ import { Problem } from "./landing/Problem";
 import { Features } from "./landing/Features";
 import { Security } from "./landing/Security";
 import { Steps } from "./landing/Steps";
+import { Fees } from "./landing/Fees";
 import { LandingFaq } from "./landing/LandingFaq";
 import { Cta } from "./landing/Cta";
 import { SiteFooter } from "./SiteFooter";
@@ -15,7 +16,7 @@ interface LandingPageProps {
 
 // Built with the frontend-unslop skill. Plan, copy and tokens live in /design;
 // the live token reference is /design-system.
-// No trust or pricing section yet: no real testimonials/logos or final fees.
+// No trust section yet: no real testimonials or logos.
 export function LandingPage({ onStart, onDownload }: LandingPageProps) {
   return (
     <main className="lp">
@@ -24,6 +25,7 @@ export function LandingPage({ onStart, onDownload }: LandingPageProps) {
       <Features />
       <Security />
       <Steps />
+      <Fees />
       <LandingFaq />
       <Cta onDownload={onDownload} />
       <SiteFooter />
