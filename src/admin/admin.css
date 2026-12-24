@@ -208,7 +208,7 @@
   color: var(--on-brand);
 }
 
-/* Sidebar: stacked above Sign out. Phones: side by side atop the page. */
+/* Sidebar: stacked above Sign out. Phones: atop the page, the main one full width. */
 .ap-side .admin-balances {
   margin-bottom: var(--sp-3);
 }
@@ -221,6 +221,9 @@
 @media (min-width: 600px) {
   .admin-phone-balance .admin-balances {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-phone-balance .is-main {
+    grid-column: 1 / -1;
   }
 }
 
