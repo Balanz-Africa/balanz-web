@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../lib/api";
 import { checkAmount, formatDate, formatKobo, nairaToKobo } from "../../lib/format";
-import type { Bank, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
+import type { BalanzRecipient, Bank, BankRecipient, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
 import { useBalancePrivacy } from "./balancePrivacy";
@@ -12,6 +12,30 @@ import { WalletTxList } from "./HomePage";
 import { PinConfirm, type ConfirmResult } from "./PinConfirm";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, SubTabs, TileHead } from "./ui";
+
+/** One-tap choices: people paid before, or likely banks. */
+function Choices({
+  label,
+  items,
+}: {
+  label: string;
+  items: { key: string; text: string; detail?: string; onPick: () => void }[];
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="ap-choices" role="group" aria-label={label}>
+      <span className="s-caption">{label}</span>
+      <div className="ap-chips">
+        {items.map((item) => (
+          <button key={item.key} type="button" onClick={item.onPick}>
+            <span>{item.text}</span>
+            {item.detail && <small>{item.detail}</small>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // ── Send to a Balanz user ───────────────────────────────────────────────────
 function SendMoney() {
@@ -27,15 +51,16 @@ function SendMoney() {
   const amountKobo = nairaToKobo(amount);
   const { isOver } = checkAmount(amountKobo, balance?.balanceMinor);
 
-  const lookup = async (event: FormEvent) => {
-    event.preventDefault();
+  const people = useLoader(() => api<BalanzRecipient[]>("/wallet/recipients"), [api]);
+
+  const lookup = async (address: string) => {
     setLooking(true);
     setLookupError("");
     setRecipient(null);
     setConfirming(false);
     try {
       const found = await api<{ email: string; displayName: string | null }>(
-        `/wallet/lookup?email=${encodeURIComponent(email.trim().toLowerCase())}`,
+        `/wallet/lookup?email=${encodeURIComponent(address.trim().toLowerCase())}`,
       );
       setRecipient(found);
     } catch (error) {
@@ -66,7 +91,26 @@ function SendMoney() {
         title="Send to a Balanz user"
         body="Instant and free between Balanz wallets. Find them by the email on their account."
       />
-      <form className="ap-inline-form" onSubmit={lookup}>
+      {!recipient && (
+        <Choices
+          label="Paid before"
+          items={(people.data ?? []).map((p) => ({
+            key: p.email,
+            text: p.displayName || p.email,
+            onPick: () => {
+              setEmail(p.email);
+              void lookup(p.email);
+            },
+          }))}
+        />
+      )}
+      <form
+        className="ap-inline-form"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          void lookup(email);
+        }}
+      >
         <label className="s-field">
           Their email
           <input
@@ -214,10 +258,21 @@ function Withdraw() {
   const amountKobo = nairaToKobo(amount);
   const { isOver } = checkAmount(amountKobo, balance?.balanceMinor, feeKobo);
 
+  const people = useLoader(() => api<BankRecipient[]>("/payouts/recipients"), [api, tick]);
+  const complete = /^\d{10}$/.test(accountNumber);
+  const suggested = useLoader(
+    () =>
+      complete
+        ? api<Bank[]>("/payouts/suggest-banks", { method: "POST", body: JSON.stringify({ accountNumber }) })
+        : Promise.resolve([]),
+    [api, accountNumber, complete],
+  );
+
   // Resolve the account name as soon as a bank and 10 digits are in.
   useEffect(() => {
     setResolved(null);
     setResolveError("");
+    setResolving(false);
     setConfirming(false);
     if (!bankCode || !/^\d{10}$/.test(accountNumber)) return;
     let outdated = false;
@@ -243,23 +298,21 @@ function Withdraw() {
           body="Send money from your Balanz wallet to any Nigerian bank account."
         />
         {banks.error && <ErrorAlert message={banks.error} onRetry={banks.reload} />}
+        {!accountNumber && (
+          <Choices
+            label="Paid before"
+            items={(people.data ?? []).map((p) => ({
+              key: p.bankCode + p.accountNumber,
+              text: p.accountName,
+              detail: `${p.bankName ?? "Bank"} ··${p.accountNumber.slice(-4)}`,
+              onPick: () => {
+                setAccountNumber(p.accountNumber);
+                setBankCode(p.bankCode);
+              },
+            }))}
+          />
+        )}
         <div className="ap-form-grid">
-          <label className="s-field">
-            Bank
-            <select
-              className="ap-select"
-              value={bankCode}
-              disabled={banks.loading || !!banks.error}
-              onChange={(event) => setBankCode(event.target.value)}
-            >
-              <option value="">{banks.loading ? "Loading banks…" : "Choose your bank"}</option>
-              {(banks.data ?? []).map((b) => (
-                <option key={b.code} value={b.code}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </label>
           <label className="s-field">
             Account number
             <input
@@ -267,10 +320,42 @@ function Withdraw() {
               maxLength={10}
               placeholder="10 digits"
               value={accountNumber}
-              onChange={(event) => setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 10))}
+              onChange={(event) => {
+                // A bank picked for another number is never reused.
+                setAccountNumber(event.target.value.replace(/\D/g, "").slice(0, 10));
+                setBankCode("");
+              }}
             />
           </label>
+          <label className="s-field">
+            Bank
+            <select
+              className="ap-select"
+              value={bankCode}
+              disabled={!complete || banks.loading || !!banks.error}
+              onChange={(event) => setBankCode(event.target.value)}
+            >
+              <option value="">
+                {!complete ? "Type the number first" : banks.loading ? "Loading banks…" : "Choose the bank"}
+              </option>
+              {(banks.data ?? []).map((b) => (
+                <option key={b.code} value={b.code}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
+        {complete && !bankCode && !suggested.loading && (
+          <Choices
+            label="Likely banks for this number"
+            items={(suggested.data ?? []).map((b) => ({
+              key: b.code,
+              text: b.name,
+              onPick: () => setBankCode(b.code),
+            }))}
+          />
+        )}
         {resolving && <p className="s-caption">Checking the account name…</p>}
         {resolveError && <ErrorAlert message={resolveError} />}
         {resolved && (
