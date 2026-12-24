@@ -234,7 +234,7 @@ export default function Notifications({ token, onAuthError }: NotificationsProps
       </form>
 
       <div className="admin-table-wrap">
-        <table className="admin-table admin-table--dense">
+        <table className="admin-table admin-table--dense admin-table--cards">
           <thead>
             <tr>
               <th>Message</th>
@@ -252,12 +252,12 @@ export default function Notifications({ token, onAuthError }: NotificationsProps
                     <div className="admin-strong">{m.title}</div>
                     <div className="admin-sub">{m.body}</div>
                   </td>
-                  <td>{m.toEveryone ? "Everyone" : (m.to ?? "One customer")}</td>
-                  <td>
+                  <td data-label="Sent to">{m.toEveryone ? "Everyone" : (m.to ?? "One customer")}</td>
+                  <td data-label="Result">
                     <div className={result.bad ? "admin-error" : undefined}>{result.text}</div>
                     {m.problem ? <div className="admin-sub">{m.problem}</div> : null}
                   </td>
-                  <td>
+                  <td data-label="When">
                     <div>{formatDate(m.sentAt)}</div>
                     <div className="admin-sub">{m.adminEmail}</div>
                   </td>
