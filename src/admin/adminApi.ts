@@ -11,6 +11,7 @@ import type {
   TractionMetrics,
   Earnings,
   FlutterwaveBalance,
+  NotificationsOverview,
   VtpassBalance,
   VtuOrderStatus,
   VtuOrderType,
@@ -182,4 +183,17 @@ export function getTractionMetrics(
     {},
     token,
   );
+}
+
+/** Phones that can be reached, and the last messages sent. */
+export function getNotifications(token: string): Promise<NotificationsOverview> {
+  return request<NotificationsOverview>("/admin/notifications", {}, token);
+}
+
+/** Push to everyone, or to one customer when `email` is given. The same id is never sent twice. */
+export function sendNotification(
+  token: string,
+  message: { id: string; title: string; body: string; email?: string },
+): Promise<{ id: string; recipients: number }> {
+  return request("/admin/notifications", { method: "POST", body: JSON.stringify(message) }, token);
 }

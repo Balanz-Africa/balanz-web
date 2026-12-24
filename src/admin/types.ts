@@ -202,3 +202,26 @@ export interface TractionMetrics {
   };
   funnel: FunnelStep[];
 }
+
+export interface SentNotification {
+  id: string;
+  sentAt: string;
+  title: string;
+  body: string;
+  toEveryone: boolean;
+  /** The customer's email, when it went to one person. */
+  to: string | null;
+  recipients: number;
+  status: "sending" | "sent" | "failed";
+  accepted?: number;
+  /** Confirmed by Apple/Google; missing until they answer. */
+  delivered?: number;
+  problem?: string;
+  adminEmail: string;
+}
+
+export interface NotificationsOverview {
+  customers: number;
+  phones: number;
+  history: SentNotification[];
+}

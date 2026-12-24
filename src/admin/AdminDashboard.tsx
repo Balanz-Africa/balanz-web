@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Coins, FileCheck2, Landmark, LogOut, Smartphone, TrendingUp } from "lucide-react";
+import { Bell, Coins, FileCheck2, Landmark, LogOut, Smartphone, TrendingUp } from "lucide-react";
 import Earnings from "./Earnings";
 import KycQueue from "./KycQueue";
+import Notifications from "./Notifications";
 import StuckPayouts from "./StuckPayouts";
 import Traction from "./Traction";
 import BalanceCards from "./BalanceCards";
@@ -10,7 +11,7 @@ import type { AdminSession } from "./types";
 import "../site.css";
 import "./admin.css";
 
-type Section = "traction" | "earnings" | "kyc" | "vtu" | "payouts";
+type Section = "traction" | "earnings" | "kyc" | "vtu" | "payouts" | "notify";
 
 const SECTIONS: { value: Section; label: string; short: string; icon: typeof FileCheck2 }[] = [
   { value: "traction", label: "Traction", short: "Traction", icon: TrendingUp },
@@ -18,6 +19,7 @@ const SECTIONS: { value: Section; label: string; short: string; icon: typeof Fil
   { value: "kyc", label: "KYC", short: "KYC", icon: FileCheck2 },
   { value: "vtu", label: "VTU orders", short: "Orders", icon: Smartphone },
   { value: "payouts", label: "Stuck payouts", short: "Payouts", icon: Landmark },
+  { value: "notify", label: "Notifications", short: "Notify", icon: Bell },
 ];
 
 /** Same breakpoint as the dashboard shell (sidebar below 960px becomes tabs). */
@@ -124,6 +126,8 @@ export default function AdminDashboard({
             <KycQueue token={token} onAuthError={onAuthError} />
           ) : section === "vtu" ? (
             <VtuOrders token={token} onAuthError={onAuthError} />
+          ) : section === "notify" ? (
+            <Notifications token={token} onAuthError={onAuthError} />
           ) : (
             <StuckPayouts token={token} onAuthError={onAuthError} />
           )}
