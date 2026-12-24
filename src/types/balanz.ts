@@ -65,6 +65,20 @@ export interface Bank {
   name: string;
 }
 
+/** GET /payouts/recipients: bank accounts paid before. */
+export interface BankRecipient {
+  bankCode: string;
+  bankName: string | null;
+  accountNumber: string;
+  accountName: string;
+}
+
+/** GET /wallet/recipients: Balanz users paid before. */
+export interface BalanzRecipient {
+  email: string;
+  displayName: string | null;
+}
+
 /** POST /payouts/resolve */
 export interface ResolvedAccount {
   bankCode: string;

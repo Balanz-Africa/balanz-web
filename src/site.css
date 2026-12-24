@@ -2974,6 +2974,28 @@
   font-weight: 500;
   color: var(--foreground);
 }
+.ap-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.ap-choices .ap-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 100%;
+  white-space: nowrap;
+}
+.ap-choices .ap-chips span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-choices .ap-chips small {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
 .ap-chips button[aria-pressed="true"] {
   border-color: var(--brand-strong);
   background: var(--brand-soft);
