@@ -33,7 +33,7 @@
   background: var(--brand-soft);
 }
 .admin-app .ap-tabbar {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
 }
 .admin-app .ap-topbar-btn {
   background: var(--card);
@@ -767,4 +767,79 @@
   .admin-table--cards tbody tr.admin-row--pending td:first-child {
     box-shadow: none;
   }
+}
+
+/* Notifications: the message form */
+.admin-notify {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+.admin-notify-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink-900);
+  font-size: 14px;
+}
+.admin-notify-to legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-notify-to label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.admin-notify-to input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--brand-600);
+}
+.admin-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--ink-900);
+  font-size: 16px;
+  font-weight: 400;
+  resize: vertical;
+}
+.admin-input:focus {
+  outline: none;
+  border-color: var(--brand-400);
+  box-shadow: 0 0 0 3px var(--brand-100);
+}
+.admin-notify-hint {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 13px;
+}
+.admin-notify-done {
+  color: var(--brand-700);
+  font-size: 14px;
+}
+.admin-notify-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-app .admin-notify .button.dark {
+  background: var(--brand-600);
+}
+.admin-app .admin-notify .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
