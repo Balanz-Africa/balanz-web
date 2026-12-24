@@ -146,6 +146,16 @@ export interface FlutterwaveBalance {
   fetchedAt: string;
 }
 
+/** GET /admin/funds — kobo. What customers are owed, and what Balanz can take out. */
+export interface WithdrawableFunds {
+  owedMinor: number;
+  inProgressMinor: number;
+  safeMinor: number;
+  /** How far Flutterwave is below what customers are owed; 0 when it covers it. */
+  shortMinor: number;
+  fetchedAt: string;
+}
+
 /** GET /admin/metrics — amounts are kobo, shares are 0..1, weeks are Monday dates (Lagos). */
 export interface TractionWeek {
   weekStart: string;

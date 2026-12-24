@@ -14,6 +14,7 @@ import type {
   VtpassBalance,
   VtuOrderStatus,
   VtuOrderType,
+  WithdrawableFunds,
 } from "./types";
 
 const TOKEN_KEY = "balanz_admin_token";
@@ -147,6 +148,11 @@ export function getEarnings(token: string, weeks: number): Promise<Earnings> {
 /** Our Flutterwave NGN wallet (available + ledger). Throws ApiError (503) when it can't be read. */
 export function getFlutterwaveBalance(token: string): Promise<FlutterwaveBalance> {
   return request<FlutterwaveBalance>("/admin/flutterwave/balance", {}, token);
+}
+
+/** What is safe to take out of Flutterwave. Throws ApiError (503) when it can't be worked out. */
+export function getWithdrawableFunds(token: string): Promise<WithdrawableFunds> {
+  return request<WithdrawableFunds>("/admin/funds", {}, token);
 }
 
 /** Payouts still "processing" after `minutes`. */

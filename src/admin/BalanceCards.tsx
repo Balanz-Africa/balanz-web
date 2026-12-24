@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { Landmark, RefreshCw, Smartphone } from "lucide-react";
+import { Landmark, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
 import { ApiError } from "../lib/api";
-import { getFlutterwaveBalance, getVtpassBalance } from "./adminApi";
+import { getFlutterwaveBalance, getVtpassBalance, getWithdrawableFunds } from "./adminApi";
+import { formatNairaMinor } from "./format";
 
 /** Below these, payouts / VTU purchases are at risk of failing: say so. */
 const LOW_FLUTTERWAVE_NAIRA = 50_000;
 const LOW_VTPASS_NAIRA = 20_000;
 
 interface Reading {
-  naira: number;
   formatted: string;
   fetchedAt: string;
   note?: string;
+  /** Something needs doing: shown instead of the note. */
+  warning?: string;
+  /** The warning is about customers' money: show it in red. */
+  urgent?: boolean;
 }
 
 interface BalanceCardProps {
@@ -19,8 +23,6 @@ interface BalanceCardProps {
   provider: string;
   icon: typeof Landmark;
   main?: boolean;
-  lowBelow: number;
-  lowNote: string;
   read: () => Promise<Reading>;
   onAuthError: () => void;
 }
@@ -28,8 +30,8 @@ interface BalanceCardProps {
 const updatedAt = (iso: string) =>
   `Updated ${new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
 
-/** One provider balance. `main` gets the brand gradient, like the user's balance card. */
-function BalanceCard({ label, provider, icon: Icon, main, lowBelow, lowNote, read, onAuthError }: BalanceCardProps) {
+/** One figure with its own refresh. `main` gets the brand gradient, like the user's balance card. */
+function BalanceCard({ label, provider, icon: Icon, main, read, onAuthError }: BalanceCardProps) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,18 +53,18 @@ function BalanceCard({ label, provider, icon: Icon, main, lowBelow, lowNote, rea
     load();
   }, [load]);
 
-  const low = reading !== null && reading.naira < lowBelow;
+  const warning = reading?.warning;
   const meta = error
     ? error
-    : low
-      ? lowNote
+    : warning
+      ? warning
       : reading
         ? [reading.note, updatedAt(reading.fetchedAt)].filter(Boolean).join(" · ")
         : "Loading…";
 
   return (
     <section
-      className={`admin-balance${main ? " is-main" : ""}${low ? " is-low" : ""}${error ? " is-error" : ""}`}
+      className={`admin-balance${main ? " is-main" : ""}${warning ? " is-low" : ""}${error || reading?.urgent ? " is-error" : ""}`}
       aria-label={label}
     >
       <div className="admin-balance-icon" aria-hidden="true">
@@ -93,21 +95,48 @@ interface BalanceCardsProps {
   onAuthError: () => void;
 }
 
-/** Our provider floats: Flutterwave (funding and payouts) and VTpass (data, airtime, bills). */
+/**
+ * Our provider floats, Flutterwave (funding and payouts) and VTpass (data,
+ * airtime, bills), and how much of the first is ours to take out.
+ */
 export default function BalanceCards({ token, onAuthError }: BalanceCardsProps) {
   const readFlutterwave = useCallback(async (): Promise<Reading> => {
     const b = await getFlutterwaveBalance(token);
     return {
-      naira: b.availableNaira,
       formatted: b.availableFormatted,
       fetchedAt: b.fetchedAt,
+      warning:
+        b.availableNaira < LOW_FLUTTERWAVE_NAIRA ? "Running low. Top up for payouts." : undefined,
       note: b.ledgerNaira !== b.availableNaira ? `Ledger ${b.ledgerFormatted}` : undefined,
     };
   }, [token]);
 
   const readVtpass = useCallback(async (): Promise<Reading> => {
     const b = await getVtpassBalance(token);
-    return { naira: b.balanceNaira, formatted: b.balanceFormatted, fetchedAt: b.fetchedAt };
+    return {
+      formatted: b.balanceFormatted,
+      fetchedAt: b.fetchedAt,
+      warning:
+        b.balanceNaira < LOW_VTPASS_NAIRA ? "Running low. Top up for purchases." : undefined,
+    };
+  }, [token]);
+
+  const readFunds = useCallback(async (): Promise<Reading> => {
+    const f = await getWithdrawableFunds(token);
+    const owed = `Owed to customers: ${formatNairaMinor(f.owedMinor)}`;
+    return {
+      formatted: formatNairaMinor(f.safeMinor),
+      fetchedAt: f.fetchedAt,
+      note:
+        f.inProgressMinor > 0
+          ? `${owed}, plus ${formatNairaMinor(f.inProgressMinor)} in progress`
+          : owed,
+      warning:
+        f.shortMinor > 0
+          ? `${owed}. Flutterwave is ${formatNairaMinor(f.shortMinor)} short of that. New deposits can take a day to arrive there; if it stays short, top up.`
+          : undefined,
+      urgent: f.shortMinor > 0,
+    };
   }, [token]);
 
   return (
@@ -117,17 +146,20 @@ export default function BalanceCards({ token, onAuthError }: BalanceCardsProps) 
         label="Flutterwave balance"
         provider="Flutterwave"
         icon={Landmark}
-        lowBelow={LOW_FLUTTERWAVE_NAIRA}
-        lowNote="Running low. Top up for payouts."
         read={readFlutterwave}
+        onAuthError={onAuthError}
+      />
+      <BalanceCard
+        label="Safe to withdraw"
+        provider="the server"
+        icon={ShieldCheck}
+        read={readFunds}
         onAuthError={onAuthError}
       />
       <BalanceCard
         label="VTpass balance"
         provider="VTpass"
         icon={Smartphone}
-        lowBelow={LOW_VTPASS_NAIRA}
-        lowNote="Running low. Top up for purchases."
         read={readVtpass}
         onAuthError={onAuthError}
       />
