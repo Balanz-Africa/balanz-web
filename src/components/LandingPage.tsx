@@ -1,3 +1,4 @@
+import { domAnimation, LazyMotion } from "framer-motion";
 import "../site.css";
 import { Hero } from "./landing/Hero";
 import { Problem } from "./landing/Problem";
@@ -19,16 +20,18 @@ interface LandingPageProps {
 // No trust section yet: no real testimonials or logos.
 export function LandingPage({ onStart, onDownload }: LandingPageProps) {
   return (
-    <main className="lp">
-      <Hero onStart={onStart} onDownload={onDownload} />
-      <Problem />
-      <Features />
-      <Security />
-      <Steps />
-      <Fees />
-      <LandingFaq />
-      <Cta onDownload={onDownload} />
-      <SiteFooter />
-    </main>
+    <LazyMotion features={domAnimation} strict>
+      <main className="lp">
+        <Hero onStart={onStart} onDownload={onDownload} />
+        <Problem />
+        <Features />
+        <Security />
+        <Steps />
+        <Fees />
+        <LandingFaq />
+        <Cta onDownload={onDownload} />
+        <SiteFooter />
+      </main>
+    </LazyMotion>
   );
 }

@@ -1,10 +1,13 @@
+import { m } from "framer-motion";
 import { BtnArrow } from "../site/Icon";
+import { useRise } from "../site/motion";
 
 // Copy: design/copy/cta.md. Same backdrop as the hero.
 export function Cta({ onDownload }: { onDownload: () => void }) {
+  const rise = useRise();
   return (
     <section className="lp-cta s-backdrop" aria-labelledby="cta-title">
-      <div className="container">
+      <m.div className="container" {...rise()}>
         <h2 id="cta-title">All your money, in your pocket.</h2>
         <p className="s-lead" style={{ marginInline: "auto" }}>
           Free to download for Android and iPhone.
@@ -20,7 +23,7 @@ export function Cta({ onDownload }: { onDownload: () => void }) {
           Get the app
           <BtnArrow />
         </a>
-      </div>
+      </m.div>
     </section>
   );
 }
