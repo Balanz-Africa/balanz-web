@@ -91,6 +91,8 @@ on hover.
 Named effects:
 - Button arrow slides 4px right on hover, `--dur-fast` `--ease-out`.
 - Text links: underline grows from left, `--dur-base`.
+- Hero phone turns in 3D: a slow sway, with the scroll, and toward the mouse
+  (`landing/Phone3D.tsx`). The balance on its screen counts up once, 1.8s.
 - Phone rises 24px and fades in on load, `--dur-slow`.
 - Landing sections and cards rise 24px and fade in once when scrolled to, `--dur-slow`,
   staggered 80ms (framer-motion, `src/components/site/motion.ts`).

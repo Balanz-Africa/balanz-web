@@ -1,5 +1,6 @@
 import { Icon, type IconName } from "../site/Icon";
-import { AccountRows, SAMPLE_TOTAL } from "./sampleAccounts";
+import { CountUp } from "./CountUp";
+import { AccountRows, SAMPLE_TOTAL_NAIRA } from "./sampleAccounts";
 
 // Illustrative Balanz home screen. The hero crops the phone, so the linked banks
 // come straight after the total: they are what explains the product.
@@ -44,7 +45,7 @@ export function PhoneMock() {
 
         <div className="lp-balance">
           <small>All your money</small>
-          <strong>{SAMPLE_TOTAL}</strong>
+          <strong><CountUp to={SAMPLE_TOTAL_NAIRA} /></strong>
           <small>In 3 banks and your wallet</small>
         </div>
 

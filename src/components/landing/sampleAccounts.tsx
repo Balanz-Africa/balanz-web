@@ -11,6 +11,7 @@ export interface SampleAccount {
   logo?: string;
 }
 
+export const SAMPLE_TOTAL_NAIRA = 486_200;
 export const SAMPLE_TOTAL = "₦486,200.00";
 
 const SAMPLE_ACCOUNTS: SampleAccount[] = [
