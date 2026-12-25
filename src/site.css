@@ -60,6 +60,7 @@
 
   /* Elevation (phone + floating header only, never on hover) */
   --shadow-phone: 0 50px 90px -40px rgb(3 105 161 / 0.45), 0 0 0 1px rgb(15 23 42 / 0.08);
+  --phone-edge: #475569;
   --shadow-header: 0 12px 32px -20px rgb(15 23 42 / 0.28);
 
   /* Motion */
@@ -471,13 +472,18 @@
   position: relative;
   height: 520px;
   margin-top: var(--sp-8);
-  overflow: hidden;
+  /* Crop the phone at the bottom, with headroom for its corners as it turns. */
+  clip-path: inset(-48px 0 0);
 }
-.lp-hero-stage .lp-phone {
+.lp-phone-spot {
+  --tx: -50%;
   position: absolute;
   left: 50%;
   top: 0;
   transform: translateX(-50%);
+  perspective: 1300px;
+  /* Turn around the part of the phone you can see, not its cropped middle. */
+  perspective-origin: 50% 260px;
   animation: lp-rise var(--dur-slow) var(--ease-out) both 120ms;
 }
 .lp-float {
@@ -533,8 +539,29 @@
     transform: translate(var(--tx, 0), 0);
   }
 }
-.lp-hero-stage .lp-phone {
-  --tx: -50%;
+/* The turning phone: slices behind the face make its edge, a sheen its glass. */
+.lp-phone-3d {
+  position: relative;
+  transform-origin: 50% 260px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lp-phone-edge,
+.lp-phone-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 52px;
+}
+.lp-phone-edge {
+  background: var(--phone-edge);
+}
+.lp-phone-shine {
+  inset: 11px;
+  border-radius: 42px;
+  pointer-events: none;
+}
+.lp-count {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Phone mockup ---------- */
@@ -1424,7 +1451,11 @@
     width: 300px;
     border-radius: 46px;
   }
-  .lp-phone-screen {
+  .lp-phone-edge {
+    border-radius: 46px;
+  }
+  .lp-phone-screen,
+  .lp-phone-shine {
     border-radius: 36px;
   }
   .lp-section-head {
@@ -1497,7 +1528,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-hero-stage .lp-phone,
+  .lp-phone-spot,
   .lp-float,
   .lp-flow,
   .lp-lock .s-status::before {

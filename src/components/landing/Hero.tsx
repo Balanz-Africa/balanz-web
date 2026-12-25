@@ -1,4 +1,5 @@
 import { BtnArrow, Icon } from "../site/Icon";
+import { Phone3D } from "./Phone3D";
 import { PhoneMock } from "./PhoneMock";
 
 interface HeroProps {
@@ -53,7 +54,9 @@ export function Hero({ onStart, onDownload }: HeroProps) {
           </span>
           <span className="s-status s-status-success">Synced</span>
         </div>
-        <PhoneMock />
+        <Phone3D>
+          <PhoneMock />
+        </Phone3D>
         <div className="lp-float lp-float-b" aria-hidden>
           <span className="lp-float-icon">
             <Icon name="goal" size={18} />
