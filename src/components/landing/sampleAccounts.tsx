@@ -21,7 +21,7 @@ export function AccountRows() {
         <strong>{account.name}</strong>
         <small>{account.meta}</small>
       </span>
-      <span className="lp-row-side">{naira(SAMPLE_AMOUNTS[account.id])}</span>
+      <span className="lp-row-side">{naira(SAMPLE_AMOUNTS[account.id] ?? 0)}</span>
     </div>
   ));
 }

@@ -1,7 +1,8 @@
 // Sample data for the illustrations and the phone demo, not claims. Logos only
 // identify the bank, as in the app: never add wording that suggests a
 // partnership. All can be linked through Mono. Amounts are in naira.
-export type AccountId = "gtbank" | "kuda" | "access" | "wallet";
+type LinkableId = "zenith" | "uba" | "firstbank";
+export type AccountId = "gtbank" | "kuda" | "access" | "wallet" | LinkableId;
 
 export interface SampleAccount {
   id: AccountId;
@@ -18,7 +19,20 @@ export const SAMPLE_ACCOUNTS: SampleAccount[] = [
   { id: "wallet", name: "Balanz wallet", meta: "Ready to spend" },
 ];
 
-export type Amounts = Record<AccountId, number>;
+export interface LinkableAccount extends SampleAccount {
+  id: LinkableId;
+  balance: number;
+}
+
+/** Banks the demo can still link. Their money counts once they are. */
+export const LINKABLE_ACCOUNTS: LinkableAccount[] = [
+  { id: "zenith", name: "Zenith Bank", meta: "••6208 · Synced", logo: "/banks/zenith.png", balance: 84_300 },
+  { id: "uba", name: "UBA", meta: "••3345 · Synced", logo: "/banks/uba.png", balance: 62_750 },
+  { id: "firstbank", name: "First Bank", meta: "••1190 · Synced", logo: "/banks/firstbank.png", balance: 47_900 },
+];
+
+export type Amounts = Record<Exclude<AccountId, LinkableId>, number> &
+  Partial<Record<LinkableId, number>>;
 
 export const SAMPLE_AMOUNTS: Amounts = {
   gtbank: 212_450,

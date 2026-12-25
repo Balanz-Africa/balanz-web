@@ -22,6 +22,7 @@ Floating cards (illustrative):
 Image: the Balanz home screen in a phone: "All your money" total, then the linked banks
 straight under it (GTBank, Kuda, Access Bank and the Balanz wallet; names and
 logos, only to identify each bank). The phone works as a demo: tabs, accounts, add money, send,
-data, airtime and savings. It never asks for a PIN.
-Hint under the buttons: "Or try the phone below. It's a demo with sample money."
+data, airtime and savings. You can also link a bank through Mono, which raises the total.
+It never asks for a PIN or a bank login.
+Hint under the buttons: "Or try the phone below: tap around, or drag to spin it. It's a demo with sample money."
 Mock content is illustrative (name "Tolu", sample amounts), not a claim.

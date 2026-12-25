@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { BtnArrow, Icon } from "../site/Icon";
 import { Phone3D } from "./Phone3D";
 import { PhoneMock } from "./PhoneMock";
+import { naira } from "./sampleData";
 
 interface HeroProps {
   onStart: () => void;
@@ -9,6 +11,8 @@ interface HeroProps {
 
 // Copy: design/copy/hero.md
 export function Hero({ onStart, onDownload }: HeroProps) {
+  const [demo, setDemo] = useState({ banks: 3, saved: 96_000 });
+
   return (
     <section className="lp-hero s-backdrop" aria-labelledby="hero-title">
       <div className="container lp-hero-copy">
@@ -42,7 +46,7 @@ export function Hero({ onStart, onDownload }: HeroProps) {
           </button>
         </div>
         <p className="s-caption lp-demo-hint">
-          Or try the phone below. It's a demo with sample money.
+          Or try the phone below: tap around, or drag to spin it. It's a demo with sample money.
         </p>
       </div>
 
@@ -52,13 +56,13 @@ export function Hero({ onStart, onDownload }: HeroProps) {
             <Icon name="bank" size={18} />
           </span>
           <span>
-            <strong>3 banks linked</strong>
+            <strong>{demo.banks} banks linked</strong>
             <span className="s-caption">Total updated just now</span>
           </span>
           <span className="s-status s-status-success">Synced</span>
         </div>
         <Phone3D>
-          <PhoneMock />
+          <PhoneMock onChange={setDemo} />
         </Phone3D>
         <div className="lp-float lp-float-b" aria-hidden>
           <span className="lp-float-icon">
@@ -66,7 +70,7 @@ export function Hero({ onStart, onDownload }: HeroProps) {
           </span>
           <span>
             <strong>New laptop</strong>
-            <span className="s-caption">₦96,000 of ₦240,000 saved</span>
+            <span className="s-caption">{naira(demo.saved)} of ₦240,000 saved</span>
           </span>
         </div>
       </div>
