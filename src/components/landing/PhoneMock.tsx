@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { Icon, type IconName } from "../site/Icon";
 import { EASE_OUT } from "../site/motion";
 import { CountUp } from "./CountUp";
+import { LinkBankDemo } from "./LinkBankDemo";
 import { AccountIcon } from "./sampleAccounts";
 import {
+  LINKABLE_ACCOUNTS,
   naira,
   SAMPLE_ACCOUNTS,
   SAMPLE_AMOUNTS,
   total,
   type AccountId,
   type Amounts,
+  type LinkableAccount,
+  type SampleAccount,
 } from "./sampleData";
 
 // A small working copy of the app for the hero. Everything happens on the page:
@@ -22,7 +26,8 @@ type FlowId = "add" | "send" | "data" | "airtime" | "save";
 type Screen =
   | { at: Tab }
   | { at: "account"; id: AccountId }
-  | { at: "flow"; flow: FlowId };
+  | { at: "flow"; flow: FlowId }
+  | { at: "link" };
 
 interface Activity {
   icon: IconName;
@@ -140,6 +145,21 @@ const BANK_ACTIVITY: Record<Exclude<AccountId, "wallet">, Activity[]> = {
     { icon: "arrowDownLeft", title: "Transfer in", amount: 50_000 },
     { icon: "arrowUpRight", title: "Rent share", amount: -40_000 },
     { icon: "arrowUpRight", title: "Pharmacy", amount: -4_800 },
+  ],
+  zenith: [
+    { icon: "arrowDownLeft", title: "Freelance work", amount: 60_000 },
+    { icon: "arrowUpRight", title: "Internet", amount: -9_500 },
+    { icon: "arrowUpRight", title: "Groceries", amount: -7_200 },
+  ],
+  uba: [
+    { icon: "arrowDownLeft", title: "From Ada", amount: 15_000 },
+    { icon: "arrowUpRight", title: "Barber", amount: -3_000 },
+    { icon: "arrowUpRight", title: "Books", amount: -6_400 },
+  ],
+  firstbank: [
+    { icon: "arrowDownLeft", title: "Refund", amount: 8_500 },
+    { icon: "arrowUpRight", title: "Electricity", amount: -10_000 },
+    { icon: "arrowUpRight", title: "Cinema", amount: -5_500 },
   ],
 };
 
@@ -348,19 +368,35 @@ function Clock() {
   );
 }
 
-export function PhoneMock() {
+interface PhoneMockProps {
+  /** So the badges beside the phone can keep up with it. */
+  onChange?: (status: { banks: number; saved: number }) => void;
+}
+
+export function PhoneMock({ onChange }: PhoneMockProps) {
   const still = useReducedMotion();
   const [screen, setScreen] = useState<Screen>({ at: "home" });
   const [amounts, setAmounts] = useState<Amounts>(SAMPLE_AMOUNTS);
   const [saved, setSaved] = useState(GOAL.saved);
   const [activity, setActivity] = useState<Activity[]>([]);
   const [hidden, setHidden] = useState(false);
+  const [linked, setLinked] = useState<LinkableAccount[]>([]); // newest first
+  const [fresh, setFresh] = useState<AccountId | null>(null); // lit up on arrival
   const shown = useRef(0);
   const body = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
-  const go = (next: Screen) => {
+  const banks = [...linked, ...SAMPLE_ACCOUNTS.filter((a) => a.id !== "wallet")];
+  const wallet = SAMPLE_ACCOUNTS.find((a) => a.id === "wallet")!;
+  const linkable = LINKABLE_ACCOUNTS.filter((a) => !linked.includes(a));
+
+  useEffect(() => {
+    onChange?.({ banks: banks.length, saved });
+  }, [onChange, banks.length, saved]);
+
+  const go = (next: Screen, arrived: AccountId | null = null) => {
     moved.current = true;
+    setFresh(arrived);
     setScreen(next);
   };
 
@@ -383,14 +419,19 @@ export function PhoneMock() {
     ]);
   };
 
+  const link = useCallback((bank: LinkableAccount) => {
+    setLinked((list) => [bank, ...list]);
+    setAmounts((a) => ({ ...a, [bank.id]: bank.balance }));
+  }, []);
+
   const mask = (text: string) => (hidden ? "₦••••" : text);
 
-  const accountButtons = (
+  const accountButtons = (accounts: SampleAccount[]) => (
     <>
-      {SAMPLE_ACCOUNTS.map((account) => (
+      {accounts.map((account) => (
         <button
           type="button"
-          className="lp-row"
+          className={`lp-row${account.id === fresh ? " is-fresh" : ""}`}
           key={account.id}
           onClick={() => go({ at: "account", id: account.id })}
         >
@@ -399,7 +440,7 @@ export function PhoneMock() {
             <strong>{account.name}</strong>
             <small>{account.meta}</small>
           </span>
-          <span className="lp-row-side">{mask(naira(amounts[account.id]))}</span>
+          <span className="lp-row-side">{mask(naira(amounts[account.id] ?? 0))}</span>
         </button>
       ))}
     </>
@@ -440,7 +481,7 @@ export function PhoneMock() {
         <div className="lp-balance">
           <small>All your money</small>
           <strong>{hidden ? "₦••••••" : <CountUp to={total(amounts)} shown={shown} />}</strong>
-          <small>In 3 banks and your wallet</small>
+          <small>In {banks.length} banks and your wallet</small>
         </div>
         <div className="lp-tiles">
           {QUICK.map((q) => (
@@ -458,8 +499,21 @@ export function PhoneMock() {
           ))}
         </div>
         <div className="lp-activity">
-          <div className="lp-activity-head">Your banks and wallet</div>
-          {accountButtons}
+          <div className="lp-activity-head">
+            {banks.length > 3 ? (
+              <button type="button" className="lp-app-link" onClick={() => go({ at: "accounts" })}>
+                See all {banks.length} banks
+              </button>
+            ) : (
+              "Your banks and wallet"
+            )}
+            {linkable.length > 0 && (
+              <button type="button" className="lp-app-link" onClick={() => go({ at: "link" })}>
+                + Link bank
+              </button>
+            )}
+          </div>
+          {accountButtons([...banks.slice(0, 3), wallet])}
         </div>
       </>
     );
@@ -467,21 +521,26 @@ export function PhoneMock() {
     content = (
       <>
         {heading("Accounts")}
-        <div className="lp-activity">{accountButtons}</div>
+        <div className="lp-activity">{accountButtons([...banks, wallet])}</div>
+        {linkable.length > 0 && (
+          <button type="button" className="lp-app-main" onClick={() => go({ at: "link" })}>
+            Link a bank
+          </button>
+        )}
         <p className="lp-app-note">
           Linked banks are read-only: Balanz can see them but can't move money out.
         </p>
       </>
     );
   } else if (screen.at === "account") {
-    const account = SAMPLE_ACCOUNTS.find((a) => a.id === screen.id)!;
+    const account = [...banks, wallet].find((a) => a.id === screen.id)!;
     const items = screen.id === "wallet" ? activity : BANK_ACTIVITY[screen.id];
     content = (
       <>
         {heading(account.name, "accounts")}
         <div className="lp-app-confirm is-account">
           <AccountIcon account={account} />
-          <strong>{mask(naira(amounts[account.id], true))}</strong>
+          <strong>{mask(naira(amounts[account.id] ?? 0, true))}</strong>
           <p>{account.meta}</p>
         </div>
         <div className="lp-activity">
@@ -517,6 +576,15 @@ export function PhoneMock() {
         <p className="lp-app-note">Move it back to your wallet any time, for free.</p>
       </>
     );
+  } else if (screen.at === "link") {
+    content = (
+      <LinkBankDemo
+        banks={linkable}
+        onBack={() => go({ at: "home" })}
+        onLinked={link}
+        onFinish={() => go({ at: "home" }, linked[0]?.id)}
+      />
+    );
   } else if (screen.at === "flow") {
     const { flow } = screen;
     const home: Screen = { at: flow === "save" ? "savings" : "home" };
@@ -534,7 +602,11 @@ export function PhoneMock() {
   }
 
   const tab: Tab | null =
-    screen.at === "account" ? "accounts" : screen.at === "flow" ? null : screen.at;
+    screen.at === "account"
+      ? "accounts"
+      : screen.at === "flow" || screen.at === "link"
+        ? null
+        : screen.at;
   const key = screen.at === "flow" ? screen.flow : screen.at === "account" ? screen.id : screen.at;
 
   return (
