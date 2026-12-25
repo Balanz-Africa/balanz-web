@@ -27,13 +27,16 @@
 .admin-app .ap-tab {
   border: 0;
   background: none;
+  /* Seven tabs have to fit a small phone. */
+  font-size: 11px;
+  letter-spacing: -0.01em;
 }
 /* Same active pill as the customer tab bar (the reset above would hide it). */
 .admin-app .ap-tab.is-active {
   background: var(--brand-soft);
 }
 .admin-app .ap-tabbar {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 .admin-app .ap-topbar-btn {
   background: var(--card);
@@ -836,10 +839,82 @@
   align-items: center;
   gap: 10px;
 }
-.admin-app .admin-notify .button.dark {
+
+/* Stuck payouts: what Flutterwave said, and what can be done */
+.admin-payout-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  max-width: 260px;
+}
+@media (max-width: 720px) {
+  .admin-payout-actions {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+/* Confirm with a reason */
+.admin-reason-dialog {
+  width: min(100%, 480px);
+}
+.admin-reason-dialog h2 {
+  text-transform: none;
+}
+.admin-reason-text {
+  color: var(--ink-700);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-app .button.dark {
   background: var(--brand-600);
 }
-.admin-app .admin-notify .button:disabled {
+.admin-app .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Customers */
+.admin-search {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 520px;
+  margin-bottom: 20px;
+}
+.admin-search .admin-field {
+  flex: 1;
+  min-width: 0;
+}
+.admin-customer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+}
+.admin-facts dt {
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-facts dd {
+  margin: 2px 0 0;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+.admin-log {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-700);
+  font-size: 14px;
 }

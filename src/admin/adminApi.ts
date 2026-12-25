@@ -1,8 +1,10 @@
 /** Admin API helpers + session storage, layered over the shared request() client. */
 import { request } from "../lib/api";
 import type {
+  AdminCustomerDetail,
   AdminDocumentView,
   AdminKycDocument,
+  AdminPayoutAnswer,
   AdminSession,
   AdminStuckPayout,
   AdminUser,
@@ -169,6 +171,42 @@ export function listStuckPayouts(
   return request<AdminStuckPayout[]>(
     `/admin/payouts/stuck?${query.toString()}`,
     {},
+    token,
+  );
+}
+
+/** Ask Flutterwave about a payout. A clear answer settles or refunds it. */
+export function checkPayout(token: string, payoutId: string): Promise<AdminPayoutAnswer> {
+  return request(`/admin/payouts/${payoutId}/check`, { method: "POST" }, token);
+}
+
+/** Give a payout back to the customer. The server refuses unless Flutterwave never got it. */
+export function refundPayout(
+  token: string,
+  payoutId: string,
+  reason: string,
+): Promise<AdminPayoutAnswer> {
+  return request(
+    `/admin/payouts/${payoutId}/refund`,
+    { method: "POST", body: JSON.stringify({ reason }) },
+    token,
+  );
+}
+
+/** POST, so the email stays out of addresses and logs. */
+export function findCustomer(token: string, email: string): Promise<AdminCustomerDetail> {
+  return request("/admin/customers/find", { method: "POST", body: JSON.stringify({ email }) }, token);
+}
+
+export function setCustomerFrozen(
+  token: string,
+  customerId: string,
+  frozen: boolean,
+  reason: string,
+): Promise<{ frozen: boolean }> {
+  return request(
+    `/admin/customers/${customerId}/freeze`,
+    { method: "POST", body: JSON.stringify({ frozen, reason }) },
     token,
   );
 }

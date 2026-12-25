@@ -120,8 +120,7 @@ export function PrivacyPage() {
               <ul>
                 <li>
                   <strong>Flutterwave</strong> receives your money and sends your withdrawals. It
-                  gets your name, email, payment details and the account you're paying. Once you're
-                  verified, it also gets your BVN or NIN to create your own account number.
+                  gets your name, email, payment details and the account you're paying.
                 </li>
                 <li>
                   <strong>Mono</strong> checks your NIN or BVN and connects the banks you link.
@@ -171,6 +170,10 @@ export function PrivacyPage() {
                 We keep your information while your account is open. After you close it, we keep
                 payment and identity records for <ToConfirm>5 years</ToConfirm>, because Nigerian
                 anti-money-laundering law asks for that, and then delete them.
+              </p>
+              <p>
+                Messages we send you stay in the app for 90 days, and go as soon as you delete your
+                account.
               </p>
               <p>
                 Your name, email address and notification code are removed from your profile as soon as

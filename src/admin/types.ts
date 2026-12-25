@@ -87,6 +87,7 @@ export interface AdminStuckPayout {
   id: string;
   reference: string;
   amountMinor: number;
+  feeMinor?: number;
   amountFormatted: string;
   status: string;
   bankCode: string;
@@ -99,6 +100,42 @@ export interface AdminStuckPayout {
   flwTransferId: string | null;
   ageMinutes: number;
   customer: AdminCustomer | null;
+}
+
+/** What we know about a stuck payout after asking Flutterwave. */
+export interface AdminPayoutAnswer {
+  state: "sent" | "refunded" | "not_taken" | "sending" | "too_soon" | "never_received";
+  message: string;
+  canRefund: boolean;
+}
+
+/** One customer from POST /admin/customers/find (amounts in kobo). */
+export interface AdminCustomerDetail {
+  id: string;
+  email: string;
+  name: string | null;
+  joinedAt: string;
+  emailConfirmed: boolean;
+  level: string;
+  closed: boolean;
+  wallet: { balanceMinor: number; frozen: boolean } | null;
+  savings: { goals: number; savedMinor: number };
+  activity: {
+    id: string;
+    reference: string;
+    type: string;
+    description: string | null;
+    amountMinor: number;
+    balanceAfterMinor: number;
+    at: string;
+  }[];
+  actions: {
+    id: string;
+    action: string;
+    reason: string | null;
+    adminEmail: string | null;
+    at: string;
+  }[];
 }
 
 export interface VtpassBalance {
