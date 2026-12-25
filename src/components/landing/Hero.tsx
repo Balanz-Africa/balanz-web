@@ -42,7 +42,7 @@ export function Hero({ onStart, onDownload }: HeroProps) {
           </button>
         </div>
         <p className="s-caption lp-demo-hint">
-          Or try the phone below. It's a demo with sample money.
+          Or try the phone below: tap around, or drag to spin it. It's a demo with sample money.
         </p>
       </div>
 

@@ -334,6 +334,20 @@ function FlowScreen({
   );
 }
 
+/** The visitor's own time, as on a phone in their hand. */
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span>
+      {now.getHours()}:{String(now.getMinutes()).padStart(2, "0")}
+    </span>
+  );
+}
+
 export function PhoneMock() {
   const still = useReducedMotion();
   const [screen, setScreen] = useState<Screen>({ at: "home" });
@@ -527,8 +541,10 @@ export function PhoneMock() {
     <div className="lp-phone" role="group" aria-label="Demo of the Balanz app with sample money">
       <div className="lp-phone-screen">
         <div className="lp-phone-status" aria-hidden>
-          <span>9:41</span>
-          <span className="lp-phone-notch" />
+          <Clock />
+          <span className="lp-phone-notch">
+            <i />
+          </span>
           <span className="lp-phone-bars">
             <i style={{ height: 4 }} />
             <i style={{ height: 6 }} />
@@ -559,6 +575,7 @@ export function PhoneMock() {
               {t.label}
             </button>
           ))}
+          <span className="lp-phone-homebar" aria-hidden />
         </nav>
       </div>
     </div>

@@ -476,6 +476,7 @@
   margin-top: var(--sp-7);
 }
 .lp-phone-spot {
+  --r: 52px;
   --tx: -50%;
   position: absolute;
   left: 50%;
@@ -537,25 +538,183 @@
     transform: translate(var(--tx, 0), 0);
   }
 }
-/* The turning phone: slices behind the face make its edge, a sheen its glass. */
+/* The phone as an object: a metal wall round the edge, a back, side buttons,
+   glare on the glass and its shadow. Phone3D.tsx places the corner facets. */
 .lp-phone-3d {
+  --d: 24px;
   position: relative;
   transform-style: preserve-3d;
+  transform-origin: 50% 50% calc(var(--d) / -2);
   will-change: transform;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.lp-phone-edge,
-.lp-phone-shine {
+.lp-phone-3d:active {
+  cursor: grabbing;
+}
+/* Every face points outward and hides its back, so the browser never has to work
+   out which one is in front. */
+.lp-phone-wall,
+.lp-phone-back,
+.lp-phone-shine,
+.lp-phone-3d > .lp-phone {
+  backface-visibility: hidden;
+}
+.lp-phone-wall {
+  --wall: calc(var(--d) + 1.5px); /* covers the seams */
+  position: absolute;
+  --metal: color-mix(in srgb, #fff var(--light, 26%), var(--phone-edge));
+  background: linear-gradient(
+    var(--across, to bottom),
+    var(--phone-edge),
+    var(--metal) 22%,
+    var(--metal) 70%,
+    var(--phone-edge)
+  );
+}
+.lp-phone-wall.is-top,
+.lp-phone-wall.is-bottom {
+  left: calc(var(--r) - 1px);
+  right: calc(var(--r) - 1px);
+  height: var(--wall);
+  transform: translateZ(calc(var(--d) / -2)) rotateX(90deg);
+}
+.lp-phone-wall.is-top {
+  --light: 48%;
+  top: calc(var(--wall) / -2);
+}
+.lp-phone-wall.is-bottom {
+  --light: 4%;
+  bottom: calc(var(--wall) / -2);
+  transform: translateZ(calc(var(--d) / -2)) rotateX(-90deg);
+}
+.lp-phone-wall.is-left,
+.lp-phone-wall.is-right {
+  --across: to right;
+  top: calc(var(--r) - 1px);
+  bottom: calc(var(--r) - 1px);
+  width: var(--wall);
+  transform: translateZ(calc(var(--d) / -2)) rotateY(90deg);
+}
+.lp-phone-wall.is-left {
+  left: calc(var(--wall) / -2);
+  transform: translateZ(calc(var(--d) / -2)) rotateY(-90deg);
+}
+.lp-phone-wall.is-right {
+  right: calc(var(--wall) / -2);
+}
+.lp-phone-wall.is-corner {
+  height: var(--wall);
+}
+/* A side button: its long face, then the two thin ones seen from front and back. */
+.lp-phone-key {
+  position: absolute;
+  width: 3px;
+  transform-style: preserve-3d;
+}
+.lp-phone-key.is-left {
+  left: -3px;
+}
+.lp-phone-key.is-right {
+  right: -3px;
+}
+.lp-phone-key i {
   position: absolute;
   inset: 0;
-  border-radius: 52px;
+  border-radius: 1px;
+  background: color-mix(in srgb, #fff 16%, var(--phone-edge));
+  transform: translateZ(-7px);
 }
-.lp-phone-edge {
-  background: var(--phone-edge);
+.lp-phone-key i:nth-child(2) {
+  transform: translateZ(-17px);
+}
+.lp-phone-key i:first-child {
+  left: -5px;
+  right: auto;
+  width: 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #fff 38%, var(--phone-edge));
+  transform: translateZ(-12px) rotateY(90deg);
+}
+.lp-phone-key.is-right i:first-child {
+  left: -2px;
+}
+.lp-phone-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--phone-edge);
+  border-radius: var(--r);
+  background: linear-gradient(150deg, var(--brand-strong), var(--foreground) 85%);
+  transform: translateZ(calc(var(--d) * -1)) rotateY(180deg);
+}
+.lp-phone-back img {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+}
+.lp-phone-cameras {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  width: 124px;
+  height: 124px;
+  border-radius: 34px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+.lp-phone-cameras i {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--phone-edge);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #7dd3fc 0 5%, #1e3a5f 14%, #020617 52%);
+}
+.lp-phone-cameras i:nth-child(1) {
+  left: 10px;
+  top: 10px;
+}
+.lp-phone-cameras i:nth-child(2) {
+  left: 10px;
+  bottom: 10px;
+}
+.lp-phone-cameras i:nth-child(3) {
+  right: 10px;
+  top: 38px;
+}
+.lp-phone-cameras b {
+  position: absolute;
+  right: 26px;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fef9c3;
 }
 .lp-phone-shine {
+  position: absolute;
   inset: 11px;
-  border-radius: 42px;
+  border-radius: calc(var(--r) - 10px);
   pointer-events: none;
+}
+.lp-phone-cast {
+  position: absolute;
+  inset: 90px 6px -14px;
+  border-radius: var(--r);
+  background: rgb(3 105 161 / 0.3);
+  filter: blur(30px);
+}
+.lp-phone-floor {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -46px;
+  height: 44px;
+  background: radial-gradient(closest-side, rgb(15 23 42 / 0.34), transparent);
 }
 .lp-count {
   font-variant-numeric: tabular-nums;
@@ -565,8 +724,12 @@
 .lp-phone {
   width: 336px;
   padding: 11px;
-  border-radius: 52px;
+  border-radius: var(--r);
   background: var(--foreground);
+  box-shadow: inset 0 0 0 1.5px var(--phone-edge);
+}
+/* Reduced motion: no 3D body, so the face carries the shadow. */
+.lp-phone-spot > .lp-phone {
   box-shadow: var(--shadow-phone);
 }
 .lp-phone-screen {
@@ -594,6 +757,23 @@
 .lp-phone-notch {
   width: 96px;
   height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--foreground);
+}
+.lp-phone-notch i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: 7.5px 9px 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #38bdf8 0 8%, #1e3a5f 26%, #0b1220 70%);
+}
+.lp-phone-homebar {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 112px;
+  height: 4px;
+  margin-top: 5px;
   border-radius: var(--r-pill);
   background: var(--foreground);
 }
@@ -896,7 +1076,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0 -16px;
-  padding: 6px 16px 14px;
+  padding: 6px 16px 6px;
   border-top: 1px solid var(--border);
   background: var(--card);
 }
@@ -1667,15 +1847,13 @@
   .lp-phone button.lp-row {
     padding-block: 6px;
   }
+  .lp-phone-spot {
+    --r: 46px;
+  }
   .lp-phone {
     width: 300px;
-    border-radius: 46px;
   }
-  .lp-phone-edge {
-    border-radius: 46px;
-  }
-  .lp-phone-screen,
-  .lp-phone-shine {
+  .lp-phone-screen {
     border-radius: 36px;
   }
   .lp-section-head {
