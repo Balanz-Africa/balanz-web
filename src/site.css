@@ -1036,6 +1036,55 @@
 .lp-app-dots i:nth-child(4) {
   transition-delay: 600ms;
 }
+.lp-app-promises {
+  display: grid;
+  gap: 10px;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  text-align: left;
+  color: var(--foreground);
+}
+.lp-app-promises li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lp-app-promises svg {
+  color: var(--brand-strong);
+}
+.lp-app-loading {
+  width: 100%;
+  height: 4px;
+  margin: var(--sp-3) 0 var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  overflow: hidden;
+}
+.lp-app-loading i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-strong);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.lp-app-loading[data-on="true"] i {
+  transform: none;
+  transition: transform 1.4s var(--ease-out);
+}
+/* A bank that was just linked lights up as it joins the list. */
+.lp-phone .lp-row.is-fresh {
+  animation: lp-fresh 2.4s var(--ease-out);
+}
+@keyframes lp-fresh {
+  0%,
+  45% {
+    background-color: var(--brand-soft);
+    box-shadow: 0 0 0 6px var(--brand-soft);
+  }
+}
 .lp-app-bar {
   width: 100%;
   height: 8px;
@@ -1928,6 +1977,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-phone-spot,
   .lp-float,
+  .lp-phone .lp-row.is-fresh,
   .lp-flow,
   .lp-lock .s-status::before {
     animation: none;
