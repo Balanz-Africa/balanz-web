@@ -1,4 +1,6 @@
+import { m } from "framer-motion";
 import { Icon, type IconName } from "../site/Icon";
+import { useRise } from "../site/motion";
 
 // Copy: design/copy/problem.md
 const PILLS: { x: number; y: number; icon: IconName; title: string; caption: string }[] = [
@@ -14,8 +16,10 @@ const FLOWS = [
 ];
 
 function ProblemArt() {
+  const rise = useRise();
   return (
-    <svg
+    <m.svg
+      {...rise(2)}
       className="lp-problem-art"
       viewBox="0 0 520 380"
       role="img"
@@ -45,15 +49,16 @@ function ProblemArt() {
       <text x="432" y="300" textAnchor="middle" className="pa-title">
         All your money in Balanz
       </text>
-    </svg>
+    </m.svg>
   );
 }
 
 export function Problem() {
+  const rise = useRise();
   return (
     <section className="s-section lp-problem" aria-labelledby="problem-title">
       <div className="container lp-split">
-        <div>
+        <m.div {...rise()}>
           <span className="s-kicker">The problem</span>
           <h2 id="problem-title" className="s-h2">
             Your money lives in five different apps.
@@ -63,7 +68,7 @@ export function Problem() {
             a USSD code for data. To know what you actually have, you open them one by one
             and add it up in your head.
           </p>
-        </div>
+        </m.div>
         <ProblemArt />
       </div>
     </section>

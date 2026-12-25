@@ -208,7 +208,7 @@ function PayoutActions({
         </button>
       ) : settled ? null : (
         <button className="button secondary" type="button" onClick={onCheck} disabled={disabled}>
-          {checking ? "Checking…" : answer ? "Check again" : "Check with Flutterwave"}
+          {checking ? "Checking…" : answer ? "Check again" : "Check now"}
         </button>
       )}
       {payout.flwTransferId ? (

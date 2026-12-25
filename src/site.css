@@ -707,11 +707,15 @@
   background: var(--muted);
   color: var(--brand-strong);
 }
-/* A bank, by its initials; its colour is set inline. */
+/* A bank's logo, always on white: logos are drawn for it. */
 .lp-bank {
-  color: var(--on-brand);
-  font-size: 11px;
-  font-weight: 500;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.lp-bank img {
+  width: 66%;
+  height: 66%;
+  object-fit: contain;
 }
 .lp-row-main {
   flex: 1;
@@ -2653,6 +2657,50 @@
   color: var(--foreground);
   white-space: nowrap;
 }
+/* A bank's logo, or its initial. Always on white: logos are drawn for it. */
+.ap-bank-logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: #fff;
+  overflow: hidden;
+}
+.ap-bank-logo img {
+  width: 66%;
+  height: 66%;
+  object-fit: contain;
+}
+.ap-bank-logo.is-initial {
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 15px;
+  font-weight: 500;
+}
+.ap-choices .ap-chips .ap-bank-logo.is-small {
+  width: 26px;
+  height: 26px;
+  margin-left: -6px;
+  font-size: 12px;
+}
+/* On phones the bank goes under the name, so the name isn't cut short. */
+@media (max-width: 520px) {
+  .ap-choices .ap-chips button:has(.ap-bank-logo ~ small) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--sp-2);
+    height: auto;
+    padding-block: 6px;
+    text-align: left;
+  }
+  .ap-choices .ap-chips button:has(small) .ap-bank-logo {
+    grid-row: 1 / 3;
+  }
+}
 /* Data tile is narrow after the repositioning: keep its mock inside the panel. */
 .lp-tile:not(.lp-tile-wide) .lp-field-mock .s-caption {
   display: none;
@@ -3081,7 +3129,13 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--sp-4);
 }
+/* A long bank name must not push the field past its card. */
+.ap-form-grid .s-field {
+  min-width: 0;
+}
 .ap-select {
+  width: 100%;
+  min-width: 0;
   height: 52px;
   padding: 0 var(--sp-5);
   border: 1px solid var(--border);
@@ -3536,4 +3590,41 @@
   font-weight: 600;
   color: var(--brand-strong);
   letter-spacing: 0.02em;
+}
+
+/* Password field with show/hide toggle (PasswordInput) */
+.pw-input {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.pw-input input {
+  width: 100%;
+  padding-right: 52px;
+}
+.s-field .pw-input input {
+  padding-right: 52px;
+}
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.pw-toggle:hover {
+  color: var(--foreground);
+}
+.pw-toggle:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 0;
 }

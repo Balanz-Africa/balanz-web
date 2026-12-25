@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { request } from "../lib/api";
 import { AuthLayout, FormAlert } from "./AuthLayout";
 import { BtnArrow, Icon } from "./site/Icon";
+import { PasswordInput } from "./PasswordInput";
 
 const MISMATCH = "Passwords do not match.";
 
@@ -58,10 +59,9 @@ export function ResetPasswordScreen({
         </div>
         <label className="s-field">
           New password
-          <input
+          <PasswordInput
             required
             minLength={8}
-            type="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}
@@ -70,10 +70,9 @@ export function ResetPasswordScreen({
         </label>
         <label className={error === MISMATCH ? "s-field is-error" : "s-field"}>
           Confirm new password
-          <input
+          <PasswordInput
             required
             minLength={8}
-            type="password"
             autoComplete="new-password"
             placeholder="Type it again"
             value={confirmPassword}

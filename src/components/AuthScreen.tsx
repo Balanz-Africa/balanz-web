@@ -4,6 +4,7 @@ import { ApiError, request } from "../lib/api";
 import { AuthLayout, FormAlert } from "./AuthLayout";
 import { BtnArrow } from "./site/Icon";
 import type { AuthPayload, Screen } from "../types/balanz";
+import { PasswordInput } from "./PasswordInput";
 
 interface AuthScreenProps {
   mode: Extract<Screen, "signin" | "signup">;
@@ -131,10 +132,9 @@ export function AuthScreen({
         </label>
         <label className="s-field">
           Password
-          <input
+          <PasswordInput
             required
             minLength={8}
-            type="password"
             autoComplete={isSignIn ? "current-password" : "new-password"}
             placeholder={isSignIn ? "Your password" : "At least 8 characters"}
             value={form.password}

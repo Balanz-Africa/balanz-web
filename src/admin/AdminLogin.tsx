@@ -4,6 +4,7 @@ import { ApiError } from "../lib/api";
 import { AuthLayout } from "../components/AuthLayout";
 import { adminLogin } from "./adminApi";
 import type { AdminSession } from "./types";
+import { PasswordInput } from "../components/PasswordInput";
 
 interface AdminLoginProps {
   onSignedIn: (session: AdminSession) => void;
@@ -51,9 +52,8 @@ export default function AdminLogin({ onSignedIn }: AdminLoginProps) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <input
+        <PasswordInput
           required
-          type="password"
           autoComplete="current-password"
           placeholder="Password"
           value={password}

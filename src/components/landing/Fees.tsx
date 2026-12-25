@@ -1,3 +1,6 @@
+import { m } from "framer-motion";
+import { useRise } from "../site/motion";
+
 // Copy: design/copy/fees.md. Real fees only. The withdrawal fee is set in
 // balanz-backend (PAYOUT_FEE_MINOR, PAYOUT_FREE_PER_DAY); change both together,
 // along with the Terms page.
@@ -25,10 +28,11 @@ const FEES: { what: string; note: string; price: string }[] = [
 ];
 
 export function Fees() {
+  const rise = useRise();
   return (
     <section id="fees" className="s-section lp-fees-section" aria-labelledby="fees-title">
       <div className="container lp-fees">
-        <div>
+        <m.div {...rise()}>
           <span className="s-kicker">Fees</span>
           <h2 id="fees-title" className="s-h2">
             One small fee. You see it before you pay.
@@ -44,8 +48,8 @@ export function Fees() {
               </li>
             ))}
           </ol>
-        </div>
-        <dl className="lp-fee-list">
+        </m.div>
+        <m.dl className="lp-fee-list" {...rise(1)}>
           {FEES.map((fee) => (
             <div key={fee.what}>
               <dt>
@@ -55,7 +59,7 @@ export function Fees() {
               <dd>{fee.price}</dd>
             </div>
           ))}
-        </dl>
+        </m.dl>
       </div>
     </section>
   );

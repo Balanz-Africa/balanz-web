@@ -134,7 +134,7 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
       ) : null}
 
       <div className="admin-table-wrap">
-        <table className="admin-table admin-table--dense">
+        <table className="admin-table admin-table--dense admin-table--cards">
           <thead>
             <tr>
               <th>Order</th>
@@ -158,13 +158,13 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                     <div className="admin-mono admin-strong admin-nowrap">{order.reference}</div>
                     <div className="admin-sub">{formatDate(order.createdAt)}</div>
                   </td>
-                  <td>
+                  <td data-label="Customer">
                     <div>{order.customer.email ?? "—"}</div>
                     {order.customer.name ? (
                       <div className="admin-sub">{order.customer.name}</div>
                     ) : null}
                   </td>
-                  <td>
+                  <td data-label="Product">
                     <div className="admin-strong">
                       {order.type === "electricity" || order.type === "tv"
                         ? order.type === "tv"
@@ -176,9 +176,9 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                       <div className="admin-sub admin-mono">{order.plan}</div>
                     ) : null}
                   </td>
-                  <td className="admin-mono">{order.recipient}</td>
-                  <td className="admin-num admin-strong">{order.amountFormatted}</td>
-                  <td>
+                  <td data-label="Recipient" className="admin-mono">{order.recipient}</td>
+                  <td data-label="Amount" className="admin-num admin-strong">{order.amountFormatted}</td>
+                  <td data-label="Status">
                     <span
                       className={`admin-status admin-status--${order.status}`}
                       title={STATUS_HINT[order.status]}
@@ -196,7 +196,7 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                       </div>
                     ) : null}
                   </td>
-                  <td className="admin-mono admin-sub">
+                  <td data-label="Provider ref" className="admin-mono admin-sub">
                     {order.providerReference ?? "—"}
                   </td>
                 </tr>

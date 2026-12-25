@@ -104,7 +104,7 @@ export default function KycQueue({ token, onAuthError }: KycQueueProps) {
       {error ? <output className="admin-error">{error}</output> : null}
 
       <div className="admin-table-wrap">
-        <table className="admin-table">
+        <table className="admin-table admin-table--cards">
           <thead>
             <tr>
               <th>Type</th>
@@ -120,15 +120,15 @@ export default function KycQueue({ token, onAuthError }: KycQueueProps) {
                 <td className="admin-cap">
                   {doc.document_type.replace(/_/g, " ")}
                 </td>
-                <td>
+                <td data-label="Owner">
                   {doc.owner_email ?? (
                     <span className="admin-mono" title={doc.user_id}>
                       {doc.user_id.slice(0, 8)}…
                     </span>
                   )}
                 </td>
-                <td>{doc.original_filename ?? "—"}</td>
-                <td>{formatDate(doc.created_at)}</td>
+                <td data-label="Filename">{doc.original_filename ?? "—"}</td>
+                <td data-label="Uploaded">{formatDate(doc.created_at)}</td>
                 <td className="admin-row-action">
                   <button
                     className="text-button"
