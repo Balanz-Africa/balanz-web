@@ -1,7 +1,8 @@
 import { m } from "framer-motion";
 import { Icon, type IconName } from "../site/Icon";
 import { useGrow, useRise } from "../site/motion";
-import { AccountRows, SAMPLE_TOTAL } from "./sampleAccounts";
+import { AccountRows } from "./sampleAccounts";
+import { naira, SAMPLE_AMOUNTS, total } from "./sampleData";
 
 // Copy: design/copy/solution.md. Mock amounts and numbers are illustrative.
 
@@ -104,7 +105,7 @@ function AccountsArt() {
       <div className="lp-history">
         <div className="lp-accounts-total">
           <span className="s-caption">All your money</span>
-          <strong>{SAMPLE_TOTAL}</strong>
+          <strong>{naira(total(SAMPLE_AMOUNTS), true)}</strong>
         </div>
         <AccountRows />
       </div>

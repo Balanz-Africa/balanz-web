@@ -41,6 +41,9 @@ export function Hero({ onStart, onDownload }: HeroProps) {
             Use it on the web
           </button>
         </div>
+        <p className="s-caption lp-demo-hint">
+          Or try the phone below. It's a demo with sample money.
+        </p>
       </div>
 
       <div className="lp-hero-stage">

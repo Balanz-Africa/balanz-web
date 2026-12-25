@@ -18,7 +18,8 @@ const EDGE = Array.from({ length: 13 }, (_, i) => i + 1);
 /**
  * Turns the phone in 3D: it sways slowly, swings round as you scroll and leans
  * toward the mouse. CSS transforms only, no 3D library. Flat and still for
- * people who ask for reduced motion.
+ * people who ask for reduced motion. While someone uses the phone it faces them
+ * and holds still, so its buttons are easy to hit.
  */
 export function Phone3D({ children }: { children: ReactNode }) {
   const still = useReducedMotion();
@@ -30,13 +31,14 @@ export function Phone3D({ children }: { children: ReactNode }) {
   const mouseX = useMotionValue(0); // -1 (left) to 1 (right)
   const mouseY = useMotionValue(0);
   const sway = useMotionValue(0);
+  const loose = useMotionValue(1); // 0 while the phone is being used
 
   const rotateY = useSpring(
-    useTransform(() => turn.get() + mouseX.get() * 12 + sway.get() * 4),
+    useTransform(() => loose.get() * (turn.get() + mouseX.get() * 12 + sway.get() * 4)),
     SPRING,
   );
   const rotateX = useSpring(
-    useTransform(() => 7 - mouseY.get() * 7 + sway.get() * 1.5),
+    useTransform(() => loose.get() * (7 - mouseY.get() * 7 + sway.get() * 1.5)),
     SPRING,
   );
   const shineX = useTransform(rotateY, [-35, 35], [-20, 120]);
@@ -54,18 +56,33 @@ export function Phone3D({ children }: { children: ReactNode }) {
       mouseX.set((event.clientX / window.innerWidth) * 2 - 1);
       mouseY.set((event.clientY / window.innerHeight) * 2 - 1);
     };
+    // Touch has no hover: a tap on the phone holds it, a tap elsewhere lets go.
+    const tap = (event: PointerEvent) =>
+      loose.set(ref.current?.contains(event.target as Node) ? 0 : 1);
     window.addEventListener("pointermove", follow, { passive: true });
+    window.addEventListener("pointerdown", tap, { passive: true });
     return () => {
       swaying.stop();
       window.removeEventListener("pointermove", follow);
+      window.removeEventListener("pointerdown", tap);
     };
-  }, [still, inView, sway, mouseX, mouseY]);
+  }, [still, inView, sway, mouseX, mouseY, loose]);
 
   if (still) return <div className="lp-phone-spot">{children}</div>;
 
   return (
     <div className="lp-phone-spot" ref={ref}>
-      <m.div className="lp-phone-3d" style={{ rotateX, rotateY }}>
+      <m.div
+        className="lp-phone-3d"
+        style={{ rotateX, rotateY }}
+        onPointerEnter={() => loose.set(0)}
+        onPointerLeave={(event) => event.pointerType === "mouse" && loose.set(1)}
+        onFocus={() => loose.set(0)}
+        onBlur={(event) => {
+          const next = event.relatedTarget;
+          if (next && !event.currentTarget.contains(next as Node)) loose.set(1);
+        }}
+      >
         {EDGE.map((n) => (
           <i key={n} className="lp-phone-edge" style={{ transform: `translateZ(${n * -2}px)` }} />
         ))}
