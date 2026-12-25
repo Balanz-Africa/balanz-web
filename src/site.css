@@ -60,6 +60,7 @@
 
   /* Elevation (phone + floating header only, never on hover) */
   --shadow-phone: 0 50px 90px -40px rgb(3 105 161 / 0.45), 0 0 0 1px rgb(15 23 42 / 0.08);
+  --phone-edge: #475569;
   --shadow-header: 0 12px 32px -20px rgb(15 23 42 / 0.28);
 
   /* Motion */
@@ -440,6 +441,8 @@
    Hero
    ============================================================ */
 .lp-hero {
+  /* clip, not hidden: nothing can scroll the phone sideways inside it. */
+  overflow: clip;
   padding-top: 168px;
   text-align: center;
 }
@@ -469,15 +472,16 @@
 }
 .lp-hero-stage {
   position: relative;
-  height: 520px;
-  margin-top: var(--sp-8);
-  overflow: hidden;
+  height: 750px;
+  margin-top: var(--sp-7);
 }
-.lp-hero-stage .lp-phone {
+.lp-phone-spot {
+  --tx: -50%;
   position: absolute;
   left: 50%;
   top: 0;
   transform: translateX(-50%);
+  perspective: 1300px;
   animation: lp-rise var(--dur-slow) var(--ease-out) both 120ms;
 }
 .lp-float {
@@ -533,8 +537,28 @@
     transform: translate(var(--tx, 0), 0);
   }
 }
-.lp-hero-stage .lp-phone {
-  --tx: -50%;
+/* The turning phone: slices behind the face make its edge, a sheen its glass. */
+.lp-phone-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lp-phone-edge,
+.lp-phone-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 52px;
+}
+.lp-phone-edge {
+  background: var(--phone-edge);
+}
+.lp-phone-shine {
+  inset: 11px;
+  border-radius: 42px;
+  pointer-events: none;
+}
+.lp-count {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Phone mockup ---------- */
@@ -547,8 +571,10 @@
 }
 .lp-phone-screen {
   position: relative;
-  height: 660px;
-  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  height: 664px;
+  padding: 14px 16px 0;
   border-radius: 42px;
   background: var(--muted);
   overflow: hidden;
@@ -650,7 +676,7 @@
   gap: 8px;
   margin-top: var(--sp-4);
 }
-.lp-tiles span {
+.lp-tiles button {
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -671,6 +697,224 @@
   background: var(--brand-soft);
   color: var(--brand-strong);
 }
+/* ---------- The phone as a working demo ---------- */
+.lp-demo-hint {
+  margin-top: var(--sp-4);
+}
+.lp-phone button {
+  font-family: var(--font-site);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lp-phone button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lp-phone button:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
+.lp-app-body > :is(.lp-balance, .lp-tiles, .lp-activity) {
+  margin-top: var(--sp-3);
+}
+.lp-app-body {
+  flex: 1;
+  min-height: 0;
+  outline: none;
+}
+.lp-phone button.lp-row {
+  width: 100%;
+  border-width: 1px 0 0;
+  border-style: solid;
+  border-color: var(--border);
+  background: none;
+  text-align: left;
+}
+.lp-phone .lp-activity > button.lp-row:first-child {
+  border-top: 0;
+}
+.lp-phone .lp-row-side.is-in {
+  color: var(--status-success);
+}
+.lp-app-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  margin-top: var(--sp-4);
+}
+.lp-app-head strong {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lp-app-choice {
+  margin-top: var(--sp-5);
+}
+.lp-app-choice small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.lp-app-choice > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.lp-app-choice button {
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lp-app-choice button[aria-pressed="true"] {
+  border-color: var(--brand-strong);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+}
+.lp-app-note {
+  margin-top: var(--sp-3);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.lp-app-link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand-strong);
+}
+.lp-app-main {
+  width: 100%;
+  height: 46px;
+  margin-top: var(--sp-4);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--brand-strong);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--on-brand);
+}
+.lp-app-confirm {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: var(--sp-5);
+  padding: var(--sp-5) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  text-align: center;
+}
+.lp-app-confirm.is-account {
+  margin-top: var(--sp-4);
+}
+.lp-app-confirm .lp-row-icon {
+  width: 44px;
+  height: 44px;
+}
+.lp-app-confirm strong {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.lp-app-confirm p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.lp-app-confirm small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.lp-app-dots {
+  display: flex;
+  gap: 12px;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.lp-app-dots i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--brand-strong);
+  border-radius: var(--r-pill);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.lp-app-dots[data-on="true"] i {
+  background: var(--brand-strong);
+}
+.lp-app-dots i:nth-child(2) {
+  transition-delay: 200ms;
+}
+.lp-app-dots i:nth-child(3) {
+  transition-delay: 400ms;
+}
+.lp-app-dots i:nth-child(4) {
+  transition-delay: 600ms;
+}
+.lp-app-bar {
+  width: 100%;
+  height: 8px;
+  margin-top: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  overflow: hidden;
+}
+.lp-app-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand-strong);
+}
+.lp-app-done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 110px;
+  text-align: center;
+}
+.lp-app-done > span {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-pill);
+  background: var(--status-success-bg);
+  color: var(--status-success);
+}
+.lp-app-done strong {
+  margin-top: var(--sp-3);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lp-app-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 -16px;
+  padding: 6px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+.lp-app-tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.lp-app-tabs button[aria-current="page"] {
+  color: var(--brand-strong);
+}
+
 .lp-activity {
   margin-top: var(--sp-4);
   padding: var(--sp-2) var(--sp-4);
@@ -1417,14 +1661,21 @@
     max-width: 340px;
   }
   .lp-hero-stage {
-    height: 510px;
-    margin-top: var(--sp-7);
+    height: 730px;
+    margin-top: var(--sp-6);
+  }
+  .lp-phone button.lp-row {
+    padding-block: 6px;
   }
   .lp-phone {
     width: 300px;
     border-radius: 46px;
   }
-  .lp-phone-screen {
+  .lp-phone-edge {
+    border-radius: 46px;
+  }
+  .lp-phone-screen,
+  .lp-phone-shine {
     border-radius: 36px;
   }
   .lp-section-head {
@@ -1497,7 +1748,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-hero-stage .lp-phone,
+  .lp-phone-spot,
   .lp-float,
   .lp-flow,
   .lp-lock .s-status::before {
