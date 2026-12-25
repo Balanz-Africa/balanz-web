@@ -1,4 +1,6 @@
+import { m } from "framer-motion";
 import { Icon, type IconName } from "../site/Icon";
+import { useGrow, useRise } from "../site/motion";
 import { AccountRows, SAMPLE_TOTAL } from "./sampleAccounts";
 
 // Copy: design/copy/solution.md. Mock amounts and numbers are illustrative.
@@ -61,6 +63,7 @@ function WalletArt() {
 }
 
 function GoalArt() {
+  const grow = useGrow();
   const pct = 0.64;
   const r = 34;
   const c = 2 * Math.PI * r;
@@ -69,17 +72,19 @@ function GoalArt() {
       <div className="lp-goal">
         <svg className="lp-goal-ring" width="92" height="92" viewBox="0 0 92 92">
           <circle cx="46" cy="46" r={r} fill="none" strokeWidth="9" style={{ stroke: "var(--brand-soft)" }} />
-          <circle
-            cx="46"
-            cy="46"
-            r={r}
-            fill="none"
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeDasharray={`${c * pct} ${c}`}
-            transform="rotate(-90 46 46)"
-            style={{ stroke: "var(--brand-strong)" }}
-          />
+          <g transform="rotate(-90 46 46)">
+            <m.circle
+              cx="46"
+              cy="46"
+              r={r}
+              fill="none"
+              strokeWidth="9"
+              strokeLinecap="round"
+              strokeDasharray={c}
+              style={{ stroke: "var(--brand-strong)" }}
+              {...grow({ strokeDashoffset: c }, { strokeDashoffset: c * (1 - pct) })}
+            />
+          </g>
           <text x="46" y="51" textAnchor="middle" style={{ fill: "var(--foreground)", fontSize: 15, fontWeight: 500 }}>
             64%
           </text>
@@ -116,12 +121,16 @@ const BARS = [
 ];
 
 function InsightsArt() {
+  const grow = useGrow();
   return (
     <div className="lp-tile-art" aria-hidden>
       <div className="lp-insight-bars">
-        {BARS.map((b) => (
+        {BARS.map((b, i) => (
           <span key={b.label}>
-            <i style={{ height: `${Math.round(b.pct * 100)}%` }} />
+            <m.i
+              style={{ height: `${Math.round(b.pct * 100)}%`, originY: 1 }}
+              {...grow({ scaleY: 0 }, { scaleY: 1 }, i)}
+            />
             <small>{b.label}</small>
           </span>
         ))}
@@ -131,10 +140,11 @@ function InsightsArt() {
 }
 
 export function Features() {
+  const rise = useRise();
   return (
     <section id="features" className="s-section lp-bento-section" aria-labelledby="features-title">
       <div className="container">
-        <div className="lp-section-head">
+        <m.div className="lp-section-head" {...rise()}>
           <div>
             <span className="s-kicker">What you can do</span>
             <h2 id="features-title" className="s-h2">
@@ -145,10 +155,10 @@ export function Features() {
             Link your banks to see the full picture, then use your Balanz wallet for the
             everyday stuff.
           </p>
-        </div>
+        </m.div>
 
         <div className="lp-bento">
-          <article className="lp-tile lp-tile-wide lp-tile-row">
+          <m.article className="lp-tile lp-tile-wide lp-tile-row" {...rise()}>
             <div className="lp-tile-text">
               <span className="lp-tile-icon">
                 <Icon name="bank" size={20} />
@@ -161,9 +171,9 @@ export function Features() {
               </p>
             </div>
             <AccountsArt />
-          </article>
+          </m.article>
 
-          <article className="lp-tile">
+          <m.article className="lp-tile" {...rise(0)}>
             <WalletArt />
             <div className="lp-tile-text">
               <h3>Balanz wallet</h3>
@@ -172,9 +182,9 @@ export function Features() {
                 Nigerian bank account.
               </p>
             </div>
-          </article>
+          </m.article>
 
-          <article className="lp-tile">
+          <m.article className="lp-tile" {...rise(1)}>
             <TopUpArt />
             <div className="lp-tile-text">
               <h3>Data and airtime</h3>
@@ -183,9 +193,9 @@ export function Features() {
                 your PIN.
               </p>
             </div>
-          </article>
+          </m.article>
 
-          <article className="lp-tile">
+          <m.article className="lp-tile" {...rise(0)}>
             <GoalArt />
             <div className="lp-tile-text">
               <h3>Savings goals</h3>
@@ -194,9 +204,9 @@ export function Features() {
                 when you need it.
               </p>
             </div>
-          </article>
+          </m.article>
 
-          <article className="lp-tile">
+          <m.article className="lp-tile" {...rise(1)}>
             <InsightsArt />
             <div className="lp-tile-text">
               <h3 className="lp-tile-title-row">
@@ -205,7 +215,7 @@ export function Features() {
               </h3>
               <p>See where your money goes, by category and over time.</p>
             </div>
-          </article>
+          </m.article>
         </div>
       </div>
     </section>

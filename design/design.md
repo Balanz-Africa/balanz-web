@@ -92,6 +92,9 @@ Named effects:
 - Button arrow slides 4px right on hover, `--dur-fast` `--ease-out`.
 - Text links: underline grows from left, `--dur-base`.
 - Phone rises 24px and fades in on load, `--dur-slow`.
+- Landing sections and cards rise 24px and fade in once when scrolled to, `--dur-slow`,
+  staggered 80ms (framer-motion, `src/components/site/motion.ts`).
+- Savings ring fills and Insights bars grow once when scrolled to, 900ms.
 - FAQ chevron rotates 180° on open, `--dur-base`.
 - Lockout dot pulses once every 2s on the keypad illustration.
 - All of the above are disabled under `prefers-reduced-motion: reduce`.

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { ApiError } from "../../lib/api";
 import { checkAmount, formatDate, formatKobo, nairaToKobo } from "../../lib/format";
 import type { BalanzRecipient, Bank, BankRecipient, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
+import { BankLogo } from "./BankLogo";
 import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
 import { FundWallet } from "./FundWallet";
@@ -19,7 +20,7 @@ function Choices({
   items,
 }: {
   label: string;
-  items: { key: string; text: string; detail?: string; onPick: () => void }[];
+  items: { key: string; text: string; detail?: string; logo?: ReactNode; onPick: () => void }[];
 }) {
   if (items.length === 0) return null;
   return (
@@ -28,6 +29,7 @@ function Choices({
       <div className="ap-chips">
         {items.map((item) => (
           <button key={item.key} type="button" onClick={item.onPick}>
+            {item.logo}
             <span>{item.text}</span>
             {item.detail && <small>{item.detail}</small>}
           </button>
@@ -305,6 +307,7 @@ function Withdraw() {
               key: p.bankCode + p.accountNumber,
               text: p.accountName,
               detail: `${p.bankName ?? "Bank"} ··${p.accountNumber.slice(-4)}`,
+              logo: <BankLogo small bankName={p.bankName} bankCode={p.bankCode} />,
               onPick: () => {
                 setAccountNumber(p.accountNumber);
                 setBankCode(p.bankCode);
@@ -352,6 +355,7 @@ function Withdraw() {
             items={(suggested.data ?? []).map((b) => ({
               key: b.code,
               text: b.name,
+              logo: <BankLogo small bankName={b.name} bankCode={b.code} />,
               onPick: () => setBankCode(b.code),
             }))}
           />
@@ -361,9 +365,7 @@ function Withdraw() {
         {resolved && (
           <>
             <div className="ap-account">
-              <span className="ap-icon-well">
-                <Icon name="check" size={16} />
-              </span>
+              <BankLogo bankName={resolved.bankName} bankCode={bankCode} />
               <span className="ap-account-main">
                 <strong>{resolved.accountName}</strong>
                 <span className="s-caption">
@@ -486,9 +488,7 @@ function Withdraw() {
               const st = payoutStatus(p);
               return (
                 <li key={p.id}>
-                  <span className="ap-icon-well">
-                    <Icon name="bank" size={16} />
-                  </span>
+                  <BankLogo bankName={p.bankName} bankCode={p.bankCode} />
                   <span className="ap-activity-main">
                     <strong>{p.accountName ?? p.accountNumber}</strong>
                     <span className="s-caption">

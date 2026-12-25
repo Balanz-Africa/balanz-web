@@ -1,3 +1,6 @@
+import { m } from "framer-motion";
+import { useRise } from "../site/motion";
+
 // Copy: design/copy/how-it-works.md
 const STEPS = [
   { title: "Create your account", body: "Sign up and confirm your email." },
@@ -12,26 +15,27 @@ const STEPS = [
 ];
 
 export function Steps() {
+  const rise = useRise();
   return (
     <section id="how-it-works" className="s-section" aria-labelledby="steps-title">
       <div className="container">
         <div className="lp-section-head">
-          <div>
+          <m.div {...rise()}>
             <span className="s-kicker">How it works</span>
             <h2 id="steps-title" className="s-h2">
               Up and running in three steps.
             </h2>
-          </div>
+          </m.div>
         </div>
         <ol className="lp-steps">
           {STEPS.map((step, i) => (
-            <li key={step.title}>
+            <m.li key={step.title} {...rise(i + 1)}>
               <span className="lp-step-num" aria-hidden>
                 0{i + 1}
               </span>
               <h3>{step.title}</h3>
               <p>{step.body}</p>
-            </li>
+            </m.li>
           ))}
         </ol>
       </div>

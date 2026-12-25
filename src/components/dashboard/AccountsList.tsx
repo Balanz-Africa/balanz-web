@@ -1,6 +1,7 @@
 import { formatKobo, timeAgo } from "../../lib/format";
 import { Icon } from "../site/Icon";
 import { useBalancePrivacy } from "./balancePrivacy";
+import { BankLogo } from "./BankLogo";
 import { useDash } from "./DashboardContext";
 import { HideBalanceButton } from "./HideBalanceButton";
 import { ErrorAlert, Skeletons } from "./ui";
@@ -25,9 +26,7 @@ export function AccountsList({ limit }: { limit?: number }) {
           const synced = timeAgo(acc.lastSyncedAt);
           return (
             <li key={acc.id} className="ap-account">
-              <span className="ap-icon-well">
-                <Icon name="bank" size={16} />
-              </span>
+              <BankLogo bankName={acc.bankName || acc.accountName} />
               <span className="ap-account-main">
                 <strong>
                   {acc.bankName || acc.accountName || "Bank account"}
