@@ -707,11 +707,15 @@
   background: var(--muted);
   color: var(--brand-strong);
 }
-/* A bank, by its initials; its colour is set inline. */
+/* A bank's logo, always on white: logos are drawn for it. */
 .lp-bank {
-  color: var(--on-brand);
-  font-size: 11px;
-  font-weight: 500;
+  border: 1px solid var(--border);
+  background: #fff;
+}
+.lp-bank img {
+  width: 66%;
+  height: 66%;
+  object-fit: contain;
 }
 .lp-row-main {
   flex: 1;
