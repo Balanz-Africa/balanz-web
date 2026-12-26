@@ -6,7 +6,7 @@ const STEPS = [
   { title: "Create your account", body: "Sign up and confirm your email." },
   {
     title: "Link your banks",
-    body: "Connect your Nigerian bank accounts securely through Mono.",
+    body: "Connect your Nigerian bank accounts through a secure screen.",
   },
   {
     title: "See it all, then act",

@@ -72,7 +72,7 @@ export function DeleteAccountPage() {
               <li>The messages we sent you in the app.</li>
               <li>
                 The banks you linked, with their balances and transactions. We also
-                ask our partner Mono to disconnect them.
+                ask our bank-linking partner to disconnect them.
               </li>
               <li>
                 Your Balanz account number, if you have one. Don't send money to it

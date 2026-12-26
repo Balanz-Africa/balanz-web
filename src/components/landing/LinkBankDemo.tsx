@@ -8,7 +8,7 @@ import { naira, type LinkableAccount } from "./sampleData";
 // to type into, so nobody can put real bank details in a demo.
 
 const PROMISES: { icon: IconName; label: string }[] = [
-  { icon: "lock", label: "Connected via Mono" },
+  { icon: "lock", label: "Secure connection" },
   { icon: "key", label: "We never see your login" },
   { icon: "eye", label: "Read-only access" },
 ];
@@ -89,7 +89,7 @@ export function LinkBankDemo({ banks, onBack, onLinked, onFinish }: LinkBankDemo
             </ul>
           </div>
           <button type="button" className="lp-app-main" onClick={() => setStep("pick")}>
-            Connect with Mono
+            Connect my bank
           </button>
         </>
       )}
@@ -124,7 +124,7 @@ export function LinkBankDemo({ banks, onBack, onLinked, onFinish }: LinkBankDemo
           <div className="lp-app-confirm">
             <AccountIcon account={bank} />
             <p>
-              In the app, you sign in to {bank.name} here, on Mono's secure screen. Balanz never
+              In the app, you sign in to {bank.name} here, on our partner's secure screen. Balanz never
               sees or stores your login.
             </p>
             <span className="lp-app-loading" data-on={step === "linking"} aria-hidden>
