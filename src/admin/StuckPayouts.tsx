@@ -174,7 +174,7 @@ export default function StuckPayouts({ token, onAuthError }: StuckPayoutsProps) 
           onClose={closeDialog}
           onAuthError={onAuthError}
         >
-          {formatNairaMinor(refunding.amountMinor + (refunding.feeMinor ?? 0))} goes back to{" "}
+          {formatNairaMinor(refunding.amountMinor + (refunding.feeMinor ?? 0) + (refunding.stampDutyMinor ?? 0))} goes back to{" "}
           {refunding.customer?.email ?? "the customer"}'s wallet. We ask Flutterwave once more first,
           and stop if it was sent.
         </ReasonDialog>

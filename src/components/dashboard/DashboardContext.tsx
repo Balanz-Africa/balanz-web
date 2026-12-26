@@ -35,6 +35,8 @@ export interface DashboardContextValue {
   api: <T>(path: string, init?: RequestInit) => Promise<T>;
   onSignOut: () => void;
   onVerifyEmail: () => void;
+  /** Open the NIN or BVN check. */
+  onVerifyId: () => void;
   onForgotPassword: () => void;
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ApiError } from "../../lib/api";
-import { checkAmount, formatDate, formatKobo, nairaToKobo } from "../../lib/format";
+import { checkAmount, formatDate, formatKobo, formatNaira, nairaToKobo, stampDutyOn } from "../../lib/format";
 import type { BalanzRecipient, Bank, BankRecipient, Payout, PayoutFeeQuote, ResolvedAccount, TransferReceipt, WalletTx } from "../../types/balanz";
 import { BtnArrow, Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
@@ -258,7 +258,12 @@ function Withdraw() {
   const [amount, setAmount] = useState("");
   const [confirming, setConfirming] = useState(false);
   const amountKobo = nairaToKobo(amount);
-  const { isOver } = checkAmount(amountKobo, balance?.balanceMinor, feeKobo);
+  const duty =
+    fee?.stampDutyMinor && fee.stampDutyFromMinor
+      ? { kobo: fee.stampDutyMinor, fromKobo: fee.stampDutyFromMinor }
+      : undefined;
+  const dutyKobo = stampDutyOn(amountKobo, duty);
+  const { isOver } = checkAmount(amountKobo, balance?.balanceMinor, feeKobo, duty);
 
   const people = useLoader(() => api<BankRecipient[]>("/payouts/recipients"), [api, tick]);
   const complete = /^\d{10}$/.test(accountNumber);
@@ -392,6 +397,7 @@ function Withdraw() {
               amountKobo={amountKobo}
               availableKobo={balance?.balanceMinor}
               feeKobo={feeKobo}
+              duty={duty}
               minKobo={100_00}
               place="in your wallet"
               verb="Withdraw"
@@ -405,7 +411,13 @@ function Withdraw() {
               <p className="s-caption">
                 {fee.feeMinor > 0
                   ? `A ${fee.feeFormatted} fee applies: you've used today's ${fee.freePerDay} free withdrawals.`
-                  : `Free. ${fee.freeLeftToday} of ${fee.freePerDay} free withdrawals left today, then ${fee.standardFeeFormatted} each.`}
+                  : `${dutyKobo > 0 ? "No Balanz fee" : "Free"}. ${fee.freeLeftToday} of ${fee.freePerDay} free withdrawals left today, then ${fee.standardFeeFormatted} each.`}
+              </p>
+            )}
+            {duty && dutyKobo > 0 && (
+              <p className="s-caption">
+                {formatNaira(dutyKobo)} stamp duty applies. The government charges it from{" "}
+                {formatNaira(duty.fromKobo)}.
               </p>
             )}
             <button
@@ -422,7 +434,15 @@ function Withdraw() {
                 eyebrow="You're withdrawing"
                 summary={`${formatKobo(amountKobo)} to ${resolved.accountName}`}
                 detail={`${resolved.bankName ?? "Bank"} · ${resolved.accountNumber} · ${
-                  feeKobo > 0 ? `${formatKobo(feeKobo)} fee, ${formatKobo(amountKobo + feeKobo)} in total` : "No fee"
+                  feeKobo + dutyKobo > 0
+                    ? [
+                        feeKobo > 0 && `${formatKobo(feeKobo)} fee`,
+                        dutyKobo > 0 && `${formatKobo(dutyKobo)} stamp duty (government)`,
+                        `${formatKobo(amountKobo + feeKobo + dutyKobo)} in total`,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")
+                    : "No fee"
                 }`}
                 payLabel={`Withdraw ${formatKobo(amountKobo)}`}
                 onClose={(result) => {
@@ -440,6 +460,9 @@ function Withdraw() {
                     { label: "To", value: `${resolved.accountName}, ${resolved.bankName ?? "Bank"} ${resolved.accountNumber}` },
                     { label: "Amount", value: payout.amountFormatted },
                     ...(payout.feeMinor ? [{ label: "Fee", value: payout.feeFormatted ?? formatKobo(payout.feeMinor) }] : []),
+                    ...(payout.stampDutyMinor
+                      ? [{ label: "Stamp duty (government)", value: formatKobo(payout.stampDutyMinor) }]
+                      : []),
                     { label: "Reference", value: payout.reference },
                   ];
                   if (payout.status === "success") {
@@ -449,7 +472,7 @@ function Withdraw() {
                     return {
                       tone: "failed",
                       title: "Withdrawal failed",
-                      message: `The bank didn't accept it. ${formatKobo(payout.amountMinor + (payout.feeMinor ?? 0))} is back in your Balanz wallet${payout.feeMinor ? ", fee included" : ""}.`,
+                      message: `The bank didn't accept it. ${formatKobo(payout.amountMinor + (payout.feeMinor ?? 0) + (payout.stampDutyMinor ?? 0))} is back in your Balanz wallet${payout.feeMinor || payout.stampDutyMinor ? ", charges included" : ""}.`,
                       details: rows,
                     };
                   }

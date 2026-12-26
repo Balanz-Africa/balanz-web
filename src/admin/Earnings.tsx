@@ -15,12 +15,20 @@ const SOURCES: { key: keyof EarningsBreakdown; label: string }[] = [
   { key: "withdrawalFeesMinor", label: "Withdrawal fees" },
 ];
 
+/** What Flutterwave takes from us, in the same order everywhere. */
+const COSTS: { key: "transferCostsMinor" | "depositCostsMinor"; label: string }[] = [
+  { key: "transferCostsMinor", label: "Flutterwave transfer costs" },
+  { key: "depositCostsMinor", label: "Flutterwave deposit costs" },
+];
+const costsOf = (b: EarningsBreakdown) => b.transferCostsMinor + b.depositCostsMinor;
+const minus = (minor: number) => (minor > 0 ? `−${formatNairaMinor(minor)}` : formatNairaMinor(0));
+
 interface EarningsProps {
   token: string;
   onAuthError: () => void;
 }
 
-/** What Balanz itself makes: VTpass commission and withdrawal fees, after Flutterwave's transfer costs. */
+/** What Balanz itself makes: VTpass commission and withdrawal fees, after what Flutterwave charges us. */
 export default function Earnings({ token, onAuthError }: EarningsProps) {
   const [weeks, setWeeks] = useState(8);
   const [data, setData] = useState<EarningsData | null>(null);
@@ -87,8 +95,9 @@ function EarningsBody({ data }: { data: EarningsData }) {
     <div className="tr-stack">
       <p className="tr-definition">
         Earned is the commission VTpass gives us on each successful purchase plus our withdrawal
-        fees. Net takes off what Flutterwave charges us for each bank transfer. Weeks start
-        Monday (Lagos time). Only successful transactions count.
+        fees. Net takes off what Flutterwave charges us for each bank transfer and keeps from each
+        deposit. Weeks start Monday (Lagos time). Only successful transactions count. Stamp duty
+        belongs to the government, so it isn't here.
       </p>
 
       <div className="tr-kpis">
@@ -96,7 +105,7 @@ function EarningsBody({ data }: { data: EarningsData }) {
           label="Net this week"
           value={formatNairaMinor(thisWeek.netMinor)}
           change={changeText(thisWeek.netMinor, lastWeek.netMinor, formatNairaMinor)}
-          meta={`Earned ${formatNairaMinor(thisWeek.earnedMinor)} · costs ${formatNairaMinor(thisWeek.transferCostsMinor)}`}
+          meta={`Earned ${formatNairaMinor(thisWeek.earnedMinor)} · costs ${formatNairaMinor(costsOf(thisWeek))}`}
         />
         <Kpi
           label="Net this month"
@@ -106,7 +115,7 @@ function EarningsBody({ data }: { data: EarningsData }) {
         <Kpi
           label="Net all time"
           value={formatNairaMinor(allTime.netMinor)}
-          meta={`Earned ${formatNairaMinor(allTime.earnedMinor)} · costs ${formatNairaMinor(allTime.transferCostsMinor)}`}
+          meta={`Earned ${formatNairaMinor(allTime.earnedMinor)} · costs ${formatNairaMinor(costsOf(allTime))}`}
         />
         <Kpi
           label="Withdrawal fees all time"
@@ -128,9 +137,7 @@ function EarningsBody({ data }: { data: EarningsData }) {
             ...SOURCES.filter((s) => (w[s.key] as number) > 0).map(
               (s) => `${s.label}: ${formatNairaMinor(w[s.key] as number)}`,
             ),
-            ...(w.transferCostsMinor > 0
-              ? [`Transfer costs: −${formatNairaMinor(w.transferCostsMinor)}`]
-              : []),
+            ...COSTS.filter((c) => w[c.key] > 0).map((c) => `${c.label}: ${minus(w[c.key])}`),
             `Net: ${formatNairaMinor(w.netMinor)}`,
           ],
         }))}
@@ -183,16 +190,16 @@ function Breakdown({ totals }: { totals: EarningsData["totals"] }) {
                 </td>
               ))}
             </tr>
-            <tr>
-              <td>Flutterwave transfer costs</td>
-              {cols.map((c) => (
-                <td key={c.key} className="admin-num er-cost">
-                  {totals[c.key].transferCostsMinor > 0
-                    ? `−${formatNairaMinor(totals[c.key].transferCostsMinor)}`
-                    : formatNairaMinor(0)}
-                </td>
-              ))}
-            </tr>
+            {COSTS.map((cost) => (
+              <tr key={cost.key}>
+                <td>{cost.label}</td>
+                {cols.map((c) => (
+                  <td key={c.key} className="admin-num er-cost">
+                    {minus(totals[c.key][cost.key])}
+                  </td>
+                ))}
+              </tr>
+            ))}
             <tr className="er-total">
               <td>Net</td>
               {cols.map((c) => (
@@ -220,7 +227,7 @@ function WeeklyTable({ weeks }: { weeks: EarningsWeek[] }) {
               <th className="admin-num">Purchases</th>
               <th className="admin-num">Commission</th>
               <th className="admin-num">Withdrawal fees</th>
-              <th className="admin-num">Transfer costs</th>
+              <th className="admin-num">Flutterwave costs</th>
               <th className="admin-num">Net</th>
             </tr>
           </thead>
@@ -234,7 +241,7 @@ function WeeklyTable({ weeks }: { weeks: EarningsWeek[] }) {
                 </td>
                 <td className="admin-num">{formatNairaMinor(w.withdrawalFeesMinor)}</td>
                 <td className="admin-num">
-                  {w.transferCostsMinor > 0 ? `−${formatNairaMinor(w.transferCostsMinor)}` : formatNairaMinor(0)}
+                  {minus(costsOf(w))}
                 </td>
                 <td className="admin-num admin-strong">{formatNairaMinor(w.netMinor)}</td>
               </tr>

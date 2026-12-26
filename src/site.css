@@ -4115,3 +4115,44 @@
   outline: 2px solid var(--brand-strong);
   outline-offset: 0;
 }
+
+/* ── Account number and ID check ─────────────────────────────────────────── */
+.ap-number-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin-top: var(--sp-4);
+}
+.ap-number-strip .ap-activity-main {
+  flex: 1 1 200px;
+}
+.ap-number-strip .ap-activity-main strong {
+  white-space: normal;
+}
+.ap-form .ap-transfer-number .s-btn {
+  width: auto;
+}
+.ap-id-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ap-id-option .ap-activity-main {
+  flex: 1;
+}
+.ap-id-option:hover:not(:disabled) {
+  border-color: var(--brand);
+}
+.ap-id-option:disabled {
+  cursor: default;
+}

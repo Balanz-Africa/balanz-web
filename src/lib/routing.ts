@@ -6,6 +6,7 @@ const screenPaths: Record<Screen, string> = {
   signin: "/signin",
   signup: "/signup",
   "verify-email": "/verify-email",
+  "verify-id": "/verify-id",
   "forgot-password": "/forgot-password",
   "reset-password": "/reset-password",
   dashboard: "/dashboard",
@@ -54,6 +55,8 @@ export function screenFromPath(pathname: string): Screen {
       return "signup";
     case "/verify-email":
       return "verify-email";
+    case "/verify-id":
+      return "verify-id";
     case "/forgot-password":
       return "forgot-password";
     case "/reset-password":

@@ -124,7 +124,8 @@ export function PrivacyPage() {
               <ul>
                 <li>
                   <strong>Flutterwave</strong> receives your money and sends your withdrawals. It
-                  gets your name, email, payment details and the account you're paying.
+                  gets your name, email, payment details and the account you're paying. To create your own
+                  account number, it also gets your NIN or BVN.
                 </li>
                 <li>
                   <strong>Mono</strong> checks your NIN or BVN and connects the banks you link.

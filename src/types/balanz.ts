@@ -4,6 +4,7 @@ export type Screen =
   | "signin"
   | "signup"
   | "verify-email"
+  | "verify-id"
   | "forgot-password"
   | "reset-password"
   | "dashboard"
@@ -18,6 +19,25 @@ export interface User {
   displayName?: string;
   isVerified?: boolean;
   verificationLevel?: string;
+}
+
+/** GET /funding/account. 'off' while Balanz isn't giving permanent numbers out. */
+export interface AccountNumber {
+  status: "off" | "needs_id" | "creating" | "ready";
+  accountNumber?: string;
+  accountName?: string | null;
+  bankName?: string | null;
+}
+
+/** Answer to a passed NIN or BVN check. */
+export interface IdCheckResult {
+  tier: string;
+}
+
+/** Somewhere Mono can send a BVN code: "phone", "alternate_phone" or "email". */
+export interface BvnCodeMethod {
+  method: string;
+  hint: string;
 }
 
 export interface AuthPayload {
@@ -97,6 +117,9 @@ export interface Payout {
   /** Our withdrawal fee on top of the amount; 0 for the day's free ones. */
   feeMinor?: number;
   feeFormatted?: string;
+  /** The government's charge, on top too; 0 when it doesn't apply. */
+  stampDutyMinor?: number;
+  stampDutyFormatted?: string;
   status: "processing" | "success" | "failed";
   /** Flutterwave has accepted it; the bank may still be confirming. */
   sent?: boolean;
@@ -115,6 +138,9 @@ export interface PayoutFeeQuote {
   freePerDay: number;
   standardFeeMinor: number;
   standardFeeFormatted: string;
+  /** The government's charge from stampDutyFromMinor up; 0 while it's off. */
+  stampDutyMinor?: number;
+  stampDutyFromMinor?: number;
 }
 
 export interface SavingsGoal {

@@ -197,6 +197,10 @@ export function TermsPage() {
                   another Balanz user, savings goals and linking banks. For data, airtime, TV and
                   electricity you pay the price shown.
                 </li>
+                <li>
+                  <strong>Government charges</strong>, like stamp duty on larger bank transfers, aren't
+                  ours. If one applies, it has its own line before you confirm.
+                </li>
               </ul>
               <p>
                 Your own bank may charge you for sending money to Balanz. We show any fee before you

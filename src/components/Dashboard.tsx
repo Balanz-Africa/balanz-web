@@ -26,6 +26,7 @@ interface DashboardProps {
   onNotice: (notice: Notice | null) => void;
   onBusyChange: (busy: boolean) => void;
   onVerifyEmail: () => void;
+  onVerifyId: () => void;
   onForgotPassword: () => void;
 }
 
@@ -56,6 +57,7 @@ export function Dashboard({
   onNotice,
   onBusyChange,
   onVerifyEmail,
+  onVerifyId,
   onForgotPassword,
 }: DashboardProps) {
   const [summary, setSummary] = useState<AccountSummary | null>(null);
@@ -128,9 +130,10 @@ export function Dashboard({
       api,
       onSignOut,
       onVerifyEmail,
+      onVerifyId,
       onForgotPassword,
     }),
-    [user, token, balance, balanceError, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, topUp, startTopUp, api, onSignOut, onVerifyEmail, onForgotPassword],
+    [user, token, balance, balanceError, refreshBalance, summary, summaryError, onNotice, busy, onBusyChange, goTo, topUp, startTopUp, api, onSignOut, onVerifyEmail, onVerifyId, onForgotPassword],
   );
 
   const { section, sub } = route;

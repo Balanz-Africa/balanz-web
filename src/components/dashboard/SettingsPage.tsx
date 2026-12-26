@@ -11,7 +11,7 @@ const LEVELS: Record<string, string> = {
 };
 
 export function SettingsPage() {
-  const { user, balance, onForgotPassword, onVerifyEmail, onSignOut } = useDash();
+  const { user, balance, onForgotPassword, onVerifyEmail, onVerifyId, onSignOut } = useDash();
 
   return (
     <div className="ap-grid">
@@ -34,6 +34,11 @@ export function SettingsPage() {
         {!user.isVerified && (
           <button type="button" className="s-btn s-btn-secondary" onClick={onVerifyEmail}>
             Verify email
+          </button>
+        )}
+        {user.isVerified && !["tier_2", "tier_3"].includes(user.verificationLevel ?? "") && (
+          <button type="button" className="s-btn s-btn-secondary" onClick={onVerifyId}>
+            {user.verificationLevel === "tier_1" ? "Raise your limits" : "Verify your ID"}
           </button>
         )}
       </section>

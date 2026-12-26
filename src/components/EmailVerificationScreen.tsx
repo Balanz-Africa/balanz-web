@@ -7,7 +7,7 @@ import { BtnArrow, Icon } from "./site/Icon";
 interface EmailVerificationScreenProps {
   email: string;
   onBack: () => void;
-  onVerified: () => void;
+  onVerified: () => void | Promise<void>;
 }
 
 export function EmailVerificationScreen({
@@ -42,7 +42,7 @@ export function EmailVerificationScreen({
         method: "POST",
         body: JSON.stringify({ email, otp }),
       });
-      onVerified();
+      await onVerified();
     } catch (verifyError) {
       setError(
         verifyError instanceof Error
