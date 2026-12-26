@@ -11,8 +11,8 @@ Heading:
    wallet to fund, send to other Balanz users, pay for data and airtime, save toward
    goals and withdraw to your bank.
 2. **Which banks can I link?**
-   Most Nigerian banks, through our bank-linking partner Mono. You pick your bank and
-   sign in through Mono's secure screen inside the app.
+   Most Nigerian banks, through our bank-linking partner. You pick your bank and
+   sign in on their secure screen inside the app.
 3. **Can Balanz move money from my linked banks?**
    No. Linked banks are read-only: Balanz sees balances and transactions but can't
    move money out of them. Only your Balanz wallet can send or pay, and every payment

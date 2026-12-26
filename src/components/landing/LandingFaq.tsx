@@ -10,7 +10,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Which banks can I link?",
-    a: "Most Nigerian banks, through our bank-linking partner Mono. You pick your bank and sign in through Mono's secure screen inside the app.",
+    a: "Most Nigerian banks, through our bank-linking partner. You pick your bank and sign in on their secure screen inside the app.",
   },
   {
     q: "Can Balanz move money from my linked banks?",

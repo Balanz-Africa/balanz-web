@@ -395,8 +395,8 @@ function Option({
 function PrivacyNote({ id }: { id: "NIN" | "BVN" }) {
   return (
     <p className="s-caption">
-      We store your {id} encrypted. We share it only with Mono, who check it, and Flutterwave, who
-      create your account number.
+      We store your {id} encrypted. We share it only with the partners who check it and create your
+      account number. Our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> names them.
     </p>
   );
 }
