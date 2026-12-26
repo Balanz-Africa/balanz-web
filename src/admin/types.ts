@@ -48,7 +48,7 @@ export type VtuOrderStatus =
   | "refunded"
   | "failed";
 
-export type VtuOrderType = "data" | "airtime" | "electricity" | "tv";
+export type VtuOrderType = "data" | "airtime" | "electricity" | "tv" | "exam";
 
 export interface AdminCustomer {
   userId: string;
@@ -151,6 +151,8 @@ export interface EarningsBreakdown {
   airtimeMinor: number;
   electricityMinor: number;
   tvMinor: number;
+  /** Missing until the server knows exam PINs. */
+  examMinor?: number;
   withdrawalFeesMinor: number;
   transferCostsMinor: number;
   /** What Flutterwave keeps of each deposit; customers get the full amount. */

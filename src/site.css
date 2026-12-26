@@ -3060,12 +3060,6 @@
 .lp-history .lp-accounts-total + .lp-row {
   border-top: 1px solid var(--border);
 }
-.lp-tile-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
 .lp-insight-bars {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -111,6 +111,9 @@ export function describeTx(type: string, description?: string) {
   const known = TX_TYPES[type];
   if (known) {
     const isTv = type === "bill_purchase" && /dstv|gotv|startimes|showmax/i.test(description ?? "");
+    if (type === "bill_purchase" && /^(waec|jamb)\b/i.test(description ?? "")) {
+      return { ...known, label: "Exam PIN", icon: "book" as IconName, detail: description ?? "" };
+    }
     if (type === "fee" && description?.startsWith("Stamp duty")) {
       return { ...known, label: "Stamp duty", detail: "Government charge" };
     }

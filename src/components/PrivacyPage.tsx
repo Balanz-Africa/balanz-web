@@ -57,8 +57,8 @@ export function PrivacyPage() {
               <p>
                 Your balance and every payment in or out: money added, transfers, withdrawals,
                 savings and refunds. For a withdrawal we keep the account number, bank and account
-                name. For data, airtime, TV and electricity we keep the phone, meter or smartcard
-                number and, where the provider gives it, the customer's name.
+                name. For data, airtime, TV, electricity and exam PINs we keep the phone, meter,
+                smartcard or JAMB Profile number, any PIN or token you bought and, where the provider gives it, the customer's name.
               </p>
               <h3>Banks you link</h3>
               <p>
@@ -131,8 +131,8 @@ export function PrivacyPage() {
                   <strong>Mono</strong> checks your NIN or BVN and connects the banks you link.
                 </li>
                 <li>
-                  <strong>VTpass</strong> delivers data, airtime, TV and electricity. It gets the
-                  phone, meter or smartcard number and the amount.
+                  <strong>VTpass</strong> delivers data, airtime, TV, electricity and exam PINs. It
+                  gets the phone, meter, smartcard or JAMB Profile number and the amount.
                 </li>
                 <li>
                   <strong>Companies that run our systems</strong>: Heroku, Neon and Cloudflare (servers,

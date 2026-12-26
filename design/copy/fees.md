@@ -13,7 +13,7 @@ Row of four: Withdrawal 1, 2 and 3 "Free", then "4 and after" ₦10.
 | Withdraw to a bank | 3 free a day, then ₦10 each |
 | Send to a Balanz user | Free |
 | Add money | Free (their bank may charge) |
-| Data, airtime, TV and electricity | No extra charge |
+| Data, airtime, TV, electricity and exam PINs | No extra charge |
 | Savings goals | Free |
 | Linking your banks | Free |
 
