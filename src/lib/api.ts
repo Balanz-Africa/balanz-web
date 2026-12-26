@@ -50,8 +50,7 @@ export async function request<T>(
     const code = body.error?.code;
     const message = body.error?.message ?? body.message ?? "Request failed";
     throw new ApiError(
-      // The website has no page for checking an ID, so say where it is.
-      code === "KYC_REQUIRED" ? `${message} You can do that in the Balanz app, under Profile.` : message,
+      code === "KYC_REQUIRED" ? `${message.replace(/\.$/, "")}. You can verify in Settings.` : message,
       response.status,
       code,
     );

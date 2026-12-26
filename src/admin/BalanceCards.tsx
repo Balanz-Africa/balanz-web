@@ -127,10 +127,14 @@ export default function BalanceCards({ token, onAuthError }: BalanceCardsProps) 
     return {
       formatted: formatNairaMinor(f.safeMinor),
       fetchedAt: f.fetchedAt,
-      note:
+      note: [
         f.inProgressMinor > 0
           ? `${owed}, plus ${formatNairaMinor(f.inProgressMinor)} in progress`
           : owed,
+        f.stampDutyMinor > 0 && `Stamp duty for the government: ${formatNairaMinor(f.stampDutyMinor)}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       warning:
         f.shortMinor > 0
           ? `${owed}. Flutterwave is ${formatNairaMinor(f.shortMinor)} short of that. New deposits can take a day to arrive there; if it stays short, top up.`

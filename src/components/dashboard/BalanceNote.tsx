@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { checkAmount, formatNaira } from "../../lib/format";
+import { checkAmount, formatNaira, stampDutyOn, type StampDuty } from "../../lib/format";
 import { Icon } from "../site/Icon";
 import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash, type TopUp } from "./DashboardContext";
@@ -11,6 +11,8 @@ interface BalanceNoteProps {
   availableKobo: number | undefined;
   /** Charged on top of the amount. */
   feeKobo?: number;
+  /** The government's charge on larger amounts, on top too. */
+  duty?: StampDuty;
   /** Smallest amount this action accepts; "use the most" hides below it. */
   minKobo?: number;
   /** Largest amount this action accepts, when there's more than that to spend. */
@@ -37,6 +39,7 @@ export function BalanceNote({
   amountKobo,
   availableKobo,
   feeKobo = 0,
+  duty,
   minKobo = 100,
   limitKobo = Infinity,
   wholeNaira = false,
@@ -54,7 +57,12 @@ export function BalanceNote({
   }, [refreshBalance]);
 
   if (availableKobo === undefined) return null;
-  const check = checkAmount(amountKobo, availableKobo, feeKobo);
+  const check = checkAmount(amountKobo, availableKobo, feeKobo, duty);
+  const dutyKobo = stampDutyOn(amountKobo, duty);
+  const charges = [
+    feeKobo > 0 ? `a ${formatNaira(feeKobo)} fee` : "",
+    dutyKobo > 0 ? `${formatNaira(dutyKobo)} stamp duty` : "",
+  ].filter(Boolean);
   const { isOver, shortKobo, topUpKobo } = check;
   const most = Math.min(check.maxKobo, limitKobo);
   const maxKobo = wholeNaira ? Math.floor(most / 100) * 100 : most;
@@ -90,7 +98,9 @@ export function BalanceNote({
             : availableKobo > 0
               ? `You have ${formatNaira(availableKobo)} ${place}`
               : `There's no money ${place} yet`}
-          {feeKobo > 0 ? `, and a ${formatNaira(feeKobo)} fee applies.` : "."}
+          {charges.length > 0
+            ? `, and ${charges.join(" and ")} ${charges.length > 1 ? "apply" : "applies"}.`
+            : "."}
         </span>
         {(canUseMax || backTo) && (
           <div className="ap-goal-actions ap-fund-actions">

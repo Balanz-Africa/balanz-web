@@ -44,6 +44,15 @@ export function nairaToKobo(input: string): number | null {
 export const formatNaira = (kobo: number) =>
   kobo % 100 === 0 ? formatKobo(kobo).replace(/\.00$/, "") : formatKobo(kobo);
 
+/** The government's stamp duty: `kobo` on every payment of `fromKobo` or more. */
+export interface StampDuty {
+  kobo: number;
+  fromKobo: number;
+}
+
+export const stampDutyOn = (amountKobo: number | null, duty?: StampDuty) =>
+  duty && amountKobo !== null && amountKobo >= duty.fromKobo ? duty.kobo : 0;
+
 /** The smallest top-up Add money accepts. */
 const MIN_TOP_UP_KOBO = 100_00;
 
@@ -51,15 +60,21 @@ const MIN_TOP_UP_KOBO = 100_00;
  * Compares a typed amount with what's available. An unknown balance (not
  * loaded yet) never blocks anyone: the server still has the final say.
  */
-export function checkAmount(amountKobo: number | null, availableKobo: number | undefined, feeKobo = 0) {
+export function checkAmount(amountKobo: number | null, availableKobo: number | undefined, feeKobo = 0, duty?: StampDuty) {
   if (availableKobo === undefined) return { isOver: false, shortKobo: 0, maxKobo: 0, topUpKobo: 0 };
-  const shortKobo = amountKobo ? Math.max(0, amountKobo + feeKobo - availableKobo) : 0;
+  const chargesKobo = feeKobo + stampDutyOn(amountKobo, duty);
+  const shortKobo = amountKobo ? Math.max(0, amountKobo + chargesKobo - availableKobo) : 0;
+  let maxKobo = Math.max(0, availableKobo - feeKobo);
+  if (duty && maxKobo >= duty.fromKobo) {
+    // Not quite enough for the duty: the most is then the naira just below it.
+    maxKobo = Math.max(maxKobo - duty.kobo, duty.fromKobo - 100);
+  }
   return {
     isOver: shortKobo > 0,
-    /** How much is missing, fee included. */
+    /** How much is missing, fee and stamp duty included. */
     shortKobo,
-    /** The most that can go out once the fee is paid. */
-    maxKobo: Math.max(0, availableKobo - feeKobo),
+    /** The most that can go out once the fee and stamp duty are paid. */
+    maxKobo,
     /** What to add to cover the gap: whole naira, never under the minimum. */
     topUpKobo: Math.max(MIN_TOP_UP_KOBO, Math.ceil(shortKobo / 100) * 100),
   };
@@ -96,6 +111,9 @@ export function describeTx(type: string, description?: string) {
   const known = TX_TYPES[type];
   if (known) {
     const isTv = type === "bill_purchase" && /dstv|gotv|startimes|showmax/i.test(description ?? "");
+    if (type === "fee" && description?.startsWith("Stamp duty")) {
+      return { ...known, label: "Stamp duty", detail: "Government charge" };
+    }
     return { ...known, icon: isTv ? ("tv" as IconName) : known.icon, detail: description ?? "" };
   }
   return {

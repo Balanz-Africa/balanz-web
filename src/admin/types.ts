@@ -88,6 +88,7 @@ export interface AdminStuckPayout {
   reference: string;
   amountMinor: number;
   feeMinor?: number;
+  stampDutyMinor?: number;
   amountFormatted: string;
   status: string;
   bankCode: string;
@@ -144,7 +145,7 @@ export interface VtpassBalance {
   fetchedAt: string;
 }
 
-/** GET /admin/earnings — kobo. earned = commission + fees; net = earned − Flutterwave transfer costs. */
+/** GET /admin/earnings — kobo. earned = commission + fees; net = earned − what Flutterwave charges us. */
 export interface EarningsBreakdown {
   dataMinor: number;
   airtimeMinor: number;
@@ -152,6 +153,8 @@ export interface EarningsBreakdown {
   tvMinor: number;
   withdrawalFeesMinor: number;
   transferCostsMinor: number;
+  /** What Flutterwave keeps of each deposit; customers get the full amount. */
+  depositCostsMinor: number;
   earnedMinor: number;
   netMinor: number;
   purchases: number;
@@ -187,6 +190,8 @@ export interface FlutterwaveBalance {
 export interface WithdrawableFunds {
   owedMinor: number;
   inProgressMinor: number;
+  /** Stamp duty taken on sent withdrawals: the government's, already left out of safeMinor. */
+  stampDutyMinor: number;
   safeMinor: number;
   /** How far Flutterwave is below what customers are owed; 0 when it covers it. */
   shortMinor: number;

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { formatKobo } from "../../lib/format";
 import { BtnArrow, Icon } from "../site/Icon";
+import { AccountNumberDetails } from "./AccountNumber";
+import { useAccountNumber } from "./useAccountNumber";
 import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
 import { TileHead } from "./ui";
@@ -31,8 +33,47 @@ function formatCountdown(expiresAt: string | undefined, nowMs: number): string |
   return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`;
 }
 
-/** Add money: temporary bank-transfer account + live "received" feedback. */
+/** Add money: the person's own account number, or a one-time one until they have it. */
 export function FundWallet() {
+  const { api, topUp } = useDash();
+  const { account, loading } = useAccountNumber(api);
+  const [oneTime, setOneTime] = useState(false);
+
+  // Nothing to say until we know; if we can't find out, the one-time way works.
+  if (loading) return <section className="ap-tile ap-tile-wide" aria-label="Add money" aria-busy />;
+  if (account?.status !== "ready" || oneTime) return <OneTimeFunding />;
+
+  return (
+    <section className="ap-tile ap-tile-wide" aria-label="Add money">
+      <TileHead
+        icon="plus"
+        title="Add money"
+        body="This is your own account number. Send any amount from any bank, any time, and it goes into your wallet by itself."
+      />
+      <div className="s-alert">
+        <Icon name="bank" size={18} />
+        <div className="ap-transfer">
+          {topUp && (
+            <strong>Send ₦{topUp.naira.toLocaleString()} or more here</strong>
+          )}
+          <AccountNumberDetails account={account} />
+          <span className="s-caption">
+            From ₦10,000, the sender's bank may add the government's ₦50 stamp duty.
+          </span>
+        </div>
+      </div>
+      <p className="s-caption">
+        Having trouble?{" "}
+        <button type="button" className="ap-link" onClick={() => setOneTime(true)}>
+          Use a one-time number
+        </button>
+      </p>
+    </section>
+  );
+}
+
+/** A temporary account for one exact amount, with live "received" feedback. */
+function OneTimeFunding() {
   const { api, notify, refreshBalance, busy, setBusy, topUp, goTo } = useDash();
   // Sent here to cover a shortfall: start with the missing amount filled in.
   const [amount, setAmount] = useState(topUp ? String(topUp.naira) : "");

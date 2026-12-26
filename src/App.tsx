@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AuthScreen } from "./components/AuthScreen";
 import { Dashboard } from "./components/Dashboard";
 import { EmailVerificationScreen } from "./components/EmailVerificationScreen";
+import { VerifyIdScreen } from "./components/VerifyIdScreen";
 import { DownloadPage } from "./components/DownloadPage";
 import { DeleteAccountPage } from "./components/DeleteAccountPage";
 import { UnsubscribePage } from "./components/UnsubscribePage";
@@ -21,7 +22,7 @@ import {
   type DashSection,
 } from "./lib/routing";
 import { clearSession, loadSession, restoreSession, saveSession } from "./lib/session";
-import type { AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
+import type { AccountNumber, AuthPayload, Balance, Notice, Screen, User } from "./types/balanz";
 import { BalanzLoader } from "./components/site/BalanzLoader";
 
 export default function App() {
@@ -98,12 +99,15 @@ export default function App() {
 
   useEffect(restore, [restore]);
 
+  // Pages that only make sense for someone signed in.
+  const needsUser = screen === "dashboard" || screen === "verify-id";
+
   useEffect(() => {
-    if (screen === "dashboard" && !user && !restoring && !unreachable) {
+    if (needsUser && !user && !restoring && !unreachable) {
       setScreen("signin");
       window.history.replaceState({}, "", pathForScreen("signin"));
     }
-  }, [screen, user, restoring, unreachable]);
+  }, [needsUser, user, restoring, unreachable]);
 
   const changeBalance = useCallback((next: Balance) => {
     setBalance(next);
@@ -131,6 +135,12 @@ export default function App() {
     setToken(payload.tokens.accessToken);
     setUser(payload.user);
     navigate("dashboard");
+  };
+
+  /** After the email code: the ID check, if that's what their account number waits for. */
+  const continueSignUp = async (accessToken: string) => {
+    const account = await request<AccountNumber>("/funding/account", {}, accessToken).catch(() => null);
+    navigate(account?.status === "needs_id" ? "verify-id" : "dashboard");
   };
 
   const signOut = () => {
@@ -187,7 +197,7 @@ export default function App() {
               }),
             );
             setUser(verifiedUser);
-            navigate("dashboard");
+            await continueSignUp(token);
             return;
           }
 
@@ -204,7 +214,7 @@ export default function App() {
           }));
           setUser(verifiedUser);
           setPendingAuth(null);
-          navigate("dashboard");
+          await continueSignUp(pendingAuth.tokens.accessToken);
         }}
       />
     );
@@ -281,7 +291,7 @@ export default function App() {
     );
   }
 
-  if (screen === "dashboard" && restoring) {
+  if (needsUser && restoring) {
     return (
       <div className="ap ap-restoring">
         <BalanzLoader size={120} label="Restoring your session…" />
@@ -289,7 +299,7 @@ export default function App() {
     );
   }
 
-  if (screen === "dashboard" && unreachable && !user) {
+  if (needsUser && unreachable && !user) {
     return (
       <div className="ap ap-restoring ap-unreachable">
         <h1 className="s-h2">Can't reach Balanz</h1>
@@ -298,6 +308,17 @@ export default function App() {
           Try again
         </button>
       </div>
+    );
+  }
+
+  if (screen === "verify-id" && user) {
+    return (
+      <VerifyIdScreen
+        token={token}
+        level={user.verificationLevel}
+        onLevel={(level) => setUser((now) => now && { ...now, verificationLevel: level })}
+        onLeave={() => navigate("dashboard")}
+      />
     );
   }
 
@@ -322,6 +343,7 @@ export default function App() {
             returnTo: "dashboard",
           })
         }
+        onVerifyId={() => navigate("verify-id")}
         onForgotPassword={() =>
           navigate("forgot-password", { email: user.email })
         }

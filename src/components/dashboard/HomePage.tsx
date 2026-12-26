@@ -3,6 +3,7 @@ import type { DashSection } from "../../lib/routing";
 import type { WalletTx } from "../../types/balanz";
 import { Icon, type IconName } from "../site/Icon";
 import { AccountsList, AllMoneyHero } from "./AccountsList";
+import { AccountNumberStrip } from "./AccountNumber";
 import { useDash } from "./DashboardContext";
 import { useLoader } from "./useLoader";
 import { DashLink, ErrorAlert, Skeletons, TileHead } from "./ui";
@@ -51,6 +52,8 @@ export function HomePage() {
   return (
     <>
       <AllMoneyHero />
+
+      <AccountNumberStrip />
 
       <nav className="ap-quick" aria-label="Quick actions">
         {QUICK.map((q) => (
