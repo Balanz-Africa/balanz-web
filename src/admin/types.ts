@@ -257,6 +257,29 @@ export interface SentNotification {
   adminEmail: string;
 }
 
+export interface SentEmail {
+  id: string;
+  sentAt: string;
+  subject: string;
+  body: string;
+  toEveryone: boolean;
+  /** The customer's email, when it went to one person. */
+  to: string | null;
+  recipients: number;
+  status: "sending" | "sent" | "failed";
+  accepted?: number;
+  problem?: string;
+  adminEmail: string;
+}
+
+export interface EmailsOverview {
+  customers: number;
+  /** Confirmed their email and haven't unsubscribed. */
+  reachable: number;
+  unsubscribed: number;
+  history: SentEmail[];
+}
+
 export interface NotificationsOverview {
   customers: number;
   phones: number;

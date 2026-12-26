@@ -10,6 +10,7 @@ export type Screen =
   | "privacy"
   | "terms"
   | "delete-account"
+  | "unsubscribe"
   | "design-system";
 
 export interface User {

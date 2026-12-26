@@ -4,6 +4,7 @@ import { Dashboard } from "./components/Dashboard";
 import { EmailVerificationScreen } from "./components/EmailVerificationScreen";
 import { DownloadPage } from "./components/DownloadPage";
 import { DeleteAccountPage } from "./components/DeleteAccountPage";
+import { UnsubscribePage } from "./components/UnsubscribePage";
 import { DesignSystemPage } from "./components/DesignSystemPage";
 import { PrivacyPage } from "./components/PrivacyPage";
 import { TermsPage } from "./components/TermsPage";
@@ -236,7 +237,12 @@ export default function App() {
     );
   }
 
-  if (screen === "privacy" || screen === "terms" || screen === "delete-account") {
+  if (
+    screen === "privacy" ||
+    screen === "terms" ||
+    screen === "delete-account" ||
+    screen === "unsubscribe"
+  ) {
     return (
       <div className="site-shell">
         <SiteHeader
@@ -250,6 +256,8 @@ export default function App() {
           <PrivacyPage />
         ) : screen === "terms" ? (
           <TermsPage />
+        ) : screen === "unsubscribe" ? (
+          <UnsubscribePage />
         ) : (
           <DeleteAccountPage />
         )}

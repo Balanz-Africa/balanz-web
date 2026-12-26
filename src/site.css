@@ -2407,6 +2407,14 @@
   margin-inline: auto;
 }
 
+.unsubscribe .s-btn {
+  margin-top: var(--sp-6);
+  padding: 0 var(--sp-5);
+}
+.unsubscribe [role="alert"] {
+  margin-top: var(--sp-4);
+}
+
 /* Legal body: map the legal-* styles from index.css onto site tokens */
 .lp .legal-toc strong {
   font-weight: 500;

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { RefreshCw, Send } from "lucide-react";
 import { ApiError } from "../lib/api";
 import { getNotifications, sendNotification } from "./adminApi";
-import { formatDate } from "./format";
+import { Audience, SentMessages } from "./MessageParts";
 import type { NotificationsOverview, SentNotification } from "./types";
 
 const TITLE_MAX = 60;
@@ -24,10 +24,11 @@ function resultOf(m: SentNotification): { text: string; bad?: boolean } {
 interface NotificationsProps {
   token: string;
   onAuthError: () => void;
+  tabs: ReactNode;
 }
 
 /** Write a push notification to every customer, or to one, and see how past ones went. */
-export default function Notifications({ token, onAuthError }: NotificationsProps) {
+export default function Notifications({ token, onAuthError, tabs }: NotificationsProps) {
   const [overview, setOverview] = useState<NotificationsOverview | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -114,7 +115,7 @@ export default function Notifications({ token, onAuthError }: NotificationsProps
       <div className="admin-main-head">
         <div>
           <span className="eyebrow">Customers</span>
-          <h1>Notifications</h1>
+          <h1>Messages</h1>
         </div>
         <div className="admin-head-controls">
           <button className="button secondary" type="button" onClick={load} disabled={loading}>
@@ -123,52 +124,22 @@ export default function Notifications({ token, onAuthError }: NotificationsProps
           </button>
         </div>
       </div>
+      {tabs}
 
       {loadError ? <output className="admin-error">{loadError}</output> : null}
 
       <form className="tr-card admin-notify" onSubmit={submit}>
-        <fieldset className="admin-notify-to" disabled={sending}>
-          <legend>Send to</legend>
-          <label>
-            <input
-              type="radio"
-              name="audience"
-              checked={toEveryone}
-              onChange={() => edit(() => setToEveryone(true))}
-            />
-            Everyone
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="audience"
-              checked={!toEveryone}
-              onChange={() => edit(() => setToEveryone(false))}
-            />
-            One customer
-          </label>
-        </fieldset>
-        {toEveryone ? (
-          overview && (
-            <p className="admin-notify-hint">
-              {phones(overview.phones)} can be reached, out of {overview.customers} customers. The
-              rest haven't turned notifications on in the app.
-            </p>
-          )
-        ) : (
-          <label className="admin-field">
-            <span>Customer's email</span>
-            <input
-              className="admin-input"
-              type="email"
-              required
-              autoComplete="off"
-              value={email}
-              disabled={sending}
-              onChange={(e) => edit(() => setEmail(e.target.value))}
-            />
-          </label>
-        )}
+        <Audience
+          toEveryone={toEveryone}
+          email={email}
+          disabled={sending}
+          onToEveryone={(everyone) => edit(() => setToEveryone(everyone))}
+          onEmail={(value) => edit(() => setEmail(value))}
+          reach={
+            overview &&
+            `${phones(overview.phones)} can be reached, out of ${overview.customers} customers. The rest haven't turned notifications on in the app.`
+          }
+        />
 
         <label className="admin-field">
           <span>
@@ -233,47 +204,9 @@ export default function Notifications({ token, onAuthError }: NotificationsProps
         </div>
       </form>
 
-      <div className="admin-table-wrap">
-        <table className="admin-table admin-table--dense admin-table--cards">
-          <thead>
-            <tr>
-              <th>Message</th>
-              <th>Sent to</th>
-              <th>Result</th>
-              <th>When</th>
-            </tr>
-          </thead>
-          <tbody>
-            {overview?.history.map((m) => {
-              const result = resultOf(m);
-              return (
-                <tr key={m.id}>
-                  <td>
-                    <div className="admin-strong">{m.title}</div>
-                    <div className="admin-sub">{m.body}</div>
-                  </td>
-                  <td data-label="Sent to">{m.toEveryone ? "Everyone" : (m.to ?? "One customer")}</td>
-                  <td data-label="Result">
-                    <div className={result.bad ? "admin-error" : undefined}>{result.text}</div>
-                    {m.problem ? <div className="admin-sub">{m.problem}</div> : null}
-                  </td>
-                  <td data-label="When">
-                    <div>{formatDate(m.sentAt)}</div>
-                    <div className="admin-sub">{m.adminEmail}</div>
-                  </td>
-                </tr>
-              );
-            })}
-            {overview && overview.history.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="admin-empty">
-                  Nothing sent yet.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
+      <SentMessages
+        messages={overview?.history.map((m) => ({ ...m, heading: m.title, result: resultOf(m) }))}
+      />
     </>
   );
 }
