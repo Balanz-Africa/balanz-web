@@ -13,6 +13,7 @@ import type {
   TractionMetrics,
   Earnings,
   FlutterwaveBalance,
+  EmailsOverview,
   NotificationsOverview,
   VtpassBalance,
   VtuOrderStatus,
@@ -221,6 +222,24 @@ export function getTractionMetrics(
     {},
     token,
   );
+}
+
+/** Customers who can be emailed, and the last emails sent. */
+export function getEmails(token: string): Promise<EmailsOverview> {
+  return request<EmailsOverview>("/admin/emails", {}, token);
+}
+
+/** The finished email, as a customer called Ada would see it. Sends nothing. */
+export function previewEmail(token: string, body: string): Promise<{ html: string }> {
+  return request("/admin/emails/preview", { method: "POST", body: JSON.stringify({ body }) }, token);
+}
+
+/** Email everyone, or one customer when `email` is given. The same id is never sent twice. */
+export function sendEmail(
+  token: string,
+  message: { id: string; subject: string; body: string; email?: string },
+): Promise<{ id: string; recipients: number }> {
+  return request("/admin/emails", { method: "POST", body: JSON.stringify(message) }, token);
 }
 
 /** Phones that can be reached, and the last messages sent. */

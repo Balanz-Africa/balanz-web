@@ -840,6 +840,26 @@
   gap: 10px;
 }
 
+.admin-email-preview {
+  display: grid;
+  gap: 10px;
+}
+.admin-email-preview iframe {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: #eef4f9;
+}
+/* Emails can be long: the list shows how one starts. */
+.admin-sent-body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: pre-line;
+}
+
 /* Stuck payouts: what Flutterwave said, and what can be done */
 .admin-payout-actions {
   display: grid;

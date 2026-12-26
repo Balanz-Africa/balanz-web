@@ -101,6 +101,10 @@ export function PrivacyPage() {
                   and find and fix faults. This is a legitimate interest we share with you.
                 </li>
                 <li>
+                  <strong>To tell you what's new</strong>: we may email you news about Balanz. Every
+                  one has an unsubscribe link, and you'll still get codes and receipts.
+                </li>
+                <li>
                   <strong>Because you said yes</strong>: linking a bank and getting phone
                   notifications. You can change your mind at any time.
                 </li>

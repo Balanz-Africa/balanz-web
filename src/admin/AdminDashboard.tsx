@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, Coins, FileCheck2, Landmark, LogOut, Smartphone, TrendingUp, UserSearch } from "lucide-react";
+import { Coins, FileCheck2, Landmark, LogOut, Mail, Smartphone, TrendingUp, UserSearch } from "lucide-react";
 import Customers from "./Customers";
 import Earnings from "./Earnings";
 import KycQueue from "./KycQueue";
-import Notifications from "./Notifications";
+import Messages from "./Messages";
 import StuckPayouts from "./StuckPayouts";
 import Traction from "./Traction";
 import BalanceCards from "./BalanceCards";
@@ -21,7 +21,7 @@ const SECTIONS: { value: Section; label: string; short: string; icon: typeof Fil
   { value: "vtu", label: "VTU orders", short: "Orders", icon: Smartphone },
   { value: "payouts", label: "Stuck payouts", short: "Payouts", icon: Landmark },
   { value: "customers", label: "Customers", short: "People", icon: UserSearch },
-  { value: "notify", label: "Notifications", short: "Notify", icon: Bell },
+  { value: "notify", label: "Messages", short: "Notify", icon: Mail },
 ];
 
 /** Same breakpoint as the dashboard shell (sidebar below 960px becomes tabs). */
@@ -131,7 +131,7 @@ export default function AdminDashboard({
           ) : section === "customers" ? (
             <Customers token={token} onAuthError={onAuthError} />
           ) : section === "notify" ? (
-            <Notifications token={token} onAuthError={onAuthError} />
+            <Messages token={token} onAuthError={onAuthError} />
           ) : (
             <StuckPayouts token={token} onAuthError={onAuthError} />
           )}
