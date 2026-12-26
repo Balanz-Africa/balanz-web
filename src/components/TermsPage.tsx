@@ -135,7 +135,7 @@ export function TermsPage() {
         },
         {
           id: "purchases",
-          title: "Data, airtime, TV and electricity",
+          title: "Data, airtime, TV, electricity and exam PINs",
           body: (
             <>
               <p>
@@ -143,7 +143,7 @@ export function TermsPage() {
                 minutes. If a purchase fails, the full amount goes back to your wallet.
               </p>
               <p>
-                Check the phone, meter or smartcard number carefully. Once a purchase has been delivered
+                Check the phone, meter, smartcard or JAMB Profile number carefully. Once a purchase has been delivered
                 we can't reverse it, even if the number was wrong.
               </p>
             </>
@@ -194,8 +194,8 @@ export function TermsPage() {
                 </li>
                 <li>
                   <strong>Everything else</strong> on Balanz has no fee from us: adding money, sending to
-                  another Balanz user, savings goals and linking banks. For data, airtime, TV and
-                  electricity you pay the price shown.
+                  another Balanz user, savings goals and linking banks. For data, airtime, TV,
+                  electricity and exam PINs you pay the price shown.
                 </li>
                 <li>
                   <strong>Government charges</strong>, like stamp duty on larger bank transfers, aren't

@@ -183,24 +183,28 @@ export interface BillCustomer {
   dueDate?: string;
 }
 
-/** An electricity or TV payment (GET /bills/orders, POST /bills/.../orders). */
+/** An electricity, TV or exam PIN payment (GET /bills/orders, POST /bills/.../orders). */
 export interface BillOrder {
   id: string;
   reference: string;
-  category: "electricity" | "tv";
+  category: "electricity" | "tv" | "exam";
   serviceId: string;
   productName: string;
   customerNumber: string;
   customerName?: string | null;
   amountFormatted: string;
   status: string;
+  /** The electricity token, or the exam PIN. */
   token?: string | null;
   units?: string | null;
+  /** Goes with a WAEC PIN. */
+  serial?: string | null;
   failureReason?: string | null;
   createdAt: string;
 }
 
-export interface TvPlan {
+/** A TV package or a kind of exam PIN, at a fixed price. */
+export interface BillPlan {
   variationCode: string;
   name: string;
   amountNaira: number;

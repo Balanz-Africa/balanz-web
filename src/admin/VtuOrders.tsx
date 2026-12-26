@@ -23,6 +23,8 @@ const STATUS_HINT: Record<string, string> = {
   refunding: "Refund in progress",
 };
 
+const BILL_NAMES = { electricity: "Electricity", tv: "TV", exam: "Exam PIN" };
+
 interface VtuOrdersProps {
   token: string;
   onAuthError: () => void;
@@ -88,6 +90,7 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
               <option value="airtime">Airtime</option>
               <option value="electricity">Electricity</option>
               <option value="tv">TV</option>
+              <option value="exam">Exam PINs</option>
             </select>
           </label>
           <button
@@ -166,10 +169,8 @@ export default function VtuOrders({ token, onAuthError }: VtuOrdersProps) {
                   </td>
                   <td data-label="Product">
                     <div className="admin-strong">
-                      {order.type === "electricity" || order.type === "tv"
-                        ? order.type === "tv"
-                          ? "TV"
-                          : "Electricity"
+                      {order.type !== "data" && order.type !== "airtime"
+                        ? BILL_NAMES[order.type]
                         : `${order.network.toUpperCase()} ${order.type === "data" ? "Data" : "Airtime"}`}
                     </div>
                     {order.plan ? (

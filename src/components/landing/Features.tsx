@@ -210,10 +210,7 @@ export function Features() {
           <m.article className="lp-tile" {...rise(1)}>
             <InsightsArt />
             <div className="lp-tile-text">
-              <h3 className="lp-tile-title-row">
-                Insights
-                <span className="s-status s-status-pending">Coming soon</span>
-              </h3>
+              <h3>Insights</h3>
               <p>See where your money goes, by category and over time.</p>
             </div>
           </m.article>

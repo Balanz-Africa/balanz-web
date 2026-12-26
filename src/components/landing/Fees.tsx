@@ -19,7 +19,7 @@ const FEES: { what: string; note: string; price: string }[] = [
     price: "Free",
   },
   {
-    what: "Data, airtime, TV and electricity",
+    what: "Data, airtime, TV, electricity and exam PINs",
     note: "You pay the price you see. We add nothing on top.",
     price: "No extra charge",
   },

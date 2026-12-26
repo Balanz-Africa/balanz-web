@@ -12,6 +12,7 @@ const SOURCES: { key: keyof EarningsBreakdown; label: string }[] = [
   { key: "airtimeMinor", label: "Airtime commission" },
   { key: "electricityMinor", label: "Electricity commission" },
   { key: "tvMinor", label: "TV commission" },
+  { key: "examMinor", label: "Exam PIN commission" },
   { key: "withdrawalFeesMinor", label: "Withdrawal fees" },
 ];
 
@@ -177,7 +178,7 @@ function Breakdown({ totals }: { totals: EarningsData["totals"] }) {
                 <td>{s.label}</td>
                 {cols.map((c) => (
                   <td key={c.key} className="admin-num">
-                    {formatNairaMinor(totals[c.key][s.key] as number)}
+                    {formatNairaMinor(Number(totals[c.key][s.key] ?? 0))}
                   </td>
                 ))}
               </tr>
@@ -237,7 +238,7 @@ function WeeklyTable({ weeks }: { weeks: EarningsWeek[] }) {
                 <td className="admin-nowrap">{formatWeek(w.weekStart)}</td>
                 <td className="admin-num">{w.purchases}</td>
                 <td className="admin-num">
-                  {formatNairaMinor(w.dataMinor + w.airtimeMinor + w.electricityMinor + w.tvMinor)}
+                  {formatNairaMinor(w.dataMinor + w.airtimeMinor + w.electricityMinor + w.tvMinor + (w.examMinor ?? 0))}
                 </td>
                 <td className="admin-num">{formatNairaMinor(w.withdrawalFeesMinor)}</td>
                 <td className="admin-num">

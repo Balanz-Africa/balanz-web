@@ -48,7 +48,7 @@ export function DeleteAccountPage() {
                 </li>
                 <li>Your savings goals must be empty. Move savings back to your wallet and withdraw it.</li>
                 <li>No bank withdrawal can still be processing.</li>
-                <li>No data, airtime, electricity or TV purchase can still be processing.</li>
+                <li>No data, airtime, electricity, TV or exam PIN purchase can still be processing.</li>
               </ul>
               <p>
                 Deletion is confirmed with your transaction PIN. If you've forgotten

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { checkAmount, cleanPhone, formatDate, NETWORKS, networkLabel, orderStatus } from "../../lib/format";
 import type { BillOrder, DataPlan, VtuOrder } from "../../types/balanz";
-import { PayElectricity, PayTv } from "./BillsPay";
+import { BuyExamPin, PayElectricity, PayTv } from "./BillsPay";
 import { Icon } from "../site/Icon";
 import { BalanceNote } from "./BalanceNote";
 import { useDash } from "./DashboardContext";
@@ -340,7 +340,7 @@ function BuyAirtime({ onPurchased }: { onPurchased: () => void }) {
   );
 }
 
-// ── Recent purchases (data, airtime, electricity, TV) ───────────────────────
+// ── Recent purchases (data, airtime, electricity, TV, exam PINs) ────────────
 const asList = <T,>(data: unknown): T[] =>
   Array.isArray(data) ? data : ((data as { orders?: T[] })?.orders ?? []);
 
@@ -348,12 +348,19 @@ interface PurchaseRow {
   id: string;
   title: string;
   recipient: string;
-  icon: "signal" | "phone" | "bolt" | "device";
+  icon: "signal" | "phone" | "bolt" | "device" | "book";
   amountFormatted: string;
   status: string;
   createdAt: string;
-  token?: string | null;
+  /** "Token: …" or "PIN: …", once it went through. */
+  token?: string;
 }
+
+const BILL_ICONS: Record<BillOrder["category"], PurchaseRow["icon"]> = {
+  electricity: "bolt",
+  tv: "device",
+  exam: "book",
+};
 
 function RecentPurchases({ tick }: { tick: number }) {
   const { api } = useDash();
@@ -380,11 +387,16 @@ function RecentPurchases({ tick }: { tick: number }) {
         id: `bill-${o.id}`,
         title: o.productName,
         recipient: o.customerNumber,
-        icon: o.category === "tv" ? ("device" as const) : ("bolt" as const),
+        icon: BILL_ICONS[o.category] ?? "bolt",
         amountFormatted: o.amountFormatted,
         status: o.status,
         createdAt: o.createdAt,
-        token: o.status === "success" ? o.token : null,
+        token:
+          o.status !== "success" || !o.token
+            ? undefined
+            : o.category === "exam"
+              ? `PIN: ${o.token}${o.serial ? ` · Serial: ${o.serial}` : ""}`
+              : `Token: ${o.token}`,
       })),
     ];
     return all
@@ -413,7 +425,7 @@ function RecentPurchases({ tick }: { tick: number }) {
                     {o.title} · {o.recipient}
                   </strong>
                   <span className="s-caption">{formatDate(o.createdAt)}</span>
-                  {o.token && <span className="ap-token">Token: {o.token}</span>}
+                  {o.token && <span className="ap-token">{o.token}</span>}
                 </span>
                 <span className="ap-activity-side">
                   {o.amountFormatted}
@@ -431,7 +443,8 @@ function RecentPurchases({ tick }: { tick: number }) {
 }
 
 export function PayPage({ sub }: { sub?: string }) {
-  const active = sub === "airtime" || sub === "electricity" || sub === "tv" ? sub : "data";
+  const active =
+    sub === "airtime" || sub === "electricity" || sub === "tv" || sub === "exams" ? sub : "data";
   const [tick, setTick] = useState(0);
   const bump = () => setTick((t) => t + 1);
 
@@ -446,6 +459,7 @@ export function PayPage({ sub }: { sub?: string }) {
           { id: "airtime", label: "Airtime" },
           { id: "electricity", label: "Electricity" },
           { id: "tv", label: "TV" },
+          { id: "exams", label: "Exam PINs" },
         ]}
       />
       <div className="ap-grid">
@@ -455,6 +469,8 @@ export function PayPage({ sub }: { sub?: string }) {
           <PayElectricity onPurchased={bump} />
         ) : active === "tv" ? (
           <PayTv onPurchased={bump} />
+        ) : active === "exams" ? (
+          <BuyExamPin onPurchased={bump} />
         ) : (
           <BuyData onPurchased={bump} />
         )}
