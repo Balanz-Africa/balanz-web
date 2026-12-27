@@ -133,7 +133,8 @@ export function PrivacyPage() {
                   account number, it also gets your NIN or BVN.
                 </li>
                 <li>
-                  <strong>Mono</strong> checks your NIN or BVN and connects the banks you link.
+                  <strong>Dojah</strong> and <strong>Mono</strong> check your NIN or BVN. Mono also connects
+                  the banks you link.
                 </li>
                 <li>
                   <strong>VTpass</strong> delivers data, airtime, TV, electricity and exam PINs. It
