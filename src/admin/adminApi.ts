@@ -9,6 +9,8 @@ import type {
   AdminStuckPayout,
   AdminUser,
   AdminVtuOrderPage,
+  ContactInbox,
+  ContactStatus,
   ReviewStatus,
   TractionMetrics,
   Earnings,
@@ -253,4 +255,18 @@ export function sendNotification(
   message: { id: string; title: string; body: string; email?: string },
 ): Promise<{ id: string; recipients: number }> {
   return request("/admin/notifications", { method: "POST", body: JSON.stringify(message) }, token);
+}
+
+/** Messages from the contact page, and how many still wait for an answer. */
+export function listContact(token: string, status: ContactStatus): Promise<ContactInbox> {
+  return request<ContactInbox>(`/admin/contact?status=${status}`, {}, token);
+}
+
+export function setContactStatus(token: string, id: string, status: ContactStatus): Promise<unknown> {
+  return request(`/admin/contact/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }, token);
+}
+
+/** Emails them from Balanz. The server allows one reply per message. */
+export function replyContact(token: string, id: string, reply: string): Promise<unknown> {
+  return request(`/admin/contact/${id}/reply`, { method: "POST", body: JSON.stringify({ reply }) }, token);
 }

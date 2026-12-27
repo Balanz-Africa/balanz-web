@@ -70,6 +70,7 @@ export function DeleteAccountPage() {
               </li>
               <li>Your device's push-notification token and your referral code.</li>
               <li>The messages we sent you in the app.</li>
+              <li>Messages you sent us from the contact page with the email on your account.</li>
               <li>
                 The banks you linked, with their balances and transactions. We also
                 ask our bank-linking partner to disconnect them.

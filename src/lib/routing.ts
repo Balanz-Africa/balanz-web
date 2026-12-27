@@ -14,6 +14,7 @@ const screenPaths: Record<Screen, string> = {
   terms: "/terms",
   "delete-account": "/delete-account",
   unsubscribe: "/unsubscribe",
+  contact: "/contact",
   "design-system": "/design-system",
 };
 
@@ -71,6 +72,8 @@ export function screenFromPath(pathname: string): Screen {
       return "delete-account";
     case "/unsubscribe":
       return "unsubscribe";
+    case "/contact":
+      return "contact";
     case "/design-system":
       return "design-system";
     default:

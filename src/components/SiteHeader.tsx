@@ -17,6 +17,7 @@ const LINKS = [
   { label: "How it works", href: "/#how-it-works" },
   { label: "Fees", href: "/#fees" },
   { label: "FAQ", href: "/#faq" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function SiteHeader({

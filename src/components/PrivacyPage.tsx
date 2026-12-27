@@ -67,6 +67,11 @@ export function PrivacyPage() {
                 screen, so we never see your bank password. This access is read-only. We can't move
                 money out of a linked bank.
               </p>
+              <h3>When you write to us</h3>
+              <p>
+                If you use our contact page: your name, your email address and what you wrote, so we
+                can answer you.
+              </p>
               <h3>Your device</h3>
               <p>
                 A code that lets us send notifications to your phone, if you allow them. Our servers
@@ -178,7 +183,8 @@ export function PrivacyPage() {
               </p>
               <p>
                 Messages we send you stay in the app for 90 days, and go as soon as you delete your
-                account.
+                account. So do messages you sent us from the contact page with the email address on
+                your account.
               </p>
               <p>
                 Your name, email address and notification code are removed from your profile as soon as

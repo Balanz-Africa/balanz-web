@@ -12,6 +12,7 @@ export type Screen =
   | "terms"
   | "delete-account"
   | "unsubscribe"
+  | "contact"
   | "design-system";
 
 export interface User {

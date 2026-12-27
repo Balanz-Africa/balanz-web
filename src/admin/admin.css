@@ -27,7 +27,7 @@
 .admin-app .ap-tab {
   border: 0;
   background: none;
-  /* Seven tabs have to fit a small phone. */
+  /* Eight tabs have to fit a small phone. */
   font-size: 11px;
   letter-spacing: -0.01em;
 }
@@ -36,7 +36,7 @@
   background: var(--brand-soft);
 }
 .admin-app .ap-tabbar {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 .admin-app .ap-topbar-btn {
   background: var(--card);
@@ -937,4 +937,56 @@
   list-style: none;
   color: var(--ink-700);
   font-size: 14px;
+}
+
+/* Contact page messages */
+.admin-contact {
+  display: grid;
+  gap: 14px;
+}
+.admin-contact .admin-notify {
+  margin-bottom: 0;
+}
+.admin-inbox-hint {
+  margin-bottom: 16px;
+}
+.admin-contact-text {
+  margin: 0;
+  color: var(--ink-900);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-contact-reply {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--brand-200);
+}
+.admin-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand-700);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+.ap-side-link .admin-count {
+  margin-left: auto;
+}
+.ap-tab {
+  position: relative;
+}
+.ap-tab .admin-count {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+}
+@media (max-width: 400px) {
+  .admin-app .ap-tab {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
 }

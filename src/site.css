@@ -391,7 +391,7 @@
 .sh-panel {
   display: none;
 }
-@media (max-width: 880px) {
+@media (max-width: 980px) {
   .sh-nav,
   .sh-actions .s-btn-ghost {
     display: none;
@@ -2023,6 +2023,28 @@
   outline-offset: 2px;
   border-color: var(--brand-strong);
 }
+.s-field textarea {
+  min-height: 160px;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  font-family: var(--font-site);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--foreground);
+  resize: vertical;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.s-field textarea:hover {
+  border-color: var(--subtle);
+}
+.s-field textarea:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+  border-color: var(--brand-strong);
+}
 .s-field.is-error input {
   border-color: var(--status-failed);
 }
@@ -2538,6 +2560,63 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-platforms a {
     transition: none;
+  }
+}
+
+/* ---------- Contact page ---------- */
+.lp-contact {
+  display: grid;
+  max-width: none;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+.lp-contact-section {
+  padding-top: var(--sp-7);
+}
+.lp-contact-form {
+  display: grid;
+  gap: var(--sp-5);
+}
+.lp-contact-form .s-field > :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.lp-contact-form .s-btn,
+.lp-contact-sent .s-btn {
+  justify-self: start;
+}
+.lp-contact-sent {
+  display: grid;
+  gap: var(--sp-5);
+}
+.lp-contact-trap {
+  position: absolute;
+  left: -9999px;
+}
+.lp-contact-side h2 {
+  margin-top: var(--sp-6);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lp-contact-side ul {
+  margin: var(--sp-3) 0 var(--sp-5);
+  padding-left: 20px;
+  list-style: disc;
+}
+.lp-contact-email {
+  margin-top: var(--sp-4);
+  overflow-wrap: anywhere;
+}
+.lp-contact-side a {
+  color: var(--brand-strong);
+  text-decoration: underline;
+}
+@media (max-width: 800px) {
+  .lp-contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-7);
   }
 }
 

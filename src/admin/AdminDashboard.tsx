@@ -1,18 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Coins, FileCheck2, Landmark, LogOut, Mail, Smartphone, TrendingUp, UserSearch } from "lucide-react";
+import { Coins, FileCheck2, Inbox as InboxIcon, Landmark, LogOut, Mail, Smartphone, TrendingUp, UserSearch } from "lucide-react";
 import Customers from "./Customers";
 import Earnings from "./Earnings";
+import Inbox from "./Inbox";
 import KycQueue from "./KycQueue";
 import Messages from "./Messages";
 import StuckPayouts from "./StuckPayouts";
 import Traction from "./Traction";
 import BalanceCards from "./BalanceCards";
 import VtuOrders from "./VtuOrders";
+import { listContact } from "./adminApi";
 import type { AdminSession } from "./types";
 import "../site.css";
 import "./admin.css";
 
-type Section = "traction" | "earnings" | "kyc" | "vtu" | "payouts" | "customers" | "notify";
+type Section = "traction" | "earnings" | "kyc" | "vtu" | "payouts" | "customers" | "inbox" | "notify";
 
 const SECTIONS: { value: Section; label: string; short: string; icon: typeof FileCheck2 }[] = [
   { value: "traction", label: "Traction", short: "Traction", icon: TrendingUp },
@@ -21,6 +23,7 @@ const SECTIONS: { value: Section; label: string; short: string; icon: typeof Fil
   { value: "vtu", label: "VTU orders", short: "Orders", icon: Smartphone },
   { value: "payouts", label: "Stuck payouts", short: "Payouts", icon: Landmark },
   { value: "customers", label: "Customers", short: "People", icon: UserSearch },
+  { value: "inbox", label: "Inbox", short: "Inbox", icon: InboxIcon },
   { value: "notify", label: "Messages", short: "Notify", icon: Mail },
 ];
 
@@ -57,6 +60,20 @@ export default function AdminDashboard({
   const { token, admin } = session;
   const [section, setSection] = useState<Section>("traction");
   const isPhone = useIsPhone();
+  /** Contact messages nobody has answered yet. */
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => {
+    listContact(token, "new")
+      .then((inbox) => setWaiting(inbox.waiting))
+      .catch(() => undefined); // The Inbox itself says what went wrong.
+  }, [token]);
+  const badge = (value: Section) =>
+    value === "inbox" && waiting > 0 ? (
+      <span className="admin-count">
+        {waiting}
+        <span className="s-sr-only"> waiting</span>
+      </span>
+    ) : null;
 
   // Rendered once (they fetch): in the sidebar on desktop, atop the page on phones.
   const balance = <BalanceCards token={token} onAuthError={onAuthError} />;
@@ -92,6 +109,7 @@ export default function AdminDashboard({
               <>
                 <Icon size={19} aria-hidden="true" />
                 {label}
+                {badge(value)}
               </>,
             ),
           )}
@@ -130,6 +148,8 @@ export default function AdminDashboard({
             <VtuOrders token={token} onAuthError={onAuthError} />
           ) : section === "customers" ? (
             <Customers token={token} onAuthError={onAuthError} />
+          ) : section === "inbox" ? (
+            <Inbox token={token} onAuthError={onAuthError} onWaiting={setWaiting} />
           ) : section === "notify" ? (
             <Messages token={token} onAuthError={onAuthError} />
           ) : (
@@ -146,6 +166,7 @@ export default function AdminDashboard({
             <>
               <Icon size={20} aria-hidden="true" />
               <span>{short}</span>
+              {badge(value)}
             </>,
           ),
         )}
