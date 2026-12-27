@@ -7,6 +7,7 @@ import { BalanceNote } from "./BalanceNote";
 import { useBalancePrivacy } from "./balancePrivacy";
 import { useDash } from "./DashboardContext";
 import { HideBalanceButton } from "./HideBalanceButton";
+import { LockCard, NewLock } from "./SavingsLocks";
 import { useLoader } from "./useLoader";
 import { ErrorAlert, Skeletons, TileHead } from "./ui";
 
@@ -149,9 +150,8 @@ function GoalCard({ goal, onChanged }: { goal: SavingsGoal; onChanged: () => voi
   );
 }
 
-function NewGoal({ onCreated }: { onCreated: () => void }) {
+function NewGoal({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
   const { api, notify, busy, setBusy } = useDash();
-  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [date, setDate] = useState("");
@@ -171,26 +171,13 @@ function NewGoal({ onCreated }: { onCreated: () => void }) {
         }),
       });
       notify({ tone: "success", text: `Created your "${name.trim()}" goal.` });
-      setOpen(false);
-      setName("");
-      setTarget("");
-      setDate("");
-      onCreated();
+      onDone();
     } catch (error) {
       notify({ tone: "error", text: error instanceof Error ? error.message : "Couldn't create that goal" });
     } finally {
       setBusy(false);
     }
   };
-
-  if (!open) {
-    return (
-      <button type="button" className="s-btn s-btn-primary" onClick={() => setOpen(true)}>
-        New goal
-        <BtnArrow name="plus" />
-      </button>
-    );
-  }
 
   return (
     <form className="ap-new-goal" onSubmit={create} aria-label="New savings goal">
@@ -230,7 +217,7 @@ function NewGoal({ onCreated }: { onCreated: () => void }) {
           Create goal
           <BtnArrow />
         </button>
-        <button type="button" className="s-btn s-btn-ghost" onClick={() => setOpen(false)}>
+        <button type="button" className="s-btn s-btn-ghost" onClick={onCancel}>
           Cancel
         </button>
       </div>
@@ -241,9 +228,14 @@ function NewGoal({ onCreated }: { onCreated: () => void }) {
 export function SavingsPage() {
   const { api } = useDash();
   const { mask } = useBalancePrivacy();
+  const [adding, setAdding] = useState<"goal" | "lock" | null>(null);
   const goals = useLoader(() => api<{ goals: SavingsGoal[]; summary: SavingsSummary | null }>("/savings/goals"), [api]);
   const list = goals.data?.goals ?? [];
   const summary = goals.data?.summary;
+  const done = () => {
+    setAdding(null);
+    goals.reload();
+  };
 
   return (
     <div className="ap-grid">
@@ -254,7 +246,9 @@ export function SavingsPage() {
               icon="goal"
               title={summary ? `${mask(summary.totalSavedFormatted)} saved` : "Savings goals"}
               body={
-                summary && summary.count > 0
+                summary?.lockedMinor
+                  ? `${mask(summary.lockedFormatted ?? "")} of it is locked. Money in savings is kept apart from your wallet.`
+                  : summary && summary.count > 0
                   ? `Across ${summary.count} goal${summary.count === 1 ? "" : "s"}, toward ${summary.totalTargetFormatted}. Money in goals is kept apart from your wallet.`
                   : "Put money aside for the things you're planning. Money in goals is kept apart from your wallet."
               }
@@ -262,7 +256,22 @@ export function SavingsPage() {
             {summary && <HideBalanceButton />}
           </div>
         </div>
-        <NewGoal onCreated={goals.reload} />
+        {adding === "goal" ? (
+          <NewGoal onDone={done} onCancel={() => setAdding(null)} />
+        ) : adding === "lock" ? (
+          <NewLock onDone={done} onCancel={() => setAdding(null)} />
+        ) : (
+          <div className="ap-goal-actions">
+            <button type="button" className="s-btn s-btn-primary" onClick={() => setAdding("goal")}>
+              New goal
+              <BtnArrow name="plus" />
+            </button>
+            <button type="button" className="s-btn s-btn-secondary" onClick={() => setAdding("lock")}>
+              <Icon name="lock" size={16} />
+              Lock money
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="ap-tile-wide" aria-label="Your goals">
@@ -272,12 +281,16 @@ export function SavingsPage() {
           <Skeletons count={2} />
         ) : list.length > 0 ? (
           <div className="ap-goals">
-            {list.map((goal) => (
-              <GoalCard key={goal.id} goal={goal} onChanged={goals.reload} />
-            ))}
+            {list.map((goal) =>
+              goal.lockedUntil ? (
+                <LockCard key={goal.id} lock={goal} onChanged={goals.reload} />
+              ) : (
+                <GoalCard key={goal.id} goal={goal} onChanged={goals.reload} />
+              ),
+            )}
           </div>
         ) : (
-          <p className="s-caption">No goals yet. Create one to start saving toward it.</p>
+          <p className="s-caption">Nothing saved yet. Start a goal and add to it over time, or lock an amount away until a date.</p>
         )}
       </section>
     </div>

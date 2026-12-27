@@ -5,6 +5,7 @@ import { ApiError } from "../../lib/api";
 import { BalanzLoader } from "../site/BalanzLoader";
 import { BtnArrow, Icon, type IconName } from "../site/Icon";
 import { useDash } from "./DashboardContext";
+import { useModal } from "./useModal";
 
 /** What the money movement led to; shown on the modal's second screen. */
 export interface ConfirmResult {
@@ -61,24 +62,7 @@ export function PinConfirm({ eyebrow, summary, detail, payLabel, onConfirm, onCl
     onClose(result && result.tone !== "failed" ? result : undefined);
   };
 
-  // Modal behaviour: lock page scroll, Escape closes, focus returns on close.
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-      previouslyFocused?.focus?.();
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  });
+  useModal(close);
 
   useEffect(() => {
     if (result) doneRef.current?.focus();

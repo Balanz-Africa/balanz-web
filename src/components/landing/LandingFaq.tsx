@@ -22,7 +22,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "How do I get my money out?",
-    a: "Withdraw your wallet balance to your Nigerian bank account from the app. Money in a savings goal can be moved back to your wallet first.",
+    a: "Withdraw your wallet balance to your Nigerian bank account from the app. Money in a savings goal can be moved back to your wallet first. If you locked it until a date, you can break the lock and get all of it back.",
   },
   {
     q: "What does Balanz cost?",

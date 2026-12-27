@@ -3635,6 +3635,27 @@
   font-size: var(--fs-h3);
   color: var(--foreground);
 }
+/* Locked money */
+.ap-lock {
+  align-content: start;
+}
+.ap-lock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ap-lock-amount {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--foreground);
+}
 .ap-progress {
   height: 10px;
   border-radius: var(--r-pill);
