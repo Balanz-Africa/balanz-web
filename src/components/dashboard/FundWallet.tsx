@@ -318,7 +318,7 @@ function OneTimeFunding() {
           <div className="ap-transfer">
             <strong>That payment failed or was reversed.</strong>
             <span>
-              If you were debited, contact support at support@balanzafrica.com.ng with reference{" "}
+              If you were debited, <a href="/contact">write to us</a> with reference{" "}
               {transfer.reference}.
             </span>
             <div className="ap-fund-actions">
@@ -336,8 +336,8 @@ function OneTimeFunding() {
           <div className="ap-transfer">
             <strong>These transfer details have expired.</strong>
             <span>
-              Don't send money to that account any more. If you already sent it, contact support
-              with reference {transfer.reference}.
+              Don't send money to that account any more. If you already sent it,{" "}
+              <a href="/contact">write to us</a> with reference {transfer.reference}.
             </span>
             <div className="ap-fund-actions">
               <button type="button" className="s-btn s-btn-secondary" onClick={reset}>

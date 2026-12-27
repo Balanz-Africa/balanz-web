@@ -292,3 +292,24 @@ export interface NotificationsOverview {
   phones: number;
   history: SentNotification[];
 }
+
+export type ContactStatus = "new" | "done";
+
+/** Sent from the website's contact page. The email is only what they typed. */
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  status: ContactStatus;
+  reply: string | null;
+  repliedAt: string | null;
+  handledBy: string | null;
+  sentAt: string;
+}
+
+export interface ContactInbox {
+  waiting: number;
+  messages: ContactMessage[];
+}

@@ -3,6 +3,7 @@ import { AuthScreen } from "./components/AuthScreen";
 import { Dashboard } from "./components/Dashboard";
 import { EmailVerificationScreen } from "./components/EmailVerificationScreen";
 import { VerifyIdScreen } from "./components/VerifyIdScreen";
+import { ContactPage } from "./components/ContactPage";
 import { DownloadPage } from "./components/DownloadPage";
 import { DeleteAccountPage } from "./components/DeleteAccountPage";
 import { UnsubscribePage } from "./components/UnsubscribePage";
@@ -251,7 +252,8 @@ export default function App() {
     screen === "privacy" ||
     screen === "terms" ||
     screen === "delete-account" ||
-    screen === "unsubscribe"
+    screen === "unsubscribe" ||
+    screen === "contact"
   ) {
     return (
       <div className="site-shell">
@@ -268,6 +270,8 @@ export default function App() {
           <TermsPage />
         ) : screen === "unsubscribe" ? (
           <UnsubscribePage />
+        ) : screen === "contact" ? (
+          <ContactPage email={user?.email} name={user?.displayName} />
         ) : (
           <DeleteAccountPage />
         )}
