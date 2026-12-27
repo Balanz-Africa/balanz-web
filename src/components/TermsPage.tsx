@@ -151,13 +151,22 @@ export function TermsPage() {
         },
         {
           id: "savings",
-          title: "Savings goals",
+          title: "Savings",
           body: (
-            <p>
-              A savings goal sets aside money from your wallet. You can move it back at any time, for
-              free. <strong>Savings goals don't earn interest.</strong> Closing a goal returns what's in
-              it to your wallet.
-            </p>
+            <>
+              <p>
+                A savings goal sets aside money from your wallet. You can move it back at any time, for
+                free. Closing a goal returns what's in it to your wallet.
+              </p>
+              <p>
+                You can also lock an amount until a date you choose, from 7 days to 2 years away. On that
+                day it goes back to your wallet by itself. You can break the lock before then: all of the
+                money goes back to your wallet, for free.
+              </p>
+              <p>
+                <strong>Savings goals and locked money don't earn interest.</strong>
+              </p>
+            </>
           ),
         },
         {

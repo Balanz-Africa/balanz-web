@@ -199,10 +199,10 @@ export function Features() {
           <m.article className="lp-tile" {...rise(0)}>
             <GoalArt />
             <div className="lp-tile-text">
-              <h3>Savings goals</h3>
+              <h3>Savings</h3>
               <p>
-                Name a goal, move money in from your wallet, watch it fill up. Move it back
-                when you need it.
+                Name a goal, move money in from your wallet, watch it fill up. Or lock an amount
+                away until a date you choose.
               </p>
             </div>
           </m.article>

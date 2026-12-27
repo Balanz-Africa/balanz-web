@@ -156,11 +156,17 @@ export interface SavingsGoal {
   progress: number; // 0..1
   isCompleted: boolean;
   targetDate: string | null;
+  /** Set for locked money: the moment it goes back to the wallet. */
+  lockedUntil?: string | null;
+  /** False once that moment has come. */
+  isLocked?: boolean;
 }
 
 export interface SavingsSummary {
   count: number;
   totalSavedFormatted: string;
+  lockedMinor?: number;
+  lockedFormatted?: string;
   totalTargetFormatted: string;
 }
 
