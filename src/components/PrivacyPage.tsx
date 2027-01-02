@@ -28,7 +28,8 @@ export function PrivacyPage() {
               </p>
               <p>
                 We decide how and why your personal information is used, which makes us the data
-                controller under the Nigeria Data Protection Act 2023. This policy covers the Balanz
+                controller under the Nigeria Data Protection Act 2023. We're registered with the Nigeria
+                Data Protection Commission (registration NDPC/DCP/09976). This policy covers the Balanz
                 app and website.
               </p>
             </>

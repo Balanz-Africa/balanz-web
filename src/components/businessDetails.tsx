@@ -7,14 +7,14 @@ import { ToFill } from "./LegalLayout";
  * these is empty the pages show a highlighted gap and the "draft" notice.
  */
 const DETAILS = {
-  name: "",
+  name: "Balanz Technologies",
   /** With the prefix, for example "BN 1234567". */
-  number: "",
-  address: "",
+  number: "BN 9027400",
+  address: "FUTA South Gate, Akure, Ondo State, Nigeria",
   /** Full name of the person who answers for personal data. */
-  dataContact: "",
+  dataContact: "Oluwademilade Akinola",
   /** The day these pages were last changed, for example "4 January 2027". */
-  updated: "",
+  updated: "2 January 2027",
 };
 
 const orGap = (value: string, gap: string): ReactNode => value || <ToFill>{gap}</ToFill>;
