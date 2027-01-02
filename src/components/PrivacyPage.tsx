@@ -1,10 +1,10 @@
-import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
+import { BUSINESS } from "./businessDetails";
+import { LegalLayout, SUPPORT_EMAIL } from "./LegalLayout";
 
 /**
- * Privacy policy, first draft. What it says about data comes from the code in
+ * Privacy policy. What it says about data comes from the code in
  * balanz-backend and balanzz, so keep it in step when either starts collecting,
- * sharing or deleting something new. Items in <ToFill> and <ToConfirm> need the
- * business; the whole page needs a lawyer before `draft` comes off.
+ * sharing or deleting something new.
  */
 export function PrivacyPage() {
   const mail = <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
@@ -13,8 +13,8 @@ export function PrivacyPage() {
       pill="Legal"
       title="Privacy policy"
       lead="What Balanz knows about you, why we need it, who else sees it, and what you can ask us to do."
-      updated={<ToFill>date this policy takes effect</ToFill>}
-      draft
+      updated={BUSINESS.updated}
+      draft={BUSINESS.incomplete}
       sections={[
         {
           id: "who-we-are",
@@ -22,10 +22,9 @@ export function PrivacyPage() {
           body: (
             <>
               <p>
-                Balanz is run by <ToFill>registered company name</ToFill>, registered with the
-                Corporate Affairs Commission in Nigeria (number <ToFill>RC or BN number</ToFill>), at{" "}
-                <ToFill>registered address</ToFill>. In this policy, "we" and "Balanz" mean that
-                company.
+                Balanz is run by {BUSINESS.name}, registered with the Corporate Affairs Commission in
+                Nigeria (number {BUSINESS.number}), at {BUSINESS.address}. In this policy, "we" and
+                "Balanz" mean that business.
               </p>
               <p>
                 We decide how and why your personal information is used, which makes us the data
@@ -48,10 +47,19 @@ export function PrivacyPage() {
               </p>
               <h3>Identity checks</h3>
               <p>
-                If you choose to verify your identity: your NIN or BVN, your date of birth, and the
-                details that come back from the check, such as the name on your ID. If you upload a
-                document, we keep the file. We ask for this to confirm who you are and to raise your
-                limits.
+                We check your identity only when you enter your NIN or BVN and ask us to. We do it to
+                confirm who you are, to raise your limits and to create your own account number.
+              </p>
+              <p>
+                We send the number to the partner that checks it (see{" "}
+                <a href="#sharing">Who we share it with</a>). For a NIN, we compare the name and date
+                of birth you typed with the record that comes back. For a BVN, you enter a code sent
+                to the phone or email on your BVN.
+              </p>
+              <p>
+                We keep the number and, if the check passes, the name, date of birth, gender and phone
+                number on the record. All of this is encrypted. We don't keep the photo or anything
+                else that comes back. If you upload a document, we keep the file.
               </p>
               <h3>Your wallet</h3>
               <p>
@@ -110,8 +118,8 @@ export function PrivacyPage() {
                   one has an unsubscribe link, and you'll still get codes and receipts.
                 </li>
                 <li>
-                  <strong>Because you said yes</strong>: linking a bank and getting phone
-                  notifications. You can change your mind at any time.
+                  <strong>Because you said yes</strong>: checking your NIN or BVN, linking a bank and
+                  getting phone notifications. You can change your mind at any time.
                 </li>
               </ul>
               <p>We don't sell your information, and we don't show you adverts based on it.</p>
@@ -133,8 +141,12 @@ export function PrivacyPage() {
                   account number, it also gets your NIN or BVN.
                 </li>
                 <li>
-                  <strong>Dojah</strong> and <strong>Mono</strong> check your NIN or BVN. Mono also connects
-                  the banks you link.
+                  <strong>Dojah</strong> checks your NIN. It gets the NIN you enter and sends back the
+                  details registered with it.
+                </li>
+                <li>
+                  <strong>Mono</strong> checks your BVN, may check your NIN, and connects the banks you
+                  link.
                 </li>
                 <li>
                   <strong>VTpass</strong> delivers data, airtime, TV, electricity and exam PINs. It
@@ -163,12 +175,9 @@ export function PrivacyPage() {
           body: (
             <p>
               Some of the companies that run our systems keep information outside Nigeria, including in
-              the United States, where our database is. We rely on{" "}
-              <ToConfirm>
-                our contracts with them, which require them to protect it to the standard Nigerian law
-                asks for
-              </ToConfirm>
-              .
+              the United States, where our database is. We use them because we can't run your account
+              without them, and their data protection terms say they must keep your information safe and
+              use it only to provide their service to us.
             </p>
           ),
         },
@@ -179,7 +188,7 @@ export function PrivacyPage() {
             <>
               <p>
                 We keep your information while your account is open. After you close it, we keep
-                payment and identity records for <ToConfirm>5 years</ToConfirm>, because Nigerian
+                payment and identity records for 5 years, because Nigerian
                 anti-money-laundering law asks for that, and then delete them.
               </p>
               <p>
@@ -228,8 +237,7 @@ export function PrivacyPage() {
                 <li>remove a bank you linked.</li>
               </ul>
               <p>
-                Email {mail} from the address on your account. We'll reply within{" "}
-                <ToConfirm>30 days</ToConfirm>. You can turn notifications off in your phone's
+                Email {mail} from the address on your account. We'll reply within 30 days. You can turn notifications off in your phone's
                 settings.
               </p>
               <p>
@@ -248,7 +256,7 @@ export function PrivacyPage() {
           title: "Children",
           body: (
             <p>
-              Balanz is for people aged <ToConfirm>18 and over</ToConfirm>. If we learn that someone
+              Balanz is for people aged 18 and over. If we learn that someone
               younger has an account, we'll close it and return any money in it.
             </p>
           ),
@@ -280,7 +288,8 @@ export function PrivacyPage() {
           body: (
             <p>
               Questions about this policy or your information: email {mail}.{" "}
-              <ToFill>name and contact of your data protection officer, if you have one</ToFill>
+              {BUSINESS.dataContact} is responsible for data protection at Balanz and answers at the same
+              address.
             </p>
           ),
         },
