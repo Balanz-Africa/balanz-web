@@ -22,8 +22,8 @@ export function PrivacyPage() {
           body: (
             <>
               <p>
-                Balanz is run by {BUSINESS.name}, a registered business in {BUSINESS.place}. In this
-                policy, "we" and "Balanz" mean that business.
+                Balanz is run by {BUSINESS.name}, a business registered in Nigeria. In this policy,
+                "we" and "Balanz" mean that business.
               </p>
               <p>
                 We're responsible for your personal information, and we follow the Nigeria Data
@@ -285,9 +285,7 @@ export function PrivacyPage() {
           title: "Contact us",
           body: (
             <p>
-              Questions about this policy or your information: email {mail}.{" "}
-              {BUSINESS.dataContact} is responsible for data protection at Balanz and answers at the same
-              address.
+              Questions about this policy or your information: email {mail}.
             </p>
           ),
         },
