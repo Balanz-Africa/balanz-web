@@ -5,23 +5,11 @@ import { SiteFooter } from "./SiteFooter";
 export const SUPPORT_EMAIL = "support@balanzafrica.com.ng";
 
 /**
- * Highlighted placeholder for text the business still has to supply. Every
- * `<ToFill>` must be replaced (and the draft notice removed) before launch.
+ * Highlighted placeholder for text the business still has to supply. Pages that
+ * show one keep their draft notice (see businessDetails.tsx).
  */
 export function ToFill({ children }: { children: ReactNode }) {
   return <mark className="legal-todo">[TO FILL: {children}]</mark>;
-}
-
-/**
- * Highlighted wording that reads as final but still needs a yes from the
- * business or its lawyer. Unwrap it once agreed.
- */
-export function ToConfirm({ children }: { children: ReactNode }) {
-  return (
-    <mark className="legal-todo">
-      {children} [to confirm]
-    </mark>
-  );
 }
 
 export interface LegalSection {

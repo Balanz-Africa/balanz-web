@@ -1,4 +1,5 @@
-import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
+import { BUSINESS } from "./businessDetails";
+import { LegalLayout, SUPPORT_EMAIL } from "./LegalLayout";
 
 /**
  * Public account-deletion page (Google Play "delete account URL"). Describes
@@ -15,7 +16,8 @@ export function DeleteAccountPage() {
       pill="Balanz account"
       title="Delete your Balanz account"
       lead="You can delete your Balanz account at any time from inside the app. If you can't get into the app, email us and we'll do it for you."
-      draft
+      updated={BUSINESS.updated}
+      draft={BUSINESS.incomplete}
       sections={[
         {
           id: "in-app",
@@ -95,8 +97,7 @@ export function DeleteAccountPage() {
                 check, for example, holds the name on your ID.
               </p>
               <p>
-                We keep them for <ToConfirm>5 years after your account is closed</ToConfirm>,
-                which is how long Nigerian anti-money-laundering law asks for, and then
+                We keep them for 5 years after your account is closed, which is how long Nigerian anti-money-laundering law asks for, and then
                 delete them.
               </p>
             </>
@@ -114,7 +115,7 @@ export function DeleteAccountPage() {
                 zero-balance rule applies.
               </p>
               <p>
-                We'll reply within <ToFill>number of business days support takes to process a request</ToFill>.
+                We'll reply within 3 working days.
               </p>
             </>
           ),

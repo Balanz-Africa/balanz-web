@@ -1,10 +1,10 @@
-import { LegalLayout, SUPPORT_EMAIL, ToConfirm, ToFill } from "./LegalLayout";
+import { BUSINESS } from "./businessDetails";
+import { LegalLayout, SUPPORT_EMAIL } from "./LegalLayout";
 
 /**
- * Terms of service, first draft. Fees, limits and refunds describe what
+ * Terms of service. Fees, limits and refunds describe what
  * balanz-backend does (PAYOUT_FEE_MINOR, PAYOUT_FREE_PER_DAY, TIER_LIMITS), so
- * change them together. Items in <ToFill> and <ToConfirm> need the business;
- * the whole page needs a lawyer before `draft` comes off.
+ * change them together.
  */
 const LIMITS = [
   { level: "Email confirmed", single: "₦5,000", daily: "₦20,000" },
@@ -19,8 +19,8 @@ export function TermsPage() {
       pill="Legal"
       title="Terms of service"
       lead="The rules for using the Balanz app and website, in plain words."
-      updated={<ToFill>date these terms take effect</ToFill>}
-      draft
+      updated={BUSINESS.updated}
+      draft={BUSINESS.incomplete}
       sections={[
         {
           id: "about",
@@ -28,10 +28,9 @@ export function TermsPage() {
           body: (
             <>
               <p>
-                These terms are an agreement between you and{" "}
-                <ToFill>registered company name and RC or BN number</ToFill>, which runs Balanz ("we",
-                "us"). By creating an account you accept them. If you don't agree, please don't use
-                Balanz.
+                These terms are an agreement between you and {BUSINESS.name} (CAC number{" "}
+                {BUSINESS.number}), which runs Balanz ("we", "us"). By creating an account you accept
+                them. If you don't agree, please don't use Balanz.
               </p>
               <p>
                 Our <a href="/privacy">privacy policy</a> explains how we handle your information.
@@ -44,7 +43,7 @@ export function TermsPage() {
           title: "Who can use Balanz",
           body: (
             <p>
-              You must be <ToConfirm>18 or older</ToConfirm>, give us your real details, and confirm your
+              You must be 18 or older, give us your real details, and confirm your
               email address before you move money. One person can have one account. You can't open one
               for someone else or let them use yours.
             </p>
@@ -77,12 +76,10 @@ export function TermsPage() {
                 the exact amount shown before it expires.
               </p>
               <p>
-                Balanz is not a bank. The money in your wallet is held by our payment partner,{" "}
-                <ToConfirm>Flutterwave</ToConfirm>.{" "}
-                <ToFill>
-                  whether customers' money is kept apart from the company's own, and whether deposit
-                  insurance (NDIC) covers it. Get this from Flutterwave in writing
-                </ToFill>
+                Balanz is not a bank, and your wallet isn't a bank account. The money in customers'
+                wallets is held together in our account with our payment partner, Flutterwave. We keep a
+                record of how much of it is yours. Don't count on deposit insurance (NDIC) to cover it
+                the way it covers money in a bank.
               </p>
               <p>How much you can move depends on how far you've verified your identity:</p>
               <div className="legal-table">
@@ -261,11 +258,9 @@ export function TermsPage() {
                 networks and partners, so it may sometimes be slow or unavailable.
               </p>
               <p>
-                <ToConfirm>
-                  We aren't responsible for losses caused by things outside our control, by sending money
-                  to details you confirmed, or by someone using a PIN or password you shared.
-                </ToConfirm>{" "}
-                Nothing here takes away rights that Nigerian law gives you.
+                Unless it was our fault, we aren't responsible for losses caused by things outside our
+                control, by sending money to details you confirmed, or by someone using a PIN or password
+                you shared. Nothing here takes away rights that Nigerian law gives you.
               </p>
             </>
           ),
@@ -276,17 +271,12 @@ export function TermsPage() {
           body: (
             <>
               <p>
-                Email {mail} with the payment's reference, which is on its receipt. We'll confirm we've
-                got it within <ToConfirm>3 days</ToConfirm> and aim to settle it within{" "}
-                <ToConfirm>14 days</ToConfirm>.
+                Email {mail} with the payment's reference, which is on its receipt. We'll reply
+                within 3 working days and aim to settle it within 14 days.
               </p>
               <p>
-                If we can't settle it, you can go to{" "}
-                <ToConfirm>
-                  the Federal Competition and Consumer Protection Commission or the Central Bank of
-                  Nigeria's consumer protection team
-                </ToConfirm>
-                .
+                If we can't settle it, you can complain to the Federal Competition and Consumer
+                Protection Commission.
               </p>
             </>
           ),
@@ -296,8 +286,8 @@ export function TermsPage() {
           title: "Governing law",
           body: (
             <p>
-              The laws of the Federal Republic of Nigeria apply to these terms, and{" "}
-              <ToConfirm>Nigerian courts</ToConfirm> decide any dispute we can't settle between us.
+              The laws of the Federal Republic of Nigeria apply to these terms, and
+              Nigerian courts decide any dispute we can't settle between us.
             </p>
           ),
         },
