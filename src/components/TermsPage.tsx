@@ -28,8 +28,8 @@ export function TermsPage() {
           body: (
             <>
               <p>
-                These terms are an agreement between you and {BUSINESS.name} (CAC number{" "}
-                {BUSINESS.number}), which runs Balanz ("we", "us"). By creating an account you accept
+                These terms are an agreement between you and {BUSINESS.name}, which
+                runs Balanz ("we", "us"). By creating an account you accept
                 them. If you don't agree, please don't use Balanz.
               </p>
               <p>

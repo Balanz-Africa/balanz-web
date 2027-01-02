@@ -22,15 +22,12 @@ export function PrivacyPage() {
           body: (
             <>
               <p>
-                Balanz is run by {BUSINESS.name}, registered with the Corporate Affairs Commission in
-                Nigeria (number {BUSINESS.number}), at {BUSINESS.address}. In this policy, "we" and
-                "Balanz" mean that business.
+                Balanz is run by {BUSINESS.name}, a registered business in {BUSINESS.place}. In this
+                policy, "we" and "Balanz" mean that business.
               </p>
               <p>
-                We decide how and why your personal information is used, which makes us the data
-                controller under the Nigeria Data Protection Act 2023. We're registered with the Nigeria
-                Data Protection Commission (registration NDPC/DCP/09976). This policy covers the Balanz
-                app and website.
+                We're responsible for your personal information, and we follow the Nigeria Data
+                Protection Act 2023. This policy covers the Balanz app and website.
               </p>
             </>
           ),
